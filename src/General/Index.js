@@ -26,12 +26,11 @@ import { c, Conf, d, doc, g } from '../globals/globals';
 import Header from './Header';
 import UI from './UI';
 import Menu from '../Menu/Menu';
-import { setIndexEnabled } from "./State"
 import NavLinksPage from './Index/NavLinks.html';
 import PageList from './Index/PageList.html';
 import BoardConfig from './BoardConfig';
 import Get from './Get';
-import { dict, SECOND } from '../platform/helpers';
+import { dict, SECOND, setIndexEnabled } from '../platform/helpers';
 import Icon from '../Icons/icon';
 import { indexEnabledOn } from "../site/IndexEnabled";
 

@@ -12,8 +12,7 @@ import generatePostInfoHtml from './SW.yotsuba.Build/PostInfoHtml';
 import generateFileHtml from "./SW.yotsuba.Build/FileHtml";
 import generateCatalogThreadHtml from "./SW.yotsuba.Build/CatalogThreadHtml";
 import h, { type EscapedHtml, hFragment, isEscaped } from "../globals/jsx";
-import { dict, MINUTE } from "../platform/helpers";
-import { shortFilename } from "./shortFilename";
+import { dict, MINUTE, shortFilename } from "../platform/helpers";
 
 /*
  * decaffeinate suggestions:

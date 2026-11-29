@@ -1,12 +1,11 @@
 import Callbacks from "../classes/Callbacks";
 import Post from "../classes/Post";
 import Get from "../General/Get";
-import { indexEnabled } from "../General/State";
 import { g, Conf, d } from "../globals/globals";
 import Main from "../main/Main";
 import $ from "../platform/$";
 import $$ from "../platform/$$";
-import { dict } from "../platform/helpers";
+import { dict, indexEnabled  } from "../platform/helpers";
 
 var ExpandThread = {
   statuses: dict(),

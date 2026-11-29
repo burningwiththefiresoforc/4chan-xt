@@ -1,9 +1,8 @@
 import Callbacks from "../classes/Callbacks";
 import Post from "../classes/Post";
-import { indexEnabled } from "../General/State";
 import { g, Conf, d, doc } from "../globals/globals";
 import $ from "../platform/$";
-import { DAY, HOUR, MINUTE, SECOND } from "../platform/helpers";
+import { DAY, HOUR, MINUTE, SECOND, indexEnabled } from "../platform/helpers";
 
 const RelativeDates = {
   INTERVAL: 30000,

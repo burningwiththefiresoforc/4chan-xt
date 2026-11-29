@@ -22,7 +22,6 @@ const ImageHost = {
   host: () => Conf.fourchanImageHost.trim() || 'i.4cdn.org',
   test: (hostname) => (hostname === 'i.4cdn.org') || ImageHost.regex.test(hostname),
 
-  // regex: /^is\d*\.4chan(?:nel)?\.org$/,
   regex: /^is\d*\.4chan\.org$/,
 
   node() {

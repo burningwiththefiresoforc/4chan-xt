@@ -3,11 +3,10 @@ import DataBoard from "../classes/DataBoard";
 import Get from "../General/Get";
 import Header from "../General/Header";
 import Index from "../General/Index";
-import { indexEnabled } from "../General/State";
 import { g, Conf, d } from "../globals/globals";
 import ExpandThread from "../Miscellaneous/ExpandThread";
 import $ from "../platform/$";
-import { dict } from "../platform/helpers";
+import { dict, indexEnabled } from "../platform/helpers";
 import QuoteYou from "../Quotelinks/QuoteYou";
 import ThreadWatcher from "./ThreadWatcher";
 

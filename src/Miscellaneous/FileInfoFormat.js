@@ -5,7 +5,7 @@ import ImageCommon from "../Images/ImageCommon";
 import Filter from "../Filtering/Filter";
 import $ from "../platform/$";
 import $$ from "../platform/$$";
-import { shortFilename } from "../site/shortFilename";
+import { shortFilename } from "../platform/helpers";
 
 const FileInfoFormat = {
   formatters: {
