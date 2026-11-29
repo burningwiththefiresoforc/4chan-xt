@@ -14,12 +14,11 @@ import QuoteYou from '../Quotelinks/QuoteYou';
 import Unread from './Unread';
 import UnreadIndex from './UnreadIndex';
 import Header from '../General/Header';
-import { indexEnabled } from '../General/State';
 import { Conf, d, doc, g } from '../globals/globals';
 import Menu from '../Menu/Menu';
 import UI from '../General/UI';
 import Get from '../General/Get';
-import { dict, HOUR, MINUTE } from '../platform/helpers';
+import { dict, HOUR, MINUTE, indexEnabled } from '../platform/helpers';
 import Icon from '../Icons/icon';
 
 /*

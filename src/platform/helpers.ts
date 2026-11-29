@@ -62,6 +62,19 @@ dict.clone = function (obj) {
   }
 };
 
+export function shortFilename(filename) {
+  const ext = filename.match(/\.?[^\.]*$/)[0];
+  if ((filename.length - ext.length) > 30) {
+    return `${filename.match(/(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^]){0,25}/)[0]}(...)${ext}`;
+  } else {
+    return filename;
+  }
+}
+
+export let indexEnabled = false;
+
+export function setIndexEnabled(val) { indexEnabled = val; }
+
 dict.json = (str: string) => dict.clone(JSON.parse(str));
 
 export const SECOND = 1000;

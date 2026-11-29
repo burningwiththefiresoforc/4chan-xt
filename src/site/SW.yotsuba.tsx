@@ -12,8 +12,7 @@ import generatePostInfoHtml from './SW.yotsuba.Build/PostInfoHtml';
 import generateFileHtml from "./SW.yotsuba.Build/FileHtml";
 import generateCatalogThreadHtml from "./SW.yotsuba.Build/CatalogThreadHtml";
 import h, { type EscapedHtml, hFragment, isEscaped } from "../globals/jsx";
-import { dict, MINUTE } from "../platform/helpers";
-import { shortFilename } from "./shortFilename";
+import { dict, MINUTE, shortFilename } from "../platform/helpers";
 
 /*
  * decaffeinate suggestions:
@@ -117,7 +116,6 @@ const SWYotsuba = {
     replyContainer: 'div[contains(@class,"replyContainer")]'
   },
 
-// ^https?://boards\\.4chan(?:nel)?\\.org/+\
   regexp: {
     quotelink:
       new RegExp(`\
@@ -128,9 +126,6 @@ const SWYotsuba = {
 (?:[/?][^#]*)?\
 (?:#p(\\d+))?$\
 `),
-      // /<a [^>]*\bhref="(?:(?:\/\/boards\.4chan(?:nel)?\.org)?\/([^\/]+)\/thread\/)?(\d+)?(?:#p(\d+))?"/g,
-      // /^https?:\/\/www\.4chan(?:nel)?\.org\/+pass(?:$|[?#])/,
-      // /^https?:\/\/sys\.4chan(?:nel)?\.org\/+captcha(?:$|[?#])/,
     quotelinkHTML:
       /<a [^>]*\bhref="(?:(?:\/\/boards\.4chan\.org)?\/([^\/]+)\/thread\/)?(\d+)?(?:#p(\d+))?"/g,
     pass: /^https?:\/\/www\.4chan\.org\/+pass(?:$|[?#])/,
@@ -141,7 +136,6 @@ const SWYotsuba = {
 
   isThisPageLegit() {
     // not 404 error page or similar.
-    // return ['boards.4chan.org', 'boards.4channel.org'].includes(location.hostname) &&
     return location.hostname === 'boards.4chan.org' &&
     d.doctype &&
     !$('link[href*="favicon-status.ico"]', d.head) &&
@@ -153,22 +147,18 @@ const SWYotsuba = {
 
   isIncomplete: () => ['index', 'thread'].includes(g.VIEW) && !$('.board + *'),
 
-  // ['www.4chan.org', 'www.4channel.org'].includes(url.hostname);
   isBoardlessPage: (url) => url.hostname === 'www.4chan.org',
 
-  // !['boards.4chan.org', 'boards.4channel.org'].includes(url.hostname);
   isAuxiliaryPage: (url) => url.hostname !== 'boards.4chan.org',
 
   isFileURL: (url) => ImageHost.test(url.hostname),
 
   initAuxiliary() {
     switch (location.hostname) {
-      // case 'www.4chan.org': case 'www.4channel.org':
       case 'www.4chan.org':
           $.onExists(doc, 'body', () => $.addStyle(CSS.www));
           Captcha.replace.init();
         return;
-      // case 'sys.4chan.org': case 'sys.4channel.org':
       case 'sys.4chan.org':
         var pathname = location.pathname.split(/\/+/);
         if (pathname[2] === 'imgboard.php') {
@@ -258,16 +248,13 @@ const SWYotsuba = {
   },
 
   insertTags(bq) {
-    let node;
-    for (node of $$('s, .removed-spoiler', bq)) {
-      $.replace(node, [$.tn('[spoiler]'), ...node.childNodes, $.tn('[/spoiler]')]);
-    }
-    for (node of $$('.prettyprint', bq)) {
-      $.replace(node, [$.tn('[code]'), ...node.childNodes, $.tn('[/code]')]);
-    }
+    const TAGS = [['s, .removed-spoiler', 'spoiler'], ['.prettyprint', 'code']];
+    for (const [sel, tag] of TAGS)
+      for (const node of $$(sel, bq))
+      $.replace(node, [$.tn(`[${tag}]`), ...node.childNodes, $.tn(`[/${tag}]`)]);
   },
 
-  hasCORS: (url) => url.split('/').slice(0, 3).join('/') === (location.protocol + '//a.4cdn.org'),
+  hasCORS: (url) => url.split('/').slice(0, 3).join('/') === cdnOrigin(),
 
   sfwBoards: (sfw) => BoardConfig.sfwBoards(sfw),
 
@@ -577,13 +564,9 @@ const SWYotsuba = {
       const { tn_w, tn_h } = data;
 
       if (data.spoiler && !Conf['Reveal Spoiler Thumbnails']) {
-        src = `${staticPath}spoiler`;
-        let spoilerRange = this.spoilerRange[thread.board];
-          // Randomize the spoiler image.
-        if (spoilerRange) src += (`-${thread.board}`) + Math.floor(1 + (spoilerRange * Math.random()));
-        src += '.png';
+        src = this.spoilerThumb(thread.board.ID);
         imgClass = 'spoiler-file';
-        cssText = "--tn-w: 100; --tn-h: 100;";
+        cssText = '--tn-w: 100; --tn-h: 100;';
       } else if (data.filedeleted) {
         src = `${staticPath}filedeleted-res${gifIcon}`;
         imgClass = 'deleted-file';

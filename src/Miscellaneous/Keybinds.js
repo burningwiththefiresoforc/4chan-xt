@@ -6,7 +6,7 @@ import BoardConfig from "../General/BoardConfig";
 import Get from "../General/Get";
 import Header from "../General/Header";
 import Index from "../General/Index";
-import { indexEnabled } from "../General/State";
+import { indexEnabled } from "../platform/helpers";
 import Settings from "../General/Settings";
 import { Conf, d, g } from "../globals/globals";
 import FappeTyme from "../Images/FappeTyme";
