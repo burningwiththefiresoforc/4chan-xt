@@ -56,4 +56,19 @@ export default class Notice {
       this.timeoutId = setTimeout(this.close, this.timeout * SECOND);
     }
   }
+
+  setMessage(msg) { this.el.lastElementChild.textContent = msg; }
+
+  appendMessage(extra) { this.el.lastElementChild.textContent += extra; }
+
+  update(type, msg, closeAfter = 1) {
+    this.setType(type);
+    this.setMessage(msg);
+    setTimeout(this.close, closeAfter * SECOND);
+  }
+
+  static finish(notice, type, msg, timeout = 1) {
+    if (notice) return notice.update(type, msg, timeout);
+    return new Notice(type, msg, timeout);
+  }
 }
