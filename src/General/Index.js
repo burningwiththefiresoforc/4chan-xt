@@ -34,15 +34,10 @@ import { dict, SECOND, setIndexEnabled } from '../platform/helpers';
 import Icon from '../Icons/icon';
 import { indexEnabledOn } from "../site/IndexEnabled";
 
-
-const finishNotice = (notice, type, msg, timeout = 1) => {
-  if (!notice) return type === 'success' ? undefined : new Notice(type, msg, timeout);
-  notice.setType(type);
-  notice.el.lastElementChild.textContent = msg;
-  setTimeout(notice.close, SECOND);
-};
-
 const pageHref = (n) => n === 1 ? './' : String(n);
+const msg  = 'Refreshing index...';
+const hint = ' (disable JSON Index if this takes too long)';
+let lastNotified = 0;
 
 var Index = {
   showHiddenThreads: false,
@@ -246,16 +241,12 @@ var Index = {
     Index.buildStructure(threadIDs);
   },
 
-  endNotice: (function() {
-    let notify = false;
-    const reset = () => notify = false;
-    return () => {
-      if (notify) return;
-      notify = true;
-      new Notice('info', "Last page reached.", 2);
-      setTimeout(reset, 3 * SECOND);
-    };
-  })(),
+  endNotice() {
+    const now = Date.now();
+    if (now - lastNotified < 3 * SECOND) return;
+    lastNotified = now;
+    new Notice('info', 'Last page reached.', 2);
+  },
 
   menu: {
     init() {
@@ -383,16 +374,10 @@ var Index = {
     },
 
     size(e) {
-      if (Conf['Index Mode'] !== 'catalog') {
-        $.rmClass(Index.root, 'catalog-small');
-        $.rmClass(Index.root, 'catalog-large');
-      } else if (Conf['Index Size'] === 'small') {
-        $.addClass(Index.root, 'catalog-small');
-        $.rmClass(Index.root,  'catalog-large');
-      } else {
-        $.addClass(Index.root, 'catalog-large');
-        $.rmClass(Index.root,  'catalog-small');
-      }
+      const catalog = Conf['Index Mode'] === 'catalog';
+      const small = catalog && Conf['Index Size'] === 'small';
+      Index.root.classList.toggle('catalog-small', small);
+      Index.root.classList.toggle('catalog-large', catalog && !small);
       if (e) Index.buildIndex();
     },
 
@@ -639,7 +624,7 @@ var Index = {
       for (let i = 1, end = maxPageNum; i <= end; i++) {
         var a = $.el('a', {
           textContent: i,
-          href: pageHref(i);
+          href: pageHref(i)
         });
         nodes.push($.tn('['), a, $.tn('] '));
       }
@@ -701,17 +686,14 @@ var Index = {
       oldReq.abort();
     }
 
-    if (Conf['Index Refresh Notifications']) {
-      // Optional notification for manual refreshes
-      if (!Index.notice) Index.notice = new Notice('info', 'Refreshing index...');
-      if (!Index.nTimeout) { Index.nTimeout = setTimeout(() => {
-          if (Index.notice) Index.notice.el.lastElementChild.textContent += ' (disable JSON Index if this takes too long)';
-        }, 3 * SECOND);
-      }
-    } else {
-      // Also display notice if Index Refresh is taking too long
-      if (!Index.nTimeout) Index.nTimeout = setTimeout(() => Index.notice || (Index.notice = new Notice('info', 'Refreshing index... (disable JSON Index if this takes too long)')), 3 * SECOND);
-    }
+    // Optional immediate notification for manual refreshes
+    if (Conf['Index Refresh Notifications']) Index.notice ||= new Notice('info', msg);
+
+    // Either way, warn if the refresh is taking too long
+    Index.nTimeout ||= setTimeout(() => {
+      if (Index.notice) Index.notice.appendMessage(hint);
+      else Index.notice = new Notice('info', msg + hint);
+    }, 3 * SECOND);
 
     // Hard refresh in case of incomplete page load.
     if (!firstTime && (d.readyState !== 'loading') && !$('.board + *')) {
@@ -738,8 +720,9 @@ var Index = {
     delete Index.notice;
 
     if (![200, 304].includes(this.status)) {
-      const err = `Index refresh failed. ${this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'}`;
-      finishNotice(notice, 'warning', err);
+      Notice.finish(notice, 'warning',
+        `Index refresh failed. ${this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'}`
+      );
       return;
     }
 
@@ -751,11 +734,11 @@ var Index = {
       }
     } catch (error) {
       c.error(`Index failure: ${error.message}`, error.stack);
-      finishNotice(notice, 'error', 'Index refresh failed.');
+      Notice.finish(notice, 'error', 'Index refresh failed.');
       return;
     }
 
-    if (Conf['Index Refresh Notifications']) finishNotice(notice, 'success', 'Index refreshed!');
+    if (Conf['Index Refresh Notifications']) notice.update('success', 'Index refreshed!');
     else notice?.close();
 
     const timeEl = $('#index-last-refresh time', Index.navLinks);
@@ -961,8 +944,9 @@ var Index = {
   sort() {
     const {liveThreadIDs, liveThreadData} = Index;
     if (!liveThreadData) return;
-    const tmp_time = new Date().getTime()/1000;
+    const now = new Date().getTime()/1000;
     const sortType = Index.currentSort.replace(/-rev$/, '');
+    const byData = (cmp) => [...liveThreadData].sort(cmp).map(p => p.no);
     Index.sortedThreadIDs = (() => {
       switch (sortType) {
       case 'lastreply': case 'lastlong':
@@ -983,11 +967,11 @@ var Index = {
         for (var thread of liveThreadData) {
           lastlongD[thread.no] = lastlong(thread).no;
         }
-        return [...liveThreadData].sort((a, b) => lastlongD[b.no] - lastlongD[a.no]).map(post => post.no);
-      case 'birth':      return [...liveThreadIDs ].sort((a, b) => b - a);
-      case 'replycount': return [...liveThreadData].sort((a, b) => b.replies - a.replies).map(post => post.no);
-      case 'filecount':  return [...liveThreadData].sort((a, b) => b.images  - a.images).map(post => post.no);
-      case 'activity':   return [...liveThreadData].sort((a, b) => ((tmp_time-a.time)/(a.replies+1)) - ((tmp_time-b.time)/(b.replies+1))).map(post => post.no);
+        return byData((a, b) => lastlongD[b.no] - lastlongD[a.no]);
+      case 'birth': return [...liveThreadIDs].sort((a, b) => b - a);
+      case 'replycount': return byData((a, b) => b.replies - a.replies);
+      case 'filecount':  return byData((a, b) => b.images - a.images);
+      case 'activity':   return byData((a, b) => (now - a.time) / (a.replies + 1) - (now - b.time) / (b.replies + 1));
       case 'bump': default: return liveThreadIDs;
     } })();
     if (/-rev$/.test(Index.currentSort)) Index.sortedThreadIDs.reverse();
