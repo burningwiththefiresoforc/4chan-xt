@@ -34,9 +34,20 @@ import { dict, SECOND, setIndexEnabled } from '../platform/helpers';
 import Icon from '../Icons/icon';
 import { indexEnabledOn } from "../site/IndexEnabled";
 
+
+const finishNotice = (notice, type, msg, timeout = 1) => {
+  if (!notice) return type === 'success' ? undefined : new Notice(type, msg, timeout);
+  notice.setType(type);
+  notice.el.lastElementChild.textContent = msg;
+  setTimeout(notice.close, SECOND);
+};
+
+const pageHref = (n) => n === 1 ? './' : String(n);
+
 var Index = {
   showHiddenThreads: false,
   changed: {},
+  pageOf: (ID) => Math.floor(Index.threadPosition[ID] / Index.threadsNumPerPage) + 1,
 
   init() {
     let input, inputs, name;
@@ -275,7 +286,7 @@ var Index = {
 
   node() {
     if (this.isReply || this.isClone || !Index.threadPosition[this.ID]) return;
-    this.thread.setPage(Math.floor(Index.threadPosition[this.ID] / Index.threadsNumPerPage) + 1);
+    this.thread.setPage(Index.pageOf(this.ID));
   },
 
   catalogNode() {
@@ -303,12 +314,8 @@ var Index = {
   },
 
   cycleSortType() {
-    const types = Index.selectSort.options.filter(option => !option.disabled);
-    let i;
-    for (i = 0; i < types.length; i++) {
-      var type = types[i];
-      if (type.selected) break;
-    }
+    const types = [...Index.selectSort.options].filter(o => !o.disabled);
+    const i = types.findIndex(o => o.selected);
     types[(i + 1) % types.length].selected = true;
     $.event('change', null, Index.selectSort);
   },
@@ -632,7 +639,7 @@ var Index = {
       for (let i = 1, end = maxPageNum; i <= end; i++) {
         var a = $.el('a', {
           textContent: i,
-          href: i === 1 ? './' : i
+          href: pageHref(i);
         });
         nodes.push($.tn('['), a, $.tn('] '));
       }
@@ -651,10 +658,10 @@ var Index = {
     const prev = pagesRoot.previousElementSibling.firstElementChild;
     const next = pagesRoot.nextElementSibling.firstElementChild;
     let href = Math.max(pageNum - 1, 1);
-    prev.href = href === 1 ? './' : href;
+    prev.href = pageHref(href);
     prev.firstElementChild.disabled = href === pageNum;
     href = Math.min(pageNum + 1, maxPageNum);
-    next.href = href === 1 ? './' : href;
+    next.href = pageHref(href);
     next.firstElementChild.disabled = href === pageNum;
 
     // <strong> current page
@@ -731,14 +738,8 @@ var Index = {
     delete Index.notice;
 
     if (![200, 304].includes(this.status)) {
-      let err = `Index refresh failed. ${this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'}`;
-      if (notice) {
-        notice.setType('warning');
-        notice.el.lastElementChild.textContent = err;
-        setTimeout(notice.close, SECOND);
-      } else {
-        new Notice('warning', err, 1);
-      }
+      const err = `Index refresh failed. ${this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'}`;
+      finishNotice(notice, 'warning', err);
       return;
     }
 
@@ -750,25 +751,12 @@ var Index = {
       }
     } catch (error) {
       c.error(`Index failure: ${error.message}`, error.stack);
-      if (notice) {
-        notice.setType('error');
-        notice.el.lastElementChild.textContent = 'Index refresh failed.';
-        setTimeout(notice.close, SECOND);
-      } else {
-        new Notice('error', 'Index refresh failed.', 1);
-      }
+      finishNotice(notice, 'error', 'Index refresh failed.');
       return;
     }
 
-    if (notice) {
-      if (Conf['Index Refresh Notifications']) {
-        notice.setType('success');
-        notice.el.lastElementChild.textContent = 'Index refreshed!';
-        setTimeout(notice.close, SECOND);
-      } else {
-        notice.close();
-      }
-    }
+    if (Conf['Index Refresh Notifications']) finishNotice(notice, 'success', 'Index refreshed!');
+    else notice?.close();
 
     const timeEl = $('#index-last-refresh time', Index.navLinks);
     timeEl.dataset.utc = Date.parse(this.getResponseHeader('Last-Modified'));
@@ -860,7 +848,7 @@ var Index = {
 
         if ((OP = thread.OP) && !OP.isFetchedQuote) {
           OP.setCatalogOP(isCatalog);
-          thread.setPage(Math.floor(Index.threadPosition[ID] / Index.threadsNumPerPage) + 1);
+          thread.setPage(Index.pageOf(ID));
         } else {
           var obj = Index.parsedThreads[ID];
           opRoot = g.SITE.Build.post(obj);
@@ -930,7 +918,7 @@ var Index = {
     for (var thread of threads) {
       if (!thread.catalogView) {
         var {ID} = thread;
-        var page = Math.floor(Index.threadPosition[ID] / Index.threadsNumPerPage) + 1;
+        var page = Index.pageOf(thread.ID)
         var root = g.SITE.Build.catalogThread(thread, Index.liveThreadDict[ID], page);
         catalogThreads.push(new CatalogThread(root, thread));
       }
