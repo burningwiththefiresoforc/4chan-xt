@@ -27,238 +27,227 @@ const dialog = (id, properties) => {
   return el;
 };
 
-var Menu = (function() {
-  let currentMenu = undefined;
-  let lastToggledButton = undefined;
-  Menu = class Menu {
-    static initClass() {
-      currentMenu       = null;
-      lastToggledButton = null;
+let currentMenu = null;
+let lastToggledButton = null;
+
+class Menu {
+  entries = [];
+
+  constructor(type) {
+    // XXX AddMenuEntry event is deprecated
+    this.type = type;
+    $.on(d, 'AddMenuEntry', ({detail}) => {
+      if (detail.type !== this.type) return;
+      delete detail.open;
+      return this.addEntry(detail);
+    });
+    this.entries = [];
+  }
+
+  makeMenu() {
+    const menu = $.el('div', {
+      className: 'dialog',
+      id:        'menu',
+      tabIndex:  0
+    });
+    menu.dataset.type = this.type;
+    $.on(menu, 'click', e => e.stopPropagation());
+    $.on(menu, 'keydown', this.keybinds);
+    return menu;
+  }
+
+  toggle(e, button, data) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (currentMenu) {
+      // Close if it's already opened.
+      // Reopen if we clicked on another button.
+      const previousButton = lastToggledButton;
+      currentMenu.close();
+      if (previousButton === button) return;
     }
 
-    constructor(type) {
-      // XXX AddMenuEntry event is deprecated
-      this.setPosition = this.setPosition.bind(this);
-      this.close = this.close.bind(this);
-      this.keybinds = this.keybinds.bind(this);
-      this.onFocus = this.onFocus.bind(this);
-      this.addEntry = this.addEntry.bind(this);
-      this.type = type;
-      $.on(d, 'AddMenuEntry', ({detail}) => {
-        if (detail.type !== this.type) return;
-        delete detail.open;
-        return this.addEntry(detail);
-      });
-      this.entries = [];
+    if (!this.entries.length) return;
+    this.open(button, data);
+  }
+
+  open(button, data) {
+    const menu = (this.menu = this.makeMenu());
+    currentMenu       = this;
+    lastToggledButton = button;
+
+    this.entries.sort((first, second) => first.order - second.order);
+
+    for (const entry of this.entries) {
+      this.insertEntry(entry, menu, data);
     }
 
-    makeMenu() {
-      const menu = $.el('div', {
-        className: 'dialog',
-        id:        'menu',
-        tabIndex:  0
-      });
-      menu.dataset.type = this.type;
-      $.on(menu, 'click', e => e.stopPropagation());
-      $.on(menu, 'keydown', this.keybinds);
-      return menu;
-    }
+    $.addClass(lastToggledButton, 'active');
 
-    toggle(e, button, data) {
-      e.preventDefault();
-      e.stopPropagation();
+    $.on(d, 'click CloseMenu', this.close);
+    $.on(d, 'scroll', this.setPosition);
+    $.on(window, 'resize', this.setPosition);
+    $.after(button, menu);
 
-      if (currentMenu) {
-        // Close if it's already opened.
-        // Reopen if we clicked on another button.
-        const previousButton = lastToggledButton;
-        currentMenu.close();
-        if (previousButton === button) return;
-      }
+    this.setPosition();
 
-      if (!this.entries.length) return;
-      this.open(button, data);
-    }
+    let firstEntry = $('.entry', menu);
+    // We've removed flexbox, so we don't use order anymore.
+    // while prevEntry = @findNextEntry entry, -1
+    //   entry = prevEntry
+    this.focus(firstEntry);
 
-    open(button, data) {
-      const menu = (this.menu = this.makeMenu());
-      currentMenu       = this;
-      lastToggledButton = button;
+    menu.focus();
+  }
 
-      this.entries.sort((first, second) => first.order - second.order);
-
-      for (const entry of this.entries) {
-        this.insertEntry(entry, menu, data);
-      }
-
-      $.addClass(lastToggledButton, 'active');
-
-      $.on(d, 'click CloseMenu', this.close);
-      $.on(d, 'scroll', this.setPosition);
-      $.on(window, 'resize', this.setPosition);
-      $.after(button, menu);
-
-      this.setPosition();
-
-      let firstEntry = $('.entry', menu);
-      // We've removed flexbox, so we don't use order anymore.
-      // while prevEntry = @findNextEntry entry, -1
-      //   entry = prevEntry
-      this.focus(firstEntry);
-
-      menu.focus();
-    }
-
-    setPosition() {
-      const mRect   = this.menu.getBoundingClientRect();
-      const bRect   = lastToggledButton.getBoundingClientRect();
-      const cHeight = doc.clientHeight;
-      const cWidth  = doc.clientWidth;
-      const [top, bottom] = (bRect.top + bRect.height + mRect.height) < cHeight
-        ? [`${bRect.bottom}px`, ''] : ['', `${cHeight - bRect.top}px`];
-      const [left, right] = (bRect.left + mRect.width) < cWidth
-        ? [`${bRect.left}px`, ''] : ['', `${cWidth - bRect.right}px`];
-      $.extend(this.menu.style, {top, right, bottom, left});
-      this.menu.classList.toggle('left', right);
-    }
-
-    insertEntry(entry, parent, data) {
-      if (typeof entry.open === 'function') {
-        try {
-          if (!entry.open(data)) return;
-        } catch (err) {
-          Main.handleErrors({
-            message: `Error in building the ${this.type} menu.`,
-            error: err
-          });
-          return;
-        }
-      }
-      $.add(parent, entry.el);
-
-      if (!entry.subEntries) return;
-      let submenu = $('.submenu', entry.el);
-      // Reset sub menu, remove irrelevant entries.
-      if (submenu) $.rm(submenu);
-      submenu = $.el('div', {className: 'dialog submenu'});
-      for (var subEntry of entry.subEntries) {
-        this.insertEntry(subEntry, submenu, data);
-      }
-      $.add(entry.el, submenu);
-    }
-
-    close() {
-      $.rm(this.menu);
-      delete this.menu;
-      $.rmClass(lastToggledButton, 'active');
-      currentMenu       = null;
-      lastToggledButton = null;
-      $.off(d, 'click scroll CloseMenu', this.close);
-      $.off(d, 'scroll', this.setPosition);
-      $.off(window, 'resize', this.setPosition);
-    }
-
-    findNextEntry(entry, direction) {
-      const entries = [...entry.parentNode.children];
-      entries.sort((first, second) => first.style.order - second.style.order);
-      return entries[entries.indexOf(entry) + direction];
-    }
-
-    keybinds(e) {
-      let subEntry, next, submenu;
-      let entry = $('.focused', this.menu);
-      while ((subEntry = $('.focused', entry))) {
-        entry = subEntry;
-      }
-
-      switch (e.keyCode) {
-        case 27: // Esc
-          lastToggledButton.focus();
-          this.close();
-          break;
-        case 13: case 32: // Enter, Space
-          entry.click();
-          break;
-        case 38: // Up
-          if (next = this.findNextEntry(entry, -1)) { this.focus(next); }
-          break;
-        case 40: // Down
-          if (next = this.findNextEntry(entry, +1)) { this.focus(next); }
-          break;
-        case 39: // Right
-          if ((submenu = $('.submenu', entry)) && (next = submenu.firstElementChild)) {
-            let nextPrev;
-            while ((nextPrev = this.findNextEntry(next, -1))) {
-              next = nextPrev;
-            }
-            this.focus(next);
-          }
-          break;
-        case 37: // Left
-          if (next = $.x('parent::*[contains(@class,"submenu")]/parent::*', entry)) this.focus(next);
-          break;
-        default: return;
-      }
-
-      e.preventDefault();
-      e.stopPropagation();
-    }
-
-    onFocus(e) {
-      e.stopPropagation();
-      this.focus(e.target);
-    }
-
-    focus(entry) {
-      let focused, submenu;
-      while ((focused = $.x('parent::*/child::*[contains(@class,"focused")]', entry))) {
-        $.rmClass(focused, 'focused');
-      }
-      for (focused of $$('.focused', entry)) {
-        $.rmClass(focused, 'focused');
-      }
-      $.addClass(entry, 'focused');
-
-      // Submenu positioning.
-      if (!(submenu = $('.submenu', entry))) return;
-      const sRect   = submenu.getBoundingClientRect();
-      const eRect   = entry.getBoundingClientRect();
-      const cHeight = doc.clientHeight;
-      const cWidth  = doc.clientWidth;
-      const [top, bottom] = (eRect.top + sRect.height) < cHeight
-        ? ['0px', 'auto'] : ['auto', '0px'];
-      const [left, right] = (eRect.right + sRect.width) < (cWidth - 150)
-        ? ['100%', 'auto'] : ['auto', '100%'];
-      const {style} = submenu;
-      style.top    = top;
-      style.bottom = bottom;
-      style.left   = left;
-      style.right  = right;
-    }
-
-    addEntry(entry) {
-      this.parseEntry(entry);
-      this.entries.push(entry);
-    }
-
-    parseEntry(entry) {
-      const {el, subEntries} = entry;
-      $.addClass(el, 'entry');
-      $.on(el, 'focus mouseover', this.onFocus);
-      el.style.order = entry.order || 100;
-      if (!subEntries) return;
-      $.addClass(el, 'has-submenu');
-      for (var subEntry of subEntries) {
-        this.parseEntry(subEntry);
-      }
-      const span = $.el('span', {className: 'menu-indicator'});
-      Icon.set(span, 'caretRight');
-      $.add(el, span);
-    }
+  setPosition = () => {
+    const mRect   = this.menu.getBoundingClientRect();
+    const bRect   = lastToggledButton.getBoundingClientRect();
+    const cHeight = doc.clientHeight;
+    const cWidth  = doc.clientWidth;
+    const [top, bottom] = (bRect.top + bRect.height + mRect.height) < cHeight
+      ? [`${bRect.bottom}px`, ''] : ['', `${cHeight - bRect.top}px`];
+    const [left, right] = (bRect.left + mRect.width) < cWidth
+      ? [`${bRect.left}px`, ''] : ['', `${cWidth - bRect.right}px`];
+    $.extend(this.menu.style, {top, right, bottom, left});
+    this.menu.classList.toggle('left', right);
   };
-  Menu.initClass();
-  return Menu;
-})();
+
+  insertEntry(entry, parent, data) {
+    if (typeof entry.open === 'function') {
+      try {
+        if (!entry.open(data)) return;
+      } catch (err) {
+        Main.handleErrors({
+          message: `Error in building the ${this.type} menu.`,
+          error: err
+        });
+        return;
+      }
+    }
+    $.add(parent, entry.el);
+
+    if (!entry.subEntries) return;
+    let submenu = $('.submenu', entry.el);
+    // Reset sub menu, remove irrelevant entries.
+    if (submenu) $.rm(submenu);
+    submenu = $.el('div', {className: 'dialog submenu'});
+    for (var subEntry of entry.subEntries) {
+      this.insertEntry(subEntry, submenu, data);
+    }
+    $.add(entry.el, submenu);
+  }
+
+  close = () => {
+    $.rm(this.menu);
+    delete this.menu;
+    $.rmClass(lastToggledButton, 'active');
+    currentMenu       = null;
+    lastToggledButton = null;
+    $.off(d, 'click scroll CloseMenu', this.close);
+    $.off(d, 'scroll', this.setPosition);
+    $.off(window, 'resize', this.setPosition);
+  };
+
+  findNextEntry(entry, direction) {
+    const entries = [...entry.parentNode.children];
+    entries.sort((first, second) => first.style.order - second.style.order);
+    return entries[entries.indexOf(entry) + direction];
+  }
+
+  keybinds = (e) => {
+    let subEntry, next, submenu;
+    let entry = $('.focused', this.menu);
+    while ((subEntry = $('.focused', entry))) {
+      entry = subEntry;
+    }
+
+    switch (e.keyCode) {
+      case 27: // Esc
+        lastToggledButton.focus();
+        this.close();
+        break;
+      case 13: case 32: // Enter, Space
+        entry.click();
+        break;
+      case 38: // Up
+        if (next = this.findNextEntry(entry, -1)) { this.focus(next); }
+        break;
+      case 40: // Down
+        if (next = this.findNextEntry(entry, +1)) { this.focus(next); }
+        break;
+      case 39: // Right
+        if ((submenu = $('.submenu', entry)) && (next = submenu.firstElementChild)) {
+          let nextPrev;
+          while ((nextPrev = this.findNextEntry(next, -1))) {
+            next = nextPrev;
+          }
+          this.focus(next);
+        }
+        break;
+      case 37: // Left
+        if (next = $.x('parent::*[contains(@class,"submenu")]/parent::*', entry)) this.focus(next);
+        break;
+      default: return;
+    }
+
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  onFocus = (e) => {
+    e.stopPropagation();
+    this.focus(e.target);
+  };
+
+  focus(entry) {
+    let focused, submenu;
+    while ((focused = $.x('parent::*/child::*[contains(@class,"focused")]', entry))) {
+      $.rmClass(focused, 'focused');
+    }
+    for (focused of $$('.focused', entry)) {
+      $.rmClass(focused, 'focused');
+    }
+    $.addClass(entry, 'focused');
+
+    // Submenu positioning.
+    if (!(submenu = $('.submenu', entry))) return;
+    const sRect   = submenu.getBoundingClientRect();
+    const eRect   = entry.getBoundingClientRect();
+    const cHeight = doc.clientHeight;
+    const cWidth  = doc.clientWidth;
+    const [top, bottom] = (eRect.top + sRect.height) < cHeight
+      ? ['0px', 'auto'] : ['auto', '0px'];
+    const [left, right] = (eRect.right + sRect.width) < (cWidth - 150)
+      ? ['100%', 'auto'] : ['auto', '100%'];
+    const {style} = submenu;
+    style.top    = top;
+    style.bottom = bottom;
+    style.left   = left;
+    style.right  = right;
+  }
+
+  addEntry = (entry) => {
+    this.parseEntry(entry);
+    this.entries.push(entry);
+  };
+
+  parseEntry(entry) {
+    const {el, subEntries} = entry;
+    $.addClass(el, 'entry');
+    $.on(el, 'focus mouseover', this.onFocus);
+    el.style.order = entry.order || 100;
+    if (!subEntries) return;
+    $.addClass(el, 'has-submenu');
+    for (var subEntry of subEntries) {
+      this.parseEntry(subEntry);
+    }
+    const span = $.el('span', {className: 'menu-indicator'});
+    Icon.set(span, 'caretRight');
+    $.add(el, span);
+  }
+}
 
 export var dragstart = function (e) {
   if ((e.type === 'mousedown') && (e.button !== 0)) return; // not LMB
@@ -302,13 +291,16 @@ export var dragstart = function (e) {
   }
 };
 
-export var touchmove = function (e) {
-  for (var touch of e.changedTouches) {
-    if (touch.identifier === this.identifier) {
-      drag.call(this, touch);
-      return;
-    }
-  }
+const matchingTouch = (e, id) =>
+  Array.from(e.changedTouches).find((t) => t.identifier === id);
+
+export const touchmove = function (e) {
+  const touch = matchingTouch(e, this.identifier);
+  if (touch) drag.call(this, touch);
+};
+
+export const touchend = function (e) {
+  if (matchingTouch(e, this.identifier)) dragend.call(this);
 };
 
 export var drag = function (e) {
@@ -332,15 +324,6 @@ export var drag = function (e) {
   style.right  = right;
   style.top    = top;
   style.bottom = bottom;
-};
-
-export var touchend = function (e) {
-  for (var touch of e.changedTouches) {
-    if (touch.identifier === this.identifier) {
-      dragend.call(this);
-      return;
-    }
-  }
 };
 
 export var dragend = function () {
