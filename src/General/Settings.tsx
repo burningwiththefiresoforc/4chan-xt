@@ -25,6 +25,41 @@ import { dict } from '../platform/helpers';
 import Icon from '../Icons/icon';
 import UI from './UI';
 
+const versionKey = (v: string) =>
+v.replace(/^XT /i, '').replace(/\d+/g, x => x.padStart(5, '0'));
+
+const migrate = (key: string, fn: (v: any) => any) =>
+  (data, set) => { if (data[key] != null) set(key, fn(data[key])); };
+
+const MIGRATIONS: [before: string, run: (data, set) => void][] = [
+  ['1.14.17.2', migrate('jsWhitelist', v => v + '\n\nhttps://hcaptcha.com\nhttps://*.hcaptcha.com')],
+  ['1.14.20.4', migrate('archiveLists', v => v
+    .replace('https://mayhemydg.github.io/archives.json/archives.json', 'https://4chenz.github.io/archives.json/archives.json')
+    .replace('https://nstepien.github.io/archives.json/archives.json', 'https://4chenz.github.io/archives.json/archives.json'))],
+  ['2.3.1.0', migrate('boardnav', v => v.replace('[external-text:"FAQ","4chan XT"]', `[external-text:"FAQ","${meta.faq}"]`))],
+  ['2.3.6.0', (data, set) => set('RelativeTime', data['Relative Post Dates'] ? (data['Relative Date Title'] ? 'Hover' : 'Show') : 'No')],
+  ['1.14.22.3', migrate('sauces', v => v
+    .replace(
+      /https:\/\/www\.deviantart\.com\/gallery\/#\/d%\$1%\$2;regexp:\/\^\\w\+_by_\\w\+\[_-\]d\(\[\\da-z\]\{6\}\)\\b\|\^d\(\[\\da-z\]\{6\}\)-\[\\da-z\]\{8\}-\//g,
+      'javascript:void(open("https://www.deviantart.com/"+%$1.replace(/_/g,"-")+"/art/"+parseInt(%$2,36)));regexp:/^\\w+_by_(\\w+)[_-]d([\\da-z]{6})\\b/'
+    )
+    .replace( /\/\/imgops\.com\/%URL/g, '//imgops.com/start?url=%URL')
+  )],
+  ['2.30.0.0', migrate('sauces', v => v
+    .replace(
+      /^#?\s*https:\/\/www\.google\.com\/searchbyimage\?(?:sbisrc=[^&]+&)?image_url=%(IMG|T?URL)(?:&safe=\w+)?[^\n]*\n?/mg,
+      (_match, capture) => v.includes('lens.google.com') ? '' : `https://lens.google.com/uploadbyurl?url=%${capture}\n`
+    )
+    .replace(/^#?\s*https?:\/\/(?:[a-z0-9-]+\.)*fireden\.net\/_\/search\/image\/%s?MD5\/?[^\n]*\n?/mg, '')
+    .replace(/^#?\s*https?:\/\/(?:www\.)?gif-explode\.com\/%URL[^\n]*\n?/mg, '')
+  )],
+  ['2.9.0.0', (data, set) => {
+    set('XEmbedder', data['Embed Tweets inline with fxTwitter'] ? 'fxt' : 'tf');
+    set('fxtMaxReplies', data['Resolve Tweet Replies'] ? (data['Resolve all Tweet Replies'] ? 100 : 1) : 0);
+    set('fxtLang', data['Translate non-English Tweets to English'] ? 'en' : '');
+  }],
+];
+
 var Settings = {
   dialog: undefined as HTMLDivElement | undefined,
 
@@ -396,7 +431,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         version = JSON.parse(version);
       } catch (error) {}
     }
-    const compareString = version.replace(/^XT /i, '').replace(/\d+/g, x => x.padStart(5, '0'));
+
     if (corrupted) {
       for (key in data) {
         val = data[key];
@@ -408,57 +443,12 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         }
       }
     }
-    if (compareString < '00001.00014.00022.00003') {
-      if (data.sauces != null) {
-        set('sauces', data.sauces.replace(
-          /https:\/\/www\.deviantart\.com\/gallery\/#\/d%\$1%\$2;regexp:\/\^\\w\+_by_\\w\+\[_-\]d\(\[\\da-z\]\{6\}\)\\b\|\^d\(\[\\da-z\]\{6\}\)-\[\\da-z\]\{8\}-\//g,
-          'javascript:void(open("https://www.deviantart.com/"+%$1.replace(/_/g,"-")+"/art/"+parseInt(%$2,36)));regexp:/^\\w+_by_(\\w+)[_-]d([\\da-z]{6})\\b/'
-        ).replace(
-          /\/\/imgops\.com\/%URL/g,
-          '//imgops.com/start?url=%URL'
-        ));
-      }
+
+    const current = versionKey(version);
+    for (const [before, run] of MIGRATIONS) {
+      if (current < versionKey(before)) run(data, set);
     }
-    if (compareString < '00002.00030.00000.00000') {
-      if (data.sauces != null) {
-        set('sauces', data.sauces
-          .replace(
-            /^#?\s*https:\/\/www\.google\.com\/searchbyimage\?(?:sbisrc=[^&]+&)?image_url=%(IMG|T?URL)(?:&safe=\w+)?[^\n]*\n?/mg,
-            (match, capture) => data.sauces.includes('lens.google.com') ? '' : `https://lens.google.com/uploadbyurl?url=%${capture}\n`
-          )
-          .replace( /^#?\s*https?:\/\/(?:[a-z0-9-]+\.)*fireden\.net\/_\/search\/image\/%s?MD5\/?[^\n]*\n?/mg, '')
-          .replace( /^#?\s*https?:\/\/(?:www\.)?gif-explode\.com\/%URL[^\n]*\n?/mg, '')
-        );
-      }
-    }
-    if (compareString < '00001.00014.00017.00002') {
-      if (data.jsWhitelist != null) {
-        set('jsWhitelist', data.jsWhitelist + '\n\nhttps://hcaptcha.com\nhttps://*.hcaptcha.com');
-      }
-    }
-    if (compareString < '00001.00014.00020.00004') {
-      if (data.archiveLists != null) {
-        set('archiveLists', data.archiveLists
-          .replace('https://mayhemydg.github.io/archives.json/archives.json', 'https://4chenz.github.io/archives.json/archives.json')
-          .replace('https://nstepien.github.io/archives.json/archives.json', 'https://4chenz.github.io/archives.json/archives.json'));
-      }
-    }
-    if (compareString < '00002.00003.00001.00000') {
-      if (data.boardnav) {
-        set('boardnav', data.boardnav.replace(
-          '[external-text:"FAQ","4chan XT"]',
-          `[external-text:"FAQ","${meta.faq}"]`
-        ));
-      }
-    }
-    if (compareString < '00002.00003.00006.00000') {
-      set('RelativeTime', data['Relative Post Dates'] ? (data['Relative Date Title'] ? 'Hover' : 'Show') : 'No');
-    }
-    if (compareString === '00002.00009.00000.00000') {
-      set('XEmbedder', data['Embed Tweets inline with fxTwitter'] ? 'fxt' : 'tf');
-      set('fxtMaxReplies', data['Resolve Tweet Replies'] ? (data['Resolve all Tweet Replies'] ? 100 : 1) : 0);
-      set('fxtLang', data['Translate non-English Tweets to English'] ? 'en' : '');
-    }
+
     return changes;
   },
 
@@ -603,7 +593,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
 
     $.on(boardSelect, 'change', () => {
       $('tbody > :not([hidden])', table).hidden = true;
-      $(`tbody > .${this.value}`, table).hidden = false;
+      $(`tbody > .${boardSelect.value}`, table).hidden = false;
     });
 
     $.on(updateArchives, 'click', () => Redirect.update(() => Settings.addArchiveTable(section)));
