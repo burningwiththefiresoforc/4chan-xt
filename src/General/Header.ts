@@ -457,27 +457,17 @@ var Header = {
   },
 
   scrollTo(root: HTMLElement, down = false, needed = false) {
-    let height, x;
     if (!root.offsetParent) return; // hidden or fixed
-    if (down) {
-      x = Header.getBottomOf(root);
-      if (Conf['Fixed Header'] && Conf['Header auto-hide on scroll'] && Conf['Bottom Header']) {
-        ({height} = Header.bar.getBoundingClientRect());
-        const isHidden = Header.isHidden();
-        if (x <= 0 && !isHidden) x += height;
-        else if (x > 0 && isHidden) x -= height;
-      }
-      if (!needed || (x < 0)) return window.scrollBy(0, -x);
-    } else {
-      x = Header.getTopOf(root);
-      if (Conf['Fixed Header'] && Conf['Header auto-hide on scroll'] && !Conf['Bottom Header']) {
-        ({height} = Header.bar.getBoundingClientRect());
-        const isHidden = Header.isHidden();
-        if (x >= 0 && !isHidden) x += height;
-        else if (x < 0 && isHidden) x -= height;
-      }
-      if (!needed || (x < 0)) return window.scrollBy(0,  x);
+    let x = down ? Header.getBottomOf(root) : Header.getTopOf(root);
+    const bottomHeader = !!Conf['Bottom Header'];   // key fixed per #0
+    if (Conf['Fixed Header'] && Conf['Header auto-hide on scroll'] && bottomHeader === down) {
+      const {height} = Header.bar.getBoundingClientRect();
+      const isHidden = Header.isHidden();
+      const inZone = down ? x <= 0 : x >= 0;
+      if (inZone && !isHidden) x += height;
+      else if (!inZone && isHidden) x -= height;
     }
+    if (!needed || x < 0) window.scrollBy(0, down ? -x : x);
   },
 
   scrollToIfNeeded(root, down) { Header.scrollTo(root, down, true); },
