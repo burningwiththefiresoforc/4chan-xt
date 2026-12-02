@@ -201,7 +201,6 @@ var Main = {
 
     // Enforce JS whitelist
     if (
-      // /\.4chan(?:nel)?\.org$/.test(location.hostname) &&
       /\.4chan\.org$/.test(location.hostname) &&
       !SW.yotsuba.regexp.pass.test(location.href) &&
       !SW.yotsuba.regexp.captcha.test(location.href) &&
@@ -237,9 +236,7 @@ var Main = {
         }
 
         // Combine default values with saved values
-        for (const key in Conf) {
-          Conf[key] = items[key] ?? Conf[key];
-        }
+        for (const key in Conf) Conf[key] = items[key] ?? Conf[key];
 
         Site.init(Main.initFeatures);
       });
@@ -250,7 +247,7 @@ var Main = {
     const {previousversion} = items;
     const changes = Settings.upgrade(items, previousversion);
     items.previousversion = (changes.previousversion = g.VERSION);
-    return $.set(changes, () => {
+    $.set(changes, () => {
       if (items['Show Updated Notifications'] ?? true) {
         const el = $.el('span',
           { innerHTML: `${meta.name} has been updated to <a href="${meta.changelog}" target="_blank">version ${g.VERSION}</a>.` });
@@ -363,7 +360,7 @@ var Main = {
       if ((d.body.clientHeight > doc.clientHeight) && ((window.innerWidth === doc.clientWidth) !== Conf['Autohiding Scrollbar'])) {
         Conf['Autohiding Scrollbar'] = !Conf['Autohiding Scrollbar'];
         $.set('Autohiding Scrollbar', Conf['Autohiding Scrollbar']);
-        return $.toggleClass(doc, 'autohiding-scrollbar');
+        $.toggleClass(doc, 'autohiding-scrollbar');
       }
     });
     $.addStyle(CSS.sub(CSS.boards), 'fourchanx-css');
@@ -394,8 +391,8 @@ var Main = {
         for (var styleSheet of styleSheets) {
           if (styleSheet.href === mainStyleSheet?.href) {
             style = styleSheet.title.toLowerCase().replace('new', '').trim().replace(/\s+/g, '-');
-            if (style === '_special') { style = styleSheet.href.match(/[a-z]*(?=[^/]*$)/)[0]; }
-            if (!knownStyles.includes(style)) { style = null; }
+            if (style === '_special') style = styleSheet.href.match(/[a-z]*(?=[^/]*$)/)[0];
+            if (!knownStyles.includes(style)) style = null;
             break;
           }
         }
@@ -440,13 +437,13 @@ var Main = {
         attributeFilter: ['href']
       });
       $.on(mainStyleSheet, 'load', setStyle);
-      return setStyle();
+      setStyle();
     });
     if (!mainStyleSheet) {
       for (var styleSheet of $$('link[rel="stylesheet"]', d.head)) {
         $.on(styleSheet, 'load', setStyle);
       }
-      return setStyle();
+      setStyle();
     }
   },
 
@@ -531,13 +528,11 @@ var Main = {
 
   parseThreads(threadRoots, threads, posts, errors) {
     for (var threadRoot of threadRoots) {
-      let boardObj;
+      let boardObj = g.BOARD;
       const boardID = threadRoot.dataset.board;
       if (boardID) {
         const encoded = encodeURIComponent(boardID);
         boardObj = g.boards[encoded] || new Board(encoded);
-      } else {
-        boardObj = g.BOARD;
       }
       var threadID = +threadRoot.id.match(/\d*$/)[0];
       if (!threadID || boardObj.threads.get(threadID)?.nodes.root) return;
@@ -616,12 +611,8 @@ var Main = {
     }
     if (errors.length) Main.handleErrors(errors);
     Main.callbackNodesDB('Post', posts, () => {
-      for (thread of threads) {
-        $.event('PostsInserted', null, thread.nodes.root);
-      }
-      for (thread of threadsRM) {
-        $.event('PostsRemoved', null, thread.nodes.root);
-      }
+      for (thread of threads) $.event('PostsInserted', null, thread.nodes.root);
+      for (thread of threadsRM) $.event('PostsRemoved', null, thread.nodes.root);
     });
   },
 
@@ -681,9 +672,7 @@ var Main = {
 
   callbackNodes(klass, nodes) {
     const cb = Callbacks[klass];
-    for (const node of nodes) {
-      cb.execute(node);
-    }
+    for (const node of nodes) cb.execute(node);
   },
 
   callbackNodesDB(klass, nodes, cb) {
@@ -733,6 +722,7 @@ var Main = {
     } else if (errors.length === 1) {
       error = errors[0];
     }
+
     if (error) {
       new Notice('error', Main.parseError(error, Main.reportLink([error])), 15);
       return;
@@ -747,9 +737,7 @@ var Main = {
     });
 
     var logs = $.el('div', {hidden: true});
-    for (error of errors) {
-      $.add(logs, Main.parseError(error));
-    }
+    for (error of errors) $.add(logs, Main.parseError(error));
 
     new Notice('error', [div, logs], 30);
   },
@@ -882,8 +870,6 @@ User agent: ${navigator.userAgent}\
     ['Mod Contact Links',         ModContact],
     ['Restore deleted posts from archive', RestoreDeletedFromArchive],
     ['Mark posts on scroll bar',  ScrollMarkers],
-    // ['WEBM Metadata',             Metadata],
-    // ['Captcha Configuration',     CaptchaReplace],
   ]
 };
 export default Main;

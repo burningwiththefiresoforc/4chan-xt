@@ -288,18 +288,16 @@ var QR = {
     $.rmClass(QR.nodes.el, 'dump');
     $.addClass(QR.shortcut, 'disabled');
     new QR.post(true);
-    for (var post of QR.posts.splice(0, QR.posts.length - 1)) {
-      post.delete();
-    }
+    for (var post of QR.posts.splice(0, QR.posts.length - 1)) post.delete();
     QR.cooldown.auto = false;
     QR.status();
     QR.captcha.destroy();
   },
 
   focus() {
-    return $.queueTask(() => {
+    $.queueTask(() => {
       QR.hasFocus = d.activeElement && QR.nodes.el.contains(d.activeElement);
-      return QR.nodes.el.classList.toggle('focus', QR.hasFocus);
+      QR.nodes.el.classList.toggle('focus', QR.hasFocus);
     });
   },
 
@@ -407,9 +405,7 @@ var QR = {
   notifications: [],
 
   cleanNotifications() {
-    for (var notification of QR.notifications) {
-      notification.close();
-    }
+    for (var notification of QR.notifications) notification.close();
     return QR.notifications = [];
   },
 
@@ -663,12 +659,10 @@ var QR = {
     }
     if (!files.length) return;
     QR.cleanNotifications();
-    for (var file of files) {
-      QR.handleFile(file, files.length);
-    }
+    for (var file of files) QR.handleFile(file, files.length);
     $.addClass(QR.nodes.el, 'dump');
     if ((d.activeElement === QR.nodes.fileButton) && $.hasClass(QR.nodes.fileSubmit, 'has-file')) {
-      return QR.nodes.filename.focus();
+      QR.nodes.filename.focus();
     }
   },
 
@@ -1024,9 +1018,7 @@ var QR = {
       } else if (err.textContent && (m = err.textContent.match(/\d+\s+(?:minute|second)/gi)) && !/duplicate|hour/i.test(err.textContent)) {
         QR.cooldown.auto = !/have\s+been\s+muted/i.test(err.textContent);
         let seconds = 0;
-        for (var mi of m) {
-          seconds += (/minute/i.test(mi) ? 60 : 1) * (+mi.match(/\d+/)[0]);
-        }
+        for (var mi of m) seconds += (/minute/i.test(mi) ? 60 : 1) * (+mi.match(/\d+/)[0]);
         if (/muted/i.test(err.textContent)) {
           QR.cooldown.addMute(seconds);
         } else {
@@ -1655,9 +1647,7 @@ class post {
       if (this === QR.selected) QR.nodes.spoiler.checked = this.spoiler;
       return this.preventAutoPost();
     });
-    for (var label of $$('label', el)) {
-      $.on(label, 'click', e => e.stopPropagation());
-    }
+    for (var label of $$('label', el)) $.on(label, 'click', e => e.stopPropagation());
     $.add(QR.nodes.dumpList, el);
 
     for (var event of ['dragStart', 'dragEnter', 'dragLeave', 'dragOver', 'dragEnd', 'drop']) {
@@ -1782,9 +1772,8 @@ class post {
         this.updateFilename();
         break;
       case 'name': case 'flag':
-        if (this[name] !== prev) { // only save manual changes, not values filled in by persona settings
-          QR.persona.set(this);
-        }
+        // only save manual changes, not values filled in by persona settings
+        if (this[name] !== prev) QR.persona.set(this);
         break;
     }
     if (!forced) this.preventAutoPost();

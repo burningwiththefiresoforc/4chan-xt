@@ -61,7 +61,7 @@ var ThreadUpdater = {
     $.extend(updateLink, {innerHTML: '<a href="javascript:;">Update</a>'});
     PageReady.ready(() => {
       let navLinksBot = $('.navLinksBot');
-      if (navLinksBot) return $.add(navLinksBot, [$.tn(' '), updateLink]);
+      if (navLinksBot) $.add(navLinksBot, [$.tn(' '), updateLink]);
     });
     $.on(updateLink.firstElementChild, 'click', this.update);
 
@@ -177,7 +177,7 @@ var ThreadUpdater = {
         case 404:
           // XXX workaround for 4chan sending false 404s
           return $.ajax(g.SITE.urls.catalogJSON({boardID: ThreadUpdater.thread.board.ID}), { onloadend() {
-            let confirmed;
+            let confirmed = false;
             if (this.status === 200) {
               confirmed = true;
               for (var page of this.response) {
@@ -188,8 +188,6 @@ var ThreadUpdater = {
                   }
                 }
               }
-            } else {
-              confirmed = false;
             }
             if (confirmed) {
               ThreadUpdater.kill();

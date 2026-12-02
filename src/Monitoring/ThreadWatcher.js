@@ -150,8 +150,8 @@ var ThreadWatcher = {
     $.on(toggler, 'click', ThreadWatcher.cb.toggle);
     // Add missing excerpt for threads added by Auto Watch
     if (data && (data.excerpt == null)) {
-      return $.queueTask(() => {
-        return ThreadWatcher.update(siteID, boardID, threadID, {excerpt: Get.threadExcerpt(this.thread)});
+      $.queueTask(() => {
+        ThreadWatcher.update(siteID, boardID, threadID, {excerpt: Get.threadExcerpt(this.thread)});
       });
     }
   },
@@ -380,13 +380,11 @@ var ThreadWatcher = {
             let middle1 = db.data.lastChecked2 || 0;
             const deep = !(now - (2 * HOUR) < middle1 && middle1 <= now);
             const boards = ThreadWatcher.getAll(true);
-            for (var board of boards) {
-              ThreadWatcher.fetchBoard(board, deep);
-            }
+            for (var board of boards) ThreadWatcher.fetchBoard(board, deep);
             db.setLastChecked();
             if (deep) db.setLastChecked('lastChecked2');
           }
-          if (ThreadWatcher.fetched === ThreadWatcher.requests.length) return ThreadWatcher.clearRequests();
+          if (ThreadWatcher.fetched === ThreadWatcher.requests.length) ThreadWatcher.clearRequests();
         }
       }));
   },
@@ -436,9 +434,7 @@ var ThreadWatcher = {
         }
       }
     } catch (error) {
-      for (thread of board) {
-        ThreadWatcher.fetchStatus(thread);
-      }
+      for (thread of board) ThreadWatcher.fetchStatus(thread);
     }
     for (thread of board) {
       var {threadID, data} = thread;

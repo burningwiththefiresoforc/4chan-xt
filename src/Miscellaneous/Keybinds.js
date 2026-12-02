@@ -55,16 +55,12 @@ var Keybinds = {
   init() {
     if (!Conf.Keybinds) return;
 
-    for (var hotkey in Config.hotkeys) {
-      $.sync(hotkey, Keybinds.sync);
-    }
+    for (var hotkey in Config.hotkeys) $.sync(hotkey, Keybinds.sync);
 
     var init = () => {
       $.off(d, '4chanXInitFinished', init);
       $.on(d, 'keydown', Keybinds.keydown);
-      for (var node of $$('[accesskey]')) {
-        node.removeAttribute('accesskey');
-      }
+      for (var node of $$('[accesskey]')) node.removeAttribute('accesskey');
     };
     $.on(d, '4chanXInitFinished', init);
   },
@@ -132,9 +128,7 @@ var Keybinds = {
       if (Settings.dialog) {
         Settings.close();
       } else if ((notifications = $$('.notification')).length) {
-        for (var notification of notifications) {
-          $('.close', notification).click();
-        }
+        for (var notification of notifications) $('.close', notification).click();
       } else if (QR.nodes?.preview) {
         QR.closePreview();
       } else if (QR.nodes && !(QR.nodes.el.hidden || (window.getComputedStyle(QR.nodes.form).display === 'none'))) {
@@ -414,7 +408,7 @@ var Keybinds = {
     const postEl = $(`${replySelector}.${highlight}`, thread);
 
     if (!delta) {
-      if (postEl) { $.rmClass(postEl, highlight); }
+      if (postEl) $.rmClass(postEl, highlight);
       return;
     }
 
