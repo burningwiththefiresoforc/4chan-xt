@@ -52,7 +52,6 @@ var QR = {
   postingIsEnabled: false,
 
   // will be set at init
-  // captcha: undefined as typeof Captcha.v2 | typeof Captcha.t,
   captcha: null,
   min_width: 0,
   min_height: 0,
@@ -174,8 +173,6 @@ var QR = {
   },
 
   initReady() {
-    // const captchaVersion = $('#g-recaptcha, #captcha-forced-noscript') ? 'v2' : 't';
-    // QR.captcha = Captcha[captchaVersion];
     QR.captcha = Captcha.t;
     QR.postingIsEnabled = true;
 
@@ -301,34 +298,27 @@ var QR = {
 
   focus() {
     return $.queueTask(() => {
-      // if (!QR.inBubble()) {
-        QR.hasFocus = d.activeElement && QR.nodes.el.contains(d.activeElement);
-        return QR.nodes.el.classList.toggle('focus', QR.hasFocus);
-      // }
+      QR.hasFocus = d.activeElement && QR.nodes.el.contains(d.activeElement);
+      return QR.nodes.el.classList.toggle('focus', QR.hasFocus);
     });
   },
-
-  // inBubble() {
-  //   const bubbles = $$('iframe[src^="https://www.google.com/recaptcha/api2/frame"]');
-  //   return bubbles.includes(d.activeElement) || bubbles.some(el => (getComputedStyle(el).visibility !== 'hidden') && (el.getBoundingClientRect().bottom > 0));
-  // },
 
   hide() {
     QR.blur();
     $.addClass(QR.nodes.el, 'autohide');
-    return QR.nodes.autohide.checked = true;
+    QR.nodes.autohide.checked = true;
   },
 
   unhide() {
     $.rmClass(QR.nodes.el, 'autohide');
-    return QR.nodes.autohide.checked = false;
+    QR.nodes.autohide.checked = false;
   },
 
   toggleHide() {
     if (this.checked) {
-      return QR.hide();
+      QR.hide();
     } else {
-      return QR.unhide();
+      QR.unhide();
     }
   },
 
@@ -340,7 +330,7 @@ var QR = {
     e.preventDefault();
     Conf.sjisPreview = !Conf.sjisPreview;
     $.set('sjisPreview', Conf.sjisPreview);
-    return QR.nodes.el.classList.toggle('sjis-preview', Conf.sjisPreview);
+    QR.nodes.el.classList.toggle('sjis-preview', Conf.sjisPreview);
   },
 
   texPreviewShow() {
@@ -365,13 +355,13 @@ var QR = {
   setCustomCooldown(enabled) {
     Conf.customCooldownEnabled = enabled;
     QR.cooldown.customCooldown = enabled;
-    return QR.nodes.customCooldown.classList.toggle('disabled', !enabled);
+    QR.nodes.customCooldown.classList.toggle('disabled', !enabled);
   },
 
   toggleCustomCooldown() {
     const enabled = $.hasClass(QR.nodes.customCooldown, 'disabled');
     QR.setCustomCooldown(enabled);
-    return $.set('customCooldownEnabled', enabled);
+    $.set('customCooldownEnabled', enabled);
   },
 
   error(err: any, focusOverride?: boolean) {
@@ -601,7 +591,7 @@ var QR = {
     if (name != null) file.name = name;
     if (source != null) file.source = source;
     QR.open();
-    return QR.handleFiles([file]);
+    QR.handleFiles([file]);
   },
 
   drag(e) {
@@ -613,7 +603,7 @@ var QR = {
 
   dragOver(e) {
     e.preventDefault();
-    return e.dataTransfer.dropEffect = 'copy';
+    e.dataTransfer.dropEffect = 'copy';
   }, // cursor feedback
 
   dropFile(e) {
@@ -621,7 +611,7 @@ var QR = {
     if (!e.dataTransfer.files.length) return;
     e.preventDefault();
     QR.open();
-    return QR.handleFiles(e.dataTransfer.files);
+    QR.handleFiles(e.dataTransfer.files);
   },
 
   paste(e) {
@@ -683,11 +673,9 @@ var QR = {
   },
 
   handleFile(file: File, nfiles: number) {
-    let post;
+    let post = QR.selected;;
     const isText = /^text\//.test(file.type);
-    if (nfiles === 1) {
-      post = QR.selected;
-    } else {
+    if (nfiles !== 1) {
       post = QR.posts[QR.posts.length - 1];
       if (isText ? post.com || post.pasting : post.file) post = new QR.post();
     }
@@ -697,7 +685,7 @@ var QR = {
   openFileInput() {
     if (QR.nodes.fileButton.disabled) return;
     QR.nodes.fileInput.click();
-    return QR.nodes.fileButton.focus();
+    QR.nodes.fileButton.focus();
   },
 
   generatePostableThreadsList() {
@@ -844,7 +832,7 @@ var QR = {
       flag.dataset.name    = 'flag';
       flag.dataset.default = '0';
       nodes.flag = flag;
-      return $.add(nodes.form, flag);
+      $.add(nodes.form, flag);
     }
   },
 
@@ -893,12 +881,8 @@ var QR = {
 
     if ((g.BOARD.ID === 'r9k') && !post.com?.match(/[a-z-]/i)) err ||= 'Original comment required.';
 
-    // if (QR.captcha.isEnabled && !((QR.captcha === Captcha.v2) && /\b_ct=/.test(d.cookie) && threadID) && !(err && !force)) {
     if (QR.captcha.isEnabled && !(err && !force)) {
       captcha = QR.captcha.getOne(!!threadID);
-      // if (QR.captcha === Captcha.v2) {
-      //   if (!captcha) { captcha = Captcha.cache.request(!!threadID); }
-      // }
       if (!captcha) {
         err = 'No valid captcha.';
         QR.captcha.setup(!QR.cooldown.auto || (d.activeElement === QR.nodes.status));
@@ -958,19 +942,10 @@ var QR = {
     let cb = (response) => {
       if (response != null) {
         QR.currentCaptcha = response;
-        // if (QR.captcha === Captcha.v2) {
-        //   if (response.challenge != null) {
-        //     options.form.append('recaptcha_challenge_field', response.challenge);
-        //     options.form.append('recaptcha_response_field', response.response);
-        //   } else {
-        //     options.form.append('g-recaptcha-response', response.response);
-        //   }
-        // } else {
           for (var key in response) {
             var val = response[key];
             options.form.append(key, val);
           }
-        // }
       }
       QR.req = $.ajax(`https://sys.${location.hostname.split('.')[1]}.org/${g.BOARD}/post`, options);
       QR.req.progress = '...';
@@ -980,18 +955,9 @@ var QR = {
       // Wait for captcha to be verified before submitting post.
       QR.req = {
         progress: '...',
-        abort() {
-          // if (QR.captcha === Captcha.v2) {
-          //   Captcha.cache.abort();
-          // }
-          cb = null;
-        }
+        abort() { cb = null; }
       };
       captcha((response) => {
-        // if ((QR.captcha === Captcha.v2) && Captcha.cache.haveCookie()) {
-        //   cb?.();
-        //   if (response) { return Captcha.cache.save(response); }
-        // } else if (response) {
         if (response) {
           cb?.(response);
         } else {
@@ -1023,7 +989,6 @@ var QR = {
       if (el) el.target = '_blank'; // duplicate image link
     } else if (connErr = (!this.response || (this.response.title !== 'Post successful!'))) {
       err = QR.connectionError();
-    //   if ((QR.captcha === Captcha.v2) && QR.currentCaptcha) { Captcha.cache.save(QR.currentCaptcha); }
     } else if (this.status !== 200) {
       err = `Error ${this.statusText} (${this.status})`;
     }
@@ -1166,7 +1131,6 @@ var QR = {
     if (oldReq && !QR.req.isUploadFinished) {
       delete QR.req;
       oldReq.abort();
-      // if ((QR.captcha === Captcha.v2) && QR.currentCaptcha) { Captcha.cache.save(QR.currentCaptcha); }
       delete QR.currentCaptcha;
       QR.posts[0].unlock();
       QR.cooldown.auto = false;
@@ -1800,7 +1764,7 @@ class post {
       return;
     }
     const {name} = input.dataset;
-    if (!['thread', 'name', 'email', 'sub', 'com', 'filename', 'flag'].includes(name)) return;
+    if (!(FIELDS as readonly string[]).includes(name)) return;
     const prev = this[name] || input.dataset.default || null;
     this[name] = input.value || input.dataset.default || null;
     switch (name) {
