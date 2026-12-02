@@ -28,6 +28,26 @@ interface ConvertOptions {
   height?: number;
 };
 
+const FIELDS = ['thread', 'name', 'email', 'sub', 'com', 'filename', 'flag'] as const;
+const LOCKABLE = ['thread', 'name', 'email', 'sub', 'com', 'fileButton', 'filename', 'spoiler', 'flag'] as const;
+const NODE_SELECTORS = {
+  move: '.move', autohide: '#autohide', close: '.close', thread: 'select', form: 'form',
+  sjisToggle: '#sjis-toggle', texButton: '#tex-preview-button',
+  name: '[data-name=name]', email: '[data-name=email]', sub: '[data-name=sub]', com: '[data-name=com]',
+  charCount: '#char-count', texPreview: '#tex-preview', dumpList: '#dump-list', addPost: '#add-post',
+  oekaki: '.oekaki', drawButton: '#qr-draw-button', randomizeButton: '#qr-randomize',
+  compress: '#qr-jpg', view: '#qr-view', restoreNameButton: '#qr-restore-name',
+  fileSubmit: '#file-n-submit', fileButton: '#qr-file-button', noFile: '#qr-no-file',
+  filename: '#qr-filename', spoiler: '#qr-file-spoiler', oekakiButton: '#qr-oekaki-button',
+  fileRM: '#qr-filerm', urlButton: '#url-button', customCooldown: '#custom-cooldown-button',
+  dumpButton: '#dump-button', status: '[type=submit]', fileInput: '[type=file]', splitPost: '#split-post',
+};
+const NODE_ICONS = {
+  oekakiButton: 'pencil', urlButton: 'link', customCooldown: 'clock', randomizeButton: 'shuffle',
+  compress: 'shrink', view: 'eye', restoreNameButton: 'undo', splitPost: 'scissors',
+  fileRM: 'xmark', close: 'xmark', dumpButton: 'squarePlus', addPost: 'plus',
+};
+
 var QR = {
   postingIsEnabled: false,
 
@@ -556,7 +576,7 @@ var QR = {
   drawFile(e) {
     const file = QR.selected?.file;
     if (!file || !/^(image|video)\//.test(file.type)) return;
-    const isVideo = /^video\//.test(file);
+    const isVideo = file.type.startsWith('video/');
     const el = $.el((isVideo ? 'video' : 'img'));
     $.on(el, 'error', () => QR.openError());
     $.on(el, (isVideo ? 'loadeddata' : 'load'), () => {
@@ -701,47 +721,14 @@ var QR = {
   },
 
   dialog() {
-    let dialog, event, names, nodes: typeof QR.nodes;
+    let dialog, nodes: typeof QR.nodes;
     QR.nodes = (nodes = {
       el: (dialog = UI.dialog('qr', { innerHTML: QuickReplyPage }))
     } as typeof QR.nodes);
 
     const setNode = (name, query) => nodes[name] = $(query, dialog);
 
-    setNode('move',           '.move');
-    setNode('autohide',       '#autohide');
-    setNode('close',          '.close');
-    setNode('thread',         'select');
-    setNode('form',           'form');
-    setNode('sjisToggle',     '#sjis-toggle');
-    setNode('texButton',      '#tex-preview-button');
-    setNode('name',           '[data-name=name]');
-    setNode('email',          '[data-name=email]');
-    setNode('sub',            '[data-name=sub]');
-    setNode('com',            '[data-name=com]');
-    setNode('charCount',      '#char-count');
-    setNode('texPreview',     '#tex-preview');
-    setNode('dumpList',       '#dump-list');
-    setNode('addPost',        '#add-post');
-    setNode('oekaki',         '.oekaki');
-    setNode('drawButton',     '#qr-draw-button');
-    setNode('randomizeButton','#qr-randomize');
-    setNode('compress',       '#qr-jpg');
-    setNode('view',           '#qr-view');
-    setNode('restoreNameButton','#qr-restore-name');
-    setNode('fileSubmit',     '#file-n-submit');
-    setNode('fileButton',     '#qr-file-button');
-    setNode('noFile',         '#qr-no-file');
-    setNode('filename',       '#qr-filename');
-    setNode('spoiler',        '#qr-file-spoiler');
-    setNode('oekakiButton',   '#qr-oekaki-button');
-    setNode('fileRM',         '#qr-filerm');
-    setNode('urlButton',      '#url-button');
-    setNode('customCooldown', '#custom-cooldown-button');
-    setNode('dumpButton',     '#dump-button');
-    setNode('status',         '[type=submit]');
-    setNode('fileInput',      '[type=file]');
-    setNode('splitPost',      '#split-post')
+    for (const [name, query] of Object.entries(NODE_SELECTORS)) nodes[name] = $(query, dialog);
 
     const {config} = g.BOARD;
     const {classList} = QR.nodes.el;
@@ -777,8 +764,8 @@ var QR = {
     $.on(nodes.compress,       'click',     async () => { QR.handleFiles([await QR.convert(QR.selected.file)]); });
     $.on(nodes.view,           'click',     QR.preview);
     $.on(nodes.restoreNameButton,'click',   () => { QR.selected.restoreName(); });
-    $.on(nodes.filename,       'focus',     function() { return $.addClass(this.parentNode, 'focus'); });
-    $.on(nodes.filename,       'blur',      function() { return $.rmClass(this.parentNode, 'focus'); });
+    $.on(nodes.filename,       'focus',     function() { $.addClass(this.parentNode, 'focus'); });
+    $.on(nodes.filename,       'blur',      function() { $.rmClass(this.parentNode, 'focus'); });
     $.on(nodes.spoiler,        'change',    () => QR.selected.nodes.spoiler.click());
     $.on(nodes.oekakiButton,   'click',     QR.oekaki.button);
     $.on(nodes.fileRM,         'click',     () => QR.selected.rmFile());
@@ -794,14 +781,11 @@ var QR = {
     $.on(d, 'click', QR.focus);
 
     // save selected post's data
-    const items = ['thread', 'name', 'email', 'sub', 'com', 'filename', 'flag'];
-    let i = 0;
     const save = function() { QR.selected.save(this); };
-    while ((name = items[i++])) {
-      let node = nodes[name];
+    for (const name of FIELDS) {
+      const node = nodes[name];
       if (!node) continue;
-      event = node.nodeName === 'SELECT' ? 'change' : 'input';
-      $.on(nodes[name], event, save);
+      $.on(node, node.nodeName === 'SELECT' ? 'change' : 'input', save);
     }
 
     if (Conf['Remember QR Size']) {
@@ -827,18 +811,7 @@ var QR = {
     // Use it to extend the QR's functionalities, or for XTRM RICE.
     $.event('QRDialogCreation', null, dialog);
 
-    Icon.set(nodes.oekakiButton, 'pencil');
-    Icon.set(nodes.urlButton, 'link');
-    Icon.set(nodes.customCooldown, 'clock');
-    Icon.set(nodes.randomizeButton, 'shuffle');
-    Icon.set(nodes.compress, 'shrink');
-    Icon.set(nodes.view, 'eye');
-    Icon.set(nodes.restoreNameButton, 'undo');
-    Icon.set(nodes.splitPost, 'scissors');
-    Icon.set(nodes.fileRM, 'xmark');
-    Icon.set(nodes.close, 'xmark');
-    Icon.set(nodes.dumpButton, 'squarePlus');
-    Icon.set(nodes.addPost, 'plus');
+    for (const [name, icon] of Object.entries(NODE_ICONS)) Icon.set(nodes[name], icon);
   },
 
   flags() {
@@ -1469,7 +1442,7 @@ var QR = {
         }
       }
 
-      if (save) QR.cooldown.save;
+      if (save) QR.cooldown.save();
 
       if (nCooldowns) {
         clearTimeout(QR.cooldown.timeout);
@@ -1781,7 +1754,7 @@ class post {
   lock(lock = true) {
     this.isLocked = lock;
     if (this !== QR.selected) return;
-      for (const name of ['thread', 'name', 'email', 'sub', 'com', 'fileButton', 'filename', 'spoiler', 'flag']) {
+      for (const name of LOCKABLE) {
       let node = QR.nodes[name];
       if (node) node.disabled = lock;
     }
@@ -1809,7 +1782,7 @@ class post {
 
   load() {
     // Load this post's values.
-    for (const name of ['thread', 'name', 'email', 'sub', 'com', 'filename', 'flag']) {
+    for (const name of FIELDS) {
       let node = QR.nodes[name];
       if (!node) continue;
       node.value = this[name] || node.dataset.default || '';
@@ -1857,7 +1830,7 @@ class post {
     if (this !== QR.selected) return;
     // Do this in case people use extensions
     // that do not trigger the `input` event.
-    for (const name of ['thread', 'name', 'email', 'sub', 'com', 'filename', 'spoiler', 'flag']) {
+    for (const name of FIELDS) {
       let node = QR.nodes[name];
       if (!node) continue;
       this.save(node, true);
