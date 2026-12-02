@@ -60,7 +60,7 @@ const ImageLoader = {
     });
     video.setAttribute('muted', 'muted');
     video.dataset.md5 = thumb.dataset.md5;
-    for (const attr of ['height', 'width', 'maxHeight', 'maxWidth']) { video.style[attr] = thumb.style[attr]; }
+    for (const attr of ['height', 'width', 'maxHeight', 'maxWidth']) video.style[attr] = thumb.style[attr];
     video.src         = file.url;
     $.replace(thumb, video);
     file.thumb      = video;
@@ -102,9 +102,7 @@ const ImageLoader = {
   },
 
   prefetchAll(post) {
-    for (const file of post.files) {
-      ImageLoader.prefetch(post, file);
-    }
+    for (const file of post.files) ImageLoader.prefetch(post, file);
   },
 
   toggle() {
