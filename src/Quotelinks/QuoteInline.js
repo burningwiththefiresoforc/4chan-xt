@@ -111,7 +111,7 @@ var QuoteInline = {
     $.rm(root);
     $.event('PostsRemoved', null, parentNode);
 
-    if (!$('.inline', qroot)) { $.rmClass(qroot, 'hasInline'); }
+    if (!$('.inline', qroot)) $.rmClass(qroot, 'hasInline');
 
     // Stop if it only contains text.
     if (!(el = root.firstElementChild)) return;

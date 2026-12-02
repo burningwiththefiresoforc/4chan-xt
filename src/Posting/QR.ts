@@ -1049,7 +1049,7 @@ var QR = {
       postID
     });
     // XXX deprecated
-    $.event('QRPostSuccessful_', {boardID: g.BOARD.ID, threadID, postID});
+    // $.event('QRPostSuccessful_', {boardID: g.BOARD.ID, threadID, postID});
 
     // Enable auto-posting if we have stuff left to post, disable it otherwise.
     const postsCount = QR.posts.length - 1;

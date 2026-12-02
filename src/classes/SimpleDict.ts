@@ -63,7 +63,7 @@ export default class SimpleDict<T> {
   }
 
   forEach(fn: (data: T) => void) {
-    for (var key of this.keys) { fn(this[key]); }
+    for (var key of this.keys) fn(this[key]);
   }
 
   get(key): T {

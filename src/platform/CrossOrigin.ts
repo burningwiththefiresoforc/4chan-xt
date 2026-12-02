@@ -94,10 +94,6 @@ var CrossOrigin = {
         contentDisposition?.match(/\bfilename\s*=\s*"((\\"|[^"])+)"/i)?.[1] ||
         contentType?.match(/\bname\s*=\s*"((\\"|[^"])+)"/i)?.[1];
       if (match) name = match.replace(/\\"/g, '"');
-      // if (/^text\/plain;\s*charset=x-user-defined$/i.test(mime)) {
-      //   // In JS Blocker (Safari) content type comes back as 'text/plain; charset=x-user-defined'; guess from filename instead.
-      //   mime = $.getOwn(QR.typeFromExtension, name.match(/[^.]*$/)[0].toLowerCase()) || 'application/octet-stream';
-      // } This appears to be have been deprecated
       cb(new File([data], name, { type: mime }));
     });
   },
@@ -210,9 +206,7 @@ var CrossOrigin = {
       }
     } else {
       $.eventPageRequest({type: 'ajax', url, responseType, headers, timeout}).then((result: any) => {
-        if (result.status) {
-          $.extend(req, result);
-        }
+        if (result.status) $.extend(req, result);
         return req.onloadend();
       });
     }

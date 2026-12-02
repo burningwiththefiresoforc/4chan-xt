@@ -570,10 +570,6 @@ const Config = {
         'Submit the post immediately when the captcha is completed.',
         1
       ],
-      // 'Force Noscript Captcha': [
-      //   false,
-      //   'Use the non-Javascript fallback captcha even if Javascript is enabled.'
-      // ],
     },
 
     'Quote Links': {

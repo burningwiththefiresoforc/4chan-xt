@@ -23,10 +23,7 @@ const Linkify = {
     const isFirefox = CSS.supports('-moz-appearance', 'none');
     doc.style.setProperty('--linkify-icon-top', isFirefox ? '-0.1em' : '0');
 
-    Callbacks.Post.push({
-      name: 'Linkify',
-      cb:   this.node
-    });
+    Callbacks.Post.push({ name: 'Linkify', cb: this.node });
 
     Embedding.init();
   },
@@ -44,7 +41,7 @@ const Linkify = {
     }
     const links = Linkify.process(this.nodes.comment);
     if (ImageHost.useFaster) ImageHost.fixLinks(links);
-    for (link of links) { Embedding.process(link, this); }
+    for (link of links) Embedding.process(link, this);
   },
 
   process(node) {

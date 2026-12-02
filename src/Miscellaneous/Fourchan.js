@@ -74,7 +74,7 @@ var Fourchan = {
     // XXX <wbr> tags frequently break MathJax; remove them.
     let wbrs = $$('wbr', this.nodes.comment);
     if (wbrs.length) {
-      for (var wbr of wbrs) { $.rm(wbr); }
+      for (var wbr of wbrs) $.rm(wbr);
       this.nodes.comment.normalize();
     }
     var cb = () => {

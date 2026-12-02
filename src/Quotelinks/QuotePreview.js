@@ -60,9 +60,7 @@ var QuotePreview = {
       const posts = [origin].concat(origin.clones);
       // Remove the clone that's in the qp from the array.
       posts.pop();
-      for (var post of posts) {
-        $.addClass(post.nodes.post, 'qphl');
-      }
+      for (var post of posts) $.addClass(post.nodes.post, 'qphl');
     }
   },
 
