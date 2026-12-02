@@ -17,6 +17,29 @@ import Icon from "../Icons/icon";
  * DS104: Avoid inline assignments
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
+
+const BOOLEANS = [
+  ['Fixed Header',               'Fixed Header',                'barFixedToggler',     'setBarFixed',          'toggleBarFixed',          true],
+  ['Header auto-hide',           'Auto-hide header',            'headerToggler',       'setBarVisibility',     'toggleBarVisibility',     true],
+  ['Header auto-hide on scroll', 'Auto-hide header on scroll',  'scrollHeaderToggler', 'setHideBarOnScroll',   'toggleHideBarOnScroll',   true],
+  ['Bottom Header',              'Bottom header',               'barPositionToggler',  'setBarPosition',       'toggleBarPosition',       false],
+  ['Centered links',             'Centered links',              'linkJustifyToggler',  'setLinkJustify',       'toggleLinkJustify',       true],
+  ['Bottom Board List',          'Hide bottom board list',      'footerToggler',       'setFooterVisibility',  'toggleFooterVisibility',  true],
+  ['Shortcut Icons',             'Shortcut Icons',              'shortcutToggler',     'setShortcutIcons',     'toggleShortcutIcons',     true],
+  ['Custom Board Navigation',    'Custom board navigation',     'customNavToggler',    'setCustomNav',         'toggleCustomNav',         false],
+] as const;
+
+const setConf = (key: string, value: any) => { Conf[key] = value; $.set(key, value); };
+
+const makeToggle = (key: string, setter: (v: boolean) => void, { closeMenu = true, message }: { closeMenu?: boolean, message?: (v: boolean) => string } = {}) =>
+  function (this: HTMLElement) {
+    if (closeMenu) $.event('CloseMenu');
+    const value = this.nodeName === 'INPUT' ? (this as HTMLInputElement).checked : !Conf[key];
+    setter(value);
+    setConf(key, value);
+    if (message) new Notice('info', message(value), 2);
+  };
+
 var Header = {
   init() {
     $.onExists(doc, 'body', () => {
@@ -31,21 +54,25 @@ var Header = {
 
     const menuButton = $.el('span', {className: 'menu-button'});
     Icon.set(menuButton, 'caretDown', 'Menu');
+    $.on(menuButton,    'click', this.menuToggle);
 
-    const box = UI.checkbox;
+    const subEntries = [];
+    for (const [key, label, field, setter, handler] of BOOLEANS) {
+      const el = UI.checkbox(key, label);
+      this[field] = el.firstElementChild;
+      $.on(this[field], 'change', this[handler]);
+      subEntries.push({ el });
+    }
+    for (const [key, , , setter, , applyNow] of BOOLEANS) {
+      if (applyNow) this[setter](Conf[key]);
+      $.sync(key, this[setter]);
+    }
 
-    const barFixedToggler     = box('Fixed Header',               'Fixed Header');
-    const headerToggler       = box('Header auto-hide',           'Auto-hide header');
-    const scrollHeaderToggler = box('Header auto-hide on scroll', 'Auto-hide header on scroll');
-    const barPositionToggler  = box('Bottom Header',              'Bottom header');
-    const linkJustifyToggler  = box('Centered links',             'Centered links');
-    const customNavToggler    = box('Custom Board Navigation',    'Custom board navigation');
-    const footerToggler       = box('Bottom Board List',          'Hide bottom board list');
-    const shortcutToggler     = box('Shortcut Icons',             'Shortcut Icons');
     const editCustomNav = $.el('a', {
       textContent: 'Edit custom board navigation',
       href: 'javascript:;'
     });
+    $.on(editCustomNav, 'click', this.editCustomNav);
 
     let catalogLinksToggler;
     if (Conf['Catalog Links']) {
@@ -56,58 +83,13 @@ var Header = {
       $.sync('Header catalog links', this.updateCatalogLinks);
     }
 
-    this.barFixedToggler     = barFixedToggler.firstElementChild;
-    this.scrollHeaderToggler = scrollHeaderToggler.firstElementChild;
-    this.barPositionToggler  = barPositionToggler.firstElementChild;
-    this.linkJustifyToggler  = linkJustifyToggler.firstElementChild;
-    this.headerToggler       = headerToggler.firstElementChild;
-    this.footerToggler       = footerToggler.firstElementChild;
-    this.shortcutToggler     = shortcutToggler.firstElementChild;
-    this.customNavToggler    = customNavToggler.firstElementChild;
-
-    $.on(menuButton,           'click',  this.menuToggle);
-    $.on(this.headerToggler,       'change', this.toggleBarVisibility);
-    $.on(this.barFixedToggler,     'change', this.toggleBarFixed);
-    $.on(this.barPositionToggler,  'change', this.toggleBarPosition);
-    $.on(this.scrollHeaderToggler, 'change', this.toggleHideBarOnScroll);
-    $.on(this.linkJustifyToggler,  'change', this.toggleLinkJustify);
-    $.on(this.footerToggler,       'change', this.toggleFooterVisibility);
-    $.on(this.shortcutToggler,     'change', this.toggleShortcutIcons);
-    $.on(this.customNavToggler,    'change', this.toggleCustomNav);
-    $.on(editCustomNav,        'click',  this.editCustomNav);
-
-    this.setBarFixed(Conf['Fixed Header']);
-    this.setHideBarOnScroll(Conf['Header auto-hide on scroll']);
-    this.setBarVisibility(Conf['Header auto-hide']);
-    this.setLinkJustify(Conf['Centered links']);
-    this.setShortcutIcons(Conf['Shortcut Icons']);
-    this.setFooterVisibility(Conf['Bottom Board List']);
-
-    $.sync('Fixed Header',               this.setBarFixed);
-    $.sync('Header auto-hide on scroll', this.setHideBarOnScroll);
-    $.sync('Bottom Header',              this.setBarPosition);
-    $.sync('Shortcut Icons',             this.setShortcutIcons);
-    $.sync('Header auto-hide',           this.setBarVisibility);
-    $.sync('Centered links',             this.setLinkJustify);
-    $.sync('Bottom Board List',          this.setFooterVisibility);
-
     this.addShortcut('menu', menuButton, 900);
 
     this.menu.addEntry({
       el: $.el('span', {textContent: 'Header'}),
       order: 107,
-      subEntries: [
-          {el: barFixedToggler},
-          {el: headerToggler},
-          {el: scrollHeaderToggler},
-          {el: barPositionToggler},
-          {el: linkJustifyToggler},
-          {el: footerToggler},
-          {el: shortcutToggler},
-          {el: customNavToggler},
-          {el: editCustomNav},
-          ...(catalogLinksToggler ? [{el: catalogLinksToggler}] : [])
-      ]});
+      subEntries: [...subEntries, {el: editCustomNav}, ...(catalogLinksToggler ? [{el: catalogLinksToggler}] : [])],
+    });
 
     $.on(d, 'CreateNotification', this.createNotification);
 
@@ -170,7 +152,6 @@ var Header = {
     Header.setCustomNav(Conf['Custom Board Navigation']);
     Header.generateBoardList(Conf.boardnav);
 
-    $.sync('Custom Board Navigation', Header.setCustomNav);
     $.sync('boardnav', Header.generateBoardList);
   },
 
@@ -260,7 +241,6 @@ var Header = {
 
     let boardID = t.split('-')[0];
     if (boardID === 'current') {
-      // if (['boards.4chan.org', 'boards.4channel.org'].includes(location.hostname)) {
       if (location.hostname === 'boards.4chan.org') {
         boardID = g.BOARD.ID;
       } else {
@@ -397,6 +377,19 @@ var Header = {
     return Header.previousOffset = offsetY;
   },
 
+  toggleBarFixed:         makeToggle('Fixed Header',               v => Header.setBarFixed(v)),
+  toggleShortcutIcons:    makeToggle('Shortcut Icons',             v => Header.setShortcutIcons(v)),
+  toggleLinkJustify:      makeToggle('Centered links',             v => Header.setLinkJustify(v)),
+  toggleBarPosition:      makeToggle('Bottom Header',              v => Header.setBarPosition(v)),
+  toggleHideBarOnScroll:  makeToggle('Header auto-hide on scroll', v => Header.setHideBarOnScroll(v), { closeMenu: false }),
+  toggleCustomNav:        makeToggle('Custom Board Navigation',    v => Header.setCustomNav(v),        { closeMenu: false }),
+  toggleBarVisibility:    makeToggle('Header auto-hide',           v => Header.setBarVisibility(v), {
+    message: hide => `The header bar will ${hide ? 'automatically hide itself.' : 'remain visible.'}`,
+  }),
+  toggleFooterVisibility: makeToggle('Bottom Board List',          v => Header.setFooterVisibility(v), {
+    message: hide => hide ? 'The bottom navigation will now be hidden.' : 'The bottom navigation will remain visible.',
+  }),
+
   toggleBoardList() {
     const {bar}  = Header;
     const custom = $('#custom-board-list', bar);
@@ -404,50 +397,6 @@ var Header = {
     const showBoardList = !full.hidden;
     custom.hidden = !showBoardList;
     full.hidden   =  showBoardList;
-  },
-
-  toggleLinkJustify() {
-    $.event('CloseMenu');
-    const centered = this.nodeName === 'INPUT' ? this.checked : undefined;
-    Header.setLinkJustify(centered);
-    $.set('Centered links', centered);
-  },
-
-  toggleBarFixed() {
-    $.event('CloseMenu');
-
-    Header.setBarFixed(this.checked);
-
-    Conf['Fixed Header'] = this.checked;
-    $.set('Fixed Header',  this.checked);
-  },
-
-  toggleShortcutIcons() {
-    $.event('CloseMenu');
-
-    Header.setShortcutIcons(this.checked);
-
-    Conf['Shortcut Icons'] = this.checked;
-    $.set('Shortcut Icons',  this.checked);
-  },
-
-  setBarVisibility(hide) {
-    Header.headerToggler.checked = hide;
-    $.event('CloseMenu');
-    (hide ? $.addClass : $.rmClass)(Header.bar, 'autohide');
-    (hide ? $.addClass : $.rmClass)(doc, 'autohide');
-  },
-
-  toggleBarVisibility() {
-    const hide = this.nodeName === 'INPUT'
-      ? this.checked : !$.hasClass(Header.bar, 'autohide');
-
-    Conf['Header auto-hide'] = hide;
-    $.set('Header auto-hide', hide);
-    Header.setBarVisibility(hide);
-    const message = `The header bar will ${hide
-      ? 'automatically hide itself.' : 'remain visible.'}`;
-    new Notice('info', message, 2);
   },
 
   setHideBarOnScroll(hide) {
@@ -459,12 +408,6 @@ var Header = {
     $.off(window, 'scroll', Header.hideBarOnScroll);
     $.rmClass(Header.bar, 'scroll');
     Header.bar.classList.toggle('autohide', Conf['Header auto-hide']);
-  },
-
-  toggleHideBarOnScroll() {
-    const hide = this.checked;
-    $.cb.checked.call(this);
-    Header.setHideBarOnScroll(hide);
   },
 
   setBarPosition(bottom) {
@@ -485,9 +428,10 @@ var Header = {
     return $[args[2]](Header.bar, noticesRoot);
   },
 
-  toggleBarPosition() {
-    $.cb.checked.call(this);
-    Header.setBarPosition(this.checked);
+  setBarVisibility(hide) {
+    Header.headerToggler.checked = hide;
+    $.event('CloseMenu');
+    Header.applyToggle(hide, [Header.bar, 'autohide'], [doc, 'autohide']);
   },
 
   setFooterVisibility(hide) {
@@ -495,17 +439,6 @@ var Header = {
     doc.classList.toggle('hide-bottom-board-list', hide);
   },
 
-  toggleFooterVisibility() {
-    $.event('CloseMenu');
-    const hide = this.nodeName === 'INPUT'
-      ? this.checked : $.hasClass(doc, 'hide-bottom-board-list');
-    Header.setFooterVisibility(hide);
-    $.set('Bottom Board List', hide);
-    const message = hide
-      ? 'The bottom navigation will now be hidden.'
-      : 'The bottom navigation will remain visible.';
-    return new Notice('info', message, 2);
-  },
 
   setCustomNav(show) {
     Header.customNavToggler.checked = show;
@@ -514,11 +447,6 @@ var Header = {
     const btn = $('.hide-board-list-container', full);
     return [cust.hidden, full.hidden, btn.hidden] = show
       ? [false, true, false] : [true, false, true];
-  },
-
-  toggleCustomNav() {
-    $.cb.checked.call(this);
-    Header.setCustomNav(this.checked);
   },
 
   async editCustomNav() {
@@ -533,7 +461,7 @@ var Header = {
     if (!root.offsetParent) return; // hidden or fixed
     if (down) {
       x = Header.getBottomOf(root);
-      if (Conf['Fixed Header'] && Conf['Header auto-hide on scroll'] && Conf['Bottom header']) {
+      if (Conf['Fixed Header'] && Conf['Header auto-hide on scroll'] && Conf['Bottom Header']) {
         ({height} = Header.bar.getBoundingClientRect());
         const isHidden = Header.isHidden();
         if (x <= 0 && !isHidden) x += height;
@@ -542,7 +470,7 @@ var Header = {
       if (!needed || (x < 0)) return window.scrollBy(0, -x);
     } else {
       x = Header.getTopOf(root);
-      if (Conf['Fixed Header'] && Conf['Header auto-hide on scroll'] && !Conf['Bottom header']) {
+      if (Conf['Fixed Header'] && Conf['Header auto-hide on scroll'] && !Conf['Bottom Header']) {
         ({height} = Header.bar.getBoundingClientRect());
         const isHidden = Header.isHidden();
         if (x >= 0 && !isHidden) x += height;
@@ -581,7 +509,7 @@ var Header = {
 
   isHidden() {
     const {top} = Header.bar.getBoundingClientRect();
-    return Conf['Bottom header'] ? top === doc.clientHeight : top < 0;
+    return Conf['Bottom Header'] ? top === doc.clientHeight : top < 0;
   },
 
   addShortcut(id: string, el: HTMLElement, index: number) {
