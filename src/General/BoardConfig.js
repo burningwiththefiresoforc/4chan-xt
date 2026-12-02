@@ -30,9 +30,7 @@ var BoardConfig = {
     let boards;
     if ((this.status === 200) && this.response && this.response.boards) {
       boards = dict();
-      for (const board of this.response.boards) {
-        boards[board.board] = board;
-      }
+      for (const board of this.response.boards) boards[board.board] = board;
       $.set('boardConfig', {boards, lastChecked: Date.now()});
     } else {
       ({boards} = Conf.boardConfig);
@@ -49,7 +47,7 @@ var BoardConfig = {
       }
       new Notice('warning', `Failed to load board configuration. ${err}`, 20);
     }
-    return BoardConfig.set(boards);
+    BoardConfig.set(boards);
   },
 
   set(boards) {
@@ -58,9 +56,7 @@ var BoardConfig = {
       var board = g.boards[ID];
       board.config = this.boards[ID] || {};
     }
-    for (var cb of this.cbs) {
-      $.queueTask(cb);
-    }
+    for (var cb of this.cbs) $.queueTask(cb);
   },
 
   ready(cb) { return this.boards ? cb() : this.cbs.push(cb); },
@@ -70,20 +66,10 @@ var BoardConfig = {
     const object = this.boards || Conf.boardConfig.boards;
     for (const board in object) {
       const data = object[board];
-      if (!!data.ws_board === sfw) {
-        result.push(board);
-      }
+      if (!!data.ws_board === sfw) result.push(board);
     }
     return result;
   },
-
-  // isSFW(board) {
-  //   return !!(this.boards || Conf.boardConfig.boards)[board]?.ws_board;
-  // },
-  //
-  // domain(board) {
-  //   return `boards.${BoardConfig.isSFW(board) ? '4channel' : '4chan'}.org`;
-  // },
 
   isArchived(board) {
     // assume archive exists if no data available to prevent cleaning of archived threads

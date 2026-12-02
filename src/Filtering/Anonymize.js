@@ -8,7 +8,7 @@ import $ from "../platform/$";
  */
 const Anonymize = {
   init() {
-    if (!Conf.Anonymize) { return; }
+    if (!Conf.Anonymize) return;
     $.addClass(doc, 'anonymize');
   }
 };

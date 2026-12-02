@@ -284,9 +284,7 @@ export default class Post {
 
   cleanSpoilers(bq) {
     const spoilers = $$(g.SITE.selectors.spoiler, bq);
-    for (var node of spoilers) {
-      $.replace(node, $.tn('[spoiler]'));
-    }
+    for (var node of spoilers) $.replace(node, $.tn('[spoiler]'));
   }
 
   parseQuotes() {
@@ -383,9 +381,7 @@ export default class Post {
     strong.textContent = file ? '[File deleted]' : '[Deleted]';
 
     if (this.isClone) return;
-    for (var clone of this.clones) {
-      clone.kill(file, index);
-    }
+    for (var clone of this.clones) clone.kill(file, index);
 
     if (file) return;
     // Get quotelinks/backlinks to this post
@@ -408,9 +404,7 @@ export default class Post {
     $.addClass(this.nodes.root, 'from-archive');
 
     if (this.isClone) return;
-    for (var clone of this.clones) {
-      clone.markAsFromArchive();
-    }
+    for (var clone of this.clones) clone.markAsFromArchive();
     for (var quotelink of Get.allQuotelinksLinkingTo(this) as HTMLAnchorElement[]) {
       $.addClass(quotelink, 'from-archive-link');
     }
@@ -431,9 +425,7 @@ export default class Post {
     }
 
     if (this.isClone) return;
-    for (var clone of this.clones) {
-      clone.resurrect();
-    }
+    for (var clone of this.clones) clone.resurrect();
 
     for (var quotelink of Get.allQuotelinksLinkingTo(this) as HTMLAnchorElement[]) {
       if ($.hasClass(quotelink, 'deadlink')) $.rm($('.qmark-dead', quotelink));
@@ -488,18 +480,12 @@ export class PostClone extends Post {
 
     const { nodes } = this.origin;
     const root = contractThumb ? this.cloneWithoutVideo(nodes.root) : nodes.root.cloneNode(true);
-    for (var node of [root, ...$$('[id]', root)]) {
-      node.id += `_${PostClone.suffix}`;
-    }
+    for (var node of [root, ...$$('[id]', root)]) node.id += `_${PostClone.suffix}`;
     PostClone.suffix++;
 
     // Remove inlined posts inside of this post.
-    for (var inline of $$('.inline', root)) {
-      $.rm(inline);
-    }
-    for (var inlined of $$('.inlined', root)) {
-      $.rmClass(inlined, 'inlined');
-    }
+    for (var inline of $$('.inline', root)) $.rm(inline);
+    for (var inlined of $$('.inlined', root)) $.rmClass(inlined, 'inlined');
 
     this.nodes = this.parseNodes(root);
 
@@ -552,7 +538,7 @@ export class PostClone extends Post {
       return [];
     } else if ((node.nodeType === Node.ELEMENT_NODE) && $('video', node)) {
       const clone = node.cloneNode(false);
-      for (var child of node.childNodes) { $.add(clone, this.cloneWithoutVideo(child)); }
+      for (var child of node.childNodes) $.add(clone, this.cloneWithoutVideo(child));
       return clone;
     } else {
       return node.cloneNode(true);

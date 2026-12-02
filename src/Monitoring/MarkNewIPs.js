@@ -31,14 +31,10 @@ var MarkNewIPs = {
     switch (ipCount - MarkNewIPs.ipCount) {
       case (postCount - MarkNewIPs.postCount) + deletedPosts.length:
         var i = MarkNewIPs.ipCount;
-        for (fullID of newPosts) {
-          MarkNewIPs.markNew(g.posts.get(fullID), ++i);
-        }
+        for (fullID of newPosts) MarkNewIPs.markNew(g.posts.get(fullID), ++i);
         break;
       case -deletedPosts.length:
-        for (fullID of newPosts) {
-          MarkNewIPs.markOld(g.posts.get(fullID));
-        }
+        for (fullID of newPosts) MarkNewIPs.markOld(g.posts.get(fullID));
         break;
     }
     MarkNewIPs.ipCount = ipCount;

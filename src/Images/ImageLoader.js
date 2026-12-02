@@ -83,7 +83,7 @@ const ImageLoader = {
     if (![post, ...post.clones].some(clone => doc.contains(clone.nodes.root))) return;
     file.isPrefetched = true;
     if (file.videoThumb) {
-      for (clone of post.clones) { clone.file.thumb.preload = 'auto'; }
+      for (clone of post.clones) clone.file.thumb.preload = 'auto';
       thumb.preload = 'auto';
       // XXX Cloned video elements with poster in Firefox cause momentary display of image loading icon.
       if ($.engine === 'gecko') $.on(thumb, 'loadeddata', function() { this.removeAttribute('poster'); });
@@ -94,7 +94,7 @@ const ImageLoader = {
     if (isVideo) el.preload = 'auto';
     if (replace && isImage) {
       $.on(el, 'load', () => {
-        for (clone of post.clones) { clone.file.thumb.src = url; }
+        for (clone of post.clones) clone.file.thumb.src = url;
         return thumb.src = url;
       });
     }

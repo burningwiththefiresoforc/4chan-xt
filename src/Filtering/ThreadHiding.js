@@ -24,9 +24,7 @@ var ThreadHiding = {
     this.catalogSet(g.BOARD);
     $.on(d, 'IndexRefreshInternal', this.onIndexRefresh);
     if (Conf['Thread Hiding Buttons']) $.addClass(doc, 'thread-hide');
-    Callbacks.Post.push({
-      name: 'Thread Hiding',
-      cb:   this.node
+    Callbacks.Post.push({ name: 'Thread Hiding', cb: this.node
     });
   },
 
@@ -36,7 +34,7 @@ var ThreadHiding = {
       boardID: board.ID,
       defaultValue: dict()
     });
-    for (var threadID in hiddenThreads) { hiddenThreads[threadID] = true; }
+    for (var threadID in hiddenThreads) hiddenThreads[threadID] = true;
     return localStorage.setItem(`4chan-hide-t-${board}`, JSON.stringify(hiddenThreads));
   },
 

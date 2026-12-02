@@ -102,7 +102,7 @@ const RelativeDates = {
     if (d.hidden) return;
 
     const now = new Date();
-    for (const data of RelativeDates.stale) { RelativeDates.update(data, now); }
+    for (const data of RelativeDates.stale) RelativeDates.update(data, now);
     RelativeDates.stale = [];
 
     // Reset automatic flush.

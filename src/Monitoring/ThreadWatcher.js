@@ -179,23 +179,17 @@ var ThreadWatcher = {
   cb: {
     openAll() {
       if ($.hasClass(this, 'disabled')) return;
-      for (var a of $$('a.watcher-link', ThreadWatcher.list)) {
-        $.open(a.href);
-      }
+      for (var a of $$('a.watcher-link', ThreadWatcher.list)) $.open(a.href);
       $.event('CloseMenu');
     },
     openUnread() {
       if ($.hasClass(this, 'disabled')) return;
-      for (var a of $$('.replies-unread > a.watcher-link', ThreadWatcher.list)) {
-        $.open(a.href);
-      }
+      for (var a of $$('.replies-unread > a.watcher-link', ThreadWatcher.list)) $.open(a.href);
       $.event('CloseMenu');
     },
     openDeads() {
       if ($.hasClass(this, 'disabled')) return;
-      for (var a of $$('.dead-thread.replies-unread > a.watcher-link', ThreadWatcher.list)) {
-        $.open(a.href);
-      }
+      for (var a of $$('.dead-thread.replies-unread > a.watcher-link', ThreadWatcher.list)) $.open(a.href);
       $.event('CloseMenu');
     },
     clear() {
@@ -298,9 +292,7 @@ var ThreadWatcher = {
       return cb.apply(this, args);
     };
     const ajax = siteID === g.SITE.ID ? $.ajax : CrossOrigin.ajax;
-    if (force) {
-      delete $.lastModified.ThreadWatcher?.[url];
-    }
+    if (force) delete $.lastModified.ThreadWatcher?.[url];
     const req = $.whenModified( url, 'ThreadWatcher', onloadend, { timeout: MINUTE, ajax });
     ThreadWatcher.requests.push(req);
   },

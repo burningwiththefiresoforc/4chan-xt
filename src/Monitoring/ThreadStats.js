@@ -50,7 +50,7 @@ var ThreadStats = {
     this.ipCountEl   = $('#ip-count',   sc);
     this.pageCountEl = $('#page-count', sc);
 
-    if (this.pageCountEl) { $.on(this.pageCountEl, 'click', ThreadStats.fetchPage); }
+    if (this.pageCountEl) $.on(this.pageCountEl, 'click', ThreadStats.fetchPage);
 
     Callbacks.Thread.push({
       name: 'Thread Stats',
@@ -151,9 +151,7 @@ var ThreadStats = {
       } else {
         let nThreads = 0;
         let i = nThreads;
-        for (page of this.response) {
-          nThreads += page.threads.length;
-        }
+        for (page of this.response) nThreads += page.threads.length;
         for (let pageNum = 0; pageNum < this.response.length; pageNum++) {
           page = this.response[pageNum];
           for (thread of page.threads) {

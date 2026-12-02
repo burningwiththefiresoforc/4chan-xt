@@ -74,7 +74,7 @@ var QuoteThreading = {
     QuoteThreading.thread = this;
     $.asap((() => !Conf['Thread Updater'] || $('.navLinksBot > .updatelink')), function() {
       let navLinksBot = $('.navLinksBot');
-      if (navLinksBot) { $.add(navLinksBot, [$.tn(' '), QuoteThreading.threadNewLink]); }
+      if (navLinksBot) $.add(navLinksBot, [$.tn(' '), QuoteThreading.threadNewLink]);
     });
   },
 
@@ -107,9 +107,7 @@ var QuoteThreading = {
     let posts = [post];
     let children = QuoteThreading.children[post.fullID];
     if (children) {
-      for (var child of children) {
-        posts = posts.concat(QuoteThreading.descendants(child));
-      }
+      for (var child of children) posts = posts.concat(QuoteThreading.descendants(child));
     }
     return posts;
   },
@@ -133,13 +131,13 @@ var QuoteThreading = {
     const children = (QuoteThreading.children[parent.fullID] || (QuoteThreading.children[parent.fullID] = []));
     const threadContainer = parent.nodes.threadContainer || $.el('div', {className: 'threadContainer'});
     const nodes = [post.nodes.root];
-    if (post.nodes.threadContainer) { nodes.push(post.nodes.threadContainer); }
+    if (post.nodes.threadContainer) nodes.push(post.nodes.threadContainer);
 
     let i = children.length;
     for (let j = children.length - 1; j >= 0; j--) { var child = children[j]; if (child.ID >= post.ID) { i--; } }
     if (i !== children.length) {
       const next = children[i];
-      for (x of descendants) { order.before(order[next.ID], order[x.ID]); }
+      for (x of descendants) order.before(order[next.ID], order[x.ID]);
       children.splice(i, 0, post);
       $.before(next.nodes.root, nodes);
     } else {
@@ -148,7 +146,7 @@ var QuoteThreading = {
       while ((prev2 = QuoteThreading.children[prev.fullID]) && prev2.length) {
         prev = prev2[prev2.length-1];
       }
-      for (let k = descendants.length - 1; k >= 0; k--) { x = descendants[k]; order.after(order[prev.ID], order[x.ID]); }
+      for (let k = descendants.length - 1; k >= 0; k--) x = descendants[k]; order.after(order[prev.ID], order[x.ID]);
       children.push(post);
       $.add(threadContainer, nodes);
     }
@@ -180,7 +178,7 @@ var QuoteThreading = {
       posts.forEach(function(post) {
         if (post.isFetchedQuote) return;
         Unread.order.push(post);
-        if (post.isReply) { nodes.push(post.nodes.root); }
+        if (post.isReply) nodes.push(post.nodes.root);
         if (QuoteThreading.children[post.fullID]) {
           delete QuoteThreading.children[post.fullID];
           $.rmClass(post.nodes.root, 'threadOP');

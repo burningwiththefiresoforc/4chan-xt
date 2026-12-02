@@ -27,9 +27,7 @@ var PostHiding = {
   init() {
     if (!['index', 'thread'].includes(g.VIEW) || (!Conf['Reply Hiding Buttons'] && !(Conf.Menu && Conf['Reply Hiding Link']))) return;
 
-    if (Conf['Reply Hiding Buttons']) {
-      $.addClass(doc, "reply-hide");
-    }
+    if (Conf['Reply Hiding Buttons']) $.addClass(doc, "reply-hide");
 
     this.db = new DataBoard('hiddenPosts');
     this.posterIdDb = new DataBoard('hiddenPosterIds');

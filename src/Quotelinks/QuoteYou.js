@@ -71,7 +71,7 @@ var QuoteYou = {
 
     for (var quotelink of this.nodes.quotelinks) {
       if (QuoteYou.db.get(Get.postDataFromLink(quotelink))) {
-        if (Conf['Mark Quotes of You']) { $.add(quotelink, QuoteYou.mark.cloneNode(true)); }
+        if (Conf['Mark Quotes of You']) $.add(quotelink, QuoteYou.mark.cloneNode(true));
         $.addClass(quotelink, 'you');
         $.addClass(this.nodes.root, 'quotesYou');
       }

@@ -127,7 +127,7 @@ const Embedding = {
     $.on(close, 'click',     Embedding.closeFloat);
     $.on($('.move',  Embedding.dialog), 'mousedown', Embedding.dragEmbed);
     $.on(jump, 'click', () => {
-      if (doc.contains(Embedding.lastEmbed)) return Header.scrollTo(Embedding.lastEmbed);
+      if (doc.contains(Embedding.lastEmbed)) Header.scrollTo(Embedding.lastEmbed);
     });
     Icon.set(jump, 'arrowRightLong');
     Icon.set(close, 'xmark');
@@ -173,7 +173,7 @@ const Embedding = {
     service.queue = [];
     let data;
     const cb = function() {
-      for (data of queue) { Embedding.cb.title(this, data); }
+      for (data of queue) Embedding.cb.title(this, data);
     };
     CrossOrigin.cache(service.api(queue.map(data => data.uid)), cb);
   },

@@ -44,7 +44,6 @@ var Quotify = {
   parseArchivelink(link) {
     let m = link.pathname.match(/^\/([^/]+)\/thread\/S?(\d+)\/?$/);
     if (!m) return;
-    // if (['boards.4chan.org', 'boards.4channel.org'].includes(link.hostname)) { return; }
     if (link.hostname === 'boards.4chan.org') return;
     const boardID  = m[1];
     const threadID = m[2];

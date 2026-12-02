@@ -21,9 +21,7 @@ const Sauce = {
     const links = [];
     for (let link of Conf.sauces.split('\n')) {
       let linkData = this.parseLink(link);
-      if ((link[0] !== '#') && linkData) {
-        links.push(linkData);
-      }
+      if ((link[0] !== '#') && linkData) links.push(linkData);
     }
     if (!links.length) return;
 
@@ -121,9 +119,7 @@ const Sauce = {
 
   node() {
     if (this.isClone) return;
-    for (const file of this.files) {
-      Sauce.file(this, file);
-    }
+    for (const file of this.files) Sauce.file(this, file);
   },
 
   file(post, file) {

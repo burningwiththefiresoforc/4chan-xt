@@ -230,9 +230,7 @@ const SWYotsuba = {
   cleanComment(bq) {
     let abbr = $('.abbr', bq);
     if (abbr) { // 'Comment too long' or 'EXIF data available'
-      for (var node of $$('.abbr + br, .exif', bq)) {
-        $.rm(node);
-      }
+      for (var node of $$('.abbr + br, .exif', bq)) $.rm(node);
       for (let i = 0; i < 2; i++) {
         let br = abbr.previousSibling;
         if (br && (br.nodeName === 'BR')) $.rm(br);

@@ -99,7 +99,7 @@ export default class Thread {
     if (!status) {
       $.rm(icon.previousSibling);
       $.rm(icon);
-      if (this.catalogView) { $.rm($(`.${typeLC}Icon`, this.catalogView.nodes.icons)); }
+      if (this.catalogView) $.rm($(`.${typeLC}Icon`, this.catalogView.nodes.icons));
       return;
     }
     icon = $.el('img', {
