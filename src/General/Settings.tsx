@@ -519,12 +519,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
   advanced(section) {
     let input, name;
     $.extend(section, { innerHTML: AdvancedPage });
-    for (var warning of $$('.warning', section)) { warning.hidden = Conf[warning.dataset.feature]; }
+    for (var warning of $$('.warning', section)) warning.hidden = Conf[warning.dataset.feature];
 
     const inputs = dict();
-    for (input of $$('[name]', section)) {
-      inputs[input.name] = input;
-    }
+    for (input of $$('[name]', section)) inputs[input.name] = input;
 
     $.on(inputs.archiveLists, 'change', () => {
       $.set('lastarchivecheck', 0);
@@ -552,9 +550,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         input = inputs[key];
         input[input.type === 'checkbox' ? 'checked' : 'value'] = val;
         input.hidden = false; // XXX prevent Firefox from adding initialization to undo queue
-        if (key in Settings) {
-          Settings[key].call(input);
-        }
+        if (key in Settings) Settings[key].call(input);
       }
     });
 
@@ -830,9 +826,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     const defaults = Object.fromEntries(Object.entries(Config.hotkeys).map(([key, value]) => [key, value[0]]));
     $.set(defaults, () => {
       Object.assign(Conf, defaults);
-      for (const [key, value] of Object.entries(defaults)) {
-        Settings.keyBindInputs[key].value = value;
-      }
+      for (const [key, value] of Object.entries(defaults)) Settings.keyBindInputs[key].value = value;
     });
   },
 };

@@ -206,9 +206,7 @@ class Menu {
     while ((focused = $.x('parent::*/child::*[contains(@class,"focused")]', entry))) {
       $.rmClass(focused, 'focused');
     }
-    for (focused of $$('.focused', entry)) {
-      $.rmClass(focused, 'focused');
-    }
+    for (focused of $$('.focused', entry)) $.rmClass(focused, 'focused');
     $.addClass(entry, 'focused');
 
     // Submenu positioning.
@@ -240,9 +238,7 @@ class Menu {
     el.style.order = entry.order || 100;
     if (!subEntries) return;
     $.addClass(el, 'has-submenu');
-    for (var subEntry of subEntries) {
-      this.parseEntry(subEntry);
-    }
+    for (var subEntry of subEntries) this.parseEntry(subEntry);
     const span = $.el('span', {className: 'menu-indicator'});
     Icon.set(span, 'caretRight');
     $.add(el, span);

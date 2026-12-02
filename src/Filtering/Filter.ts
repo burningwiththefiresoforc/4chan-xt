@@ -62,9 +62,7 @@ var Filter = {
     if (!['index', 'thread', 'catalog'].includes(g.VIEW) || !Conf.Filter) return;
     if ((g.VIEW === 'catalog') && !Conf['Filter in Native Catalog']) return;
 
-    if (!Conf['Filtered Backlinks']) {
-      $.addClass(doc, 'hide-backlinks');
-    }
+    if (!Conf['Filtered Backlinks']) $.addClass(doc, 'hide-backlinks');
 
     for (var key in Config.filter) {
       for (var line of (Conf[key] as string).split('\n')) {
@@ -365,9 +363,7 @@ var Filter = {
       return;
     }
     for (var page of this.response) {
-      for (var item of page.threads) {
-        Filter.catalogData[item.no] = item;
-      }
+      for (var item of page.threads) Filter.catalogData[item.no] = item;
     }
     g.BOARD.threads.forEach((thread) => {
       if (thread.catalogViewNative) {
