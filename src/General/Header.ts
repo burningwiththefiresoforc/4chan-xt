@@ -25,7 +25,7 @@ var Header = {
       $.prepend(d.body, this.bar);
       $.add(d.body, Header.hover);
       this.setBarPosition(Conf['Bottom Header']);
-  });
+    });
 
     this.menu = new UI.Menu('header');
 
@@ -294,7 +294,6 @@ var Header = {
       });
     } else {
       a = $.el('a', {
-        // href: `//${BoardConfig.domain(boardID)}/${boardID}/`,
         href: `//boards.4chan.org/${boardID}/`,
         textContent: boardID,
         title: BoardConfig.title(boardID)
@@ -325,7 +324,6 @@ var Header = {
 
     if (Conf['JSON Index'] && indexOptions) {
       a.dataset.indexOptions = indexOptions;
-      // if (['boards.4chan.org', 'boards.4channel.org'].includes(a.hostname) && (a.pathname.split('/')[2] === '')) {
       if (a.hostname === 'boards.4chan.org' && a.pathname.split('/')[2] === '') {
         a.href += (a.hash ? '/' : '#') + indexOptions;
       }
@@ -341,7 +339,6 @@ var Header = {
 
     if (/-expired/.test(t)) {
       if (BoardConfig.isArchived(boardID)) {
-        // a.href = `//${BoardConfig.domain(boardID)}/${boardID}/archive`;
         a.href = `//boards.4chan.org/${boardID}/archive`;
       } else {
         return a.firstChild; // Its text node.

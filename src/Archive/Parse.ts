@@ -77,7 +77,6 @@ export interface RawArchivePost {
   };
 }
 
-
 export const parseArchivePost = (data: RawArchivePost) => {
   // https://github.com/eksopl/asagi/blob/v0.4.0b74/src/main/java/net/easymodo/asagi/YotsubaAbstract.java#L82-L129
   // https://github.com/FoolCode/FoolFuuka/blob/800bd090835489e7e24371186db6e336f04b85c0/src/Model/Comment.php#L368-L428

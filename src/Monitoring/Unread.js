@@ -69,10 +69,7 @@ var Unread = {
       textContent: 'Mark all unread'
     });
     $.on(resetLink, 'click', Unread.reset);
-    Header.menu.addEntry({
-      el: resetLink,
-      order: 70
-    });
+    Header.menu.addEntry({ el: resetLink, order: 70 });
   },
 
   ready() {
@@ -250,7 +247,7 @@ var Unread = {
       Unread.readCount++;
     }
     if (Unread.thread.isDead && !Unread.thread.isArchived) return;
-    return Unread.db.set({
+    Unread.db.set({
       boardID:  Unread.thread.board.ID,
       threadID: Unread.thread.ID,
       val:      Unread.lastReadPost
@@ -292,7 +289,7 @@ var Unread = {
 
     if (Conf['Unread Favicon'] && (g.SITE.software === 'yotsuba')) {
       const {isDead} = Unread.thread;
-      return Favicon.set((
+      Favicon.set((
         countQuotingYou ? (isDead ? 'unreadDeadY' : 'unreadY') : count
           ? (isDead ? 'unreadDead' : 'unread') : (isDead ? 'dead' : 'default')
       ));
