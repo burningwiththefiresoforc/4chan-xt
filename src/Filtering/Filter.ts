@@ -435,7 +435,7 @@ var Filter = {
     return $.get(type, Conf[type], (item) => {
       // Add a new line before the regexp unless the text is empty.
       const save = item[type] ? `${item[type]}\n${re}` : re;
-      return $.set(type, save, cb);
+      $.set(type, save, cb);
     });
   },
 

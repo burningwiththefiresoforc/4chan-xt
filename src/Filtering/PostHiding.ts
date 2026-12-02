@@ -107,9 +107,7 @@ var PostHiding = {
         }),
         order: 20,
         open(post) {
-          if (!post.isReply || post.isClone || post.isHidden) {
-            return false;
-          }
+          if (!post.isReply || post.isClone || post.isHidden) return false;
           PostHiding.menu.post = post;
           return true;
         },
@@ -314,9 +312,7 @@ var PostHiding = {
     if (post.isHidden) return;
     post.isHidden = true;
 
-    if (hideRecursively) {
-      PostHiding.hideRecursive(post, makeStub);
-    }
+    if (hideRecursively) PostHiding.hideRecursive(post, makeStub);
 
     for (var quotelink of Get.allQuotelinksLinkingTo(post)) {
       $.addClass(quotelink, 'filtered');

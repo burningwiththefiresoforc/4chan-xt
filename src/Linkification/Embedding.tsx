@@ -112,9 +112,9 @@ const Embedding = {
 
     if (Conf['Auto-embed'] && !Conf['Floating Embeds'] && !post.isFetchedQuote) {
       if ($.hasClass(doc, 'catalog-mode')) {
-        return $.addClass(embed, 'embed-removed');
+        $.addClass(embed, 'embed-removed');
       } else {
-        return Embedding.cb.toggle.call(embed);
+        Embedding.cb.toggle.call(embed);
       }
     }
   },
@@ -151,7 +151,7 @@ const Embedding = {
     }
     $.on(d, 'mouseup', Embedding.dragEmbed);
     Embedding.dragEmbed.mouseup = true;
-    return style.pointerEvents = 'none';
+    style.pointerEvents = 'none';
   },
 
   title(data) {
@@ -163,7 +163,7 @@ const Embedding = {
       (service.queue || (service.queue = [])).push(data);
       if (service.queue.length >= service.batchSize) return Embedding.flushTitles(service);
     } else {
-      return CrossOrigin.cache(service.api(uid), (function() { return Embedding.cb.title(this, data); }));
+      CrossOrigin.cache(service.api(uid), (function() { return Embedding.cb.title(this, data); }));
     }
   },
 
@@ -175,7 +175,7 @@ const Embedding = {
     const cb = function() {
       for (data of queue) { Embedding.cb.title(this, data); }
     };
-    return CrossOrigin.cache(service.api(queue.map(data => data.uid)), cb);
+    CrossOrigin.cache(service.api(queue.map(data => data.uid)), cb);
   },
 
   preview(data) {
@@ -399,14 +399,6 @@ const Embedding = {
         }
       }
     }
-    // , {
-    //   key: 'InstallGentoo',
-    //   regExp: /^\w+:\/\/paste\.installgentoo\.com\/view\/(?:raw\/|download\/|embed\/)?(\w+)/,
-    //   el(a) {
-    //     return $.el('iframe',
-    //       {src: `https://paste.installgentoo.com/view/embed/${a.dataset.uid}`});
-    //   }
-    // }
     , {
       key: 'Loopvid',
       regExp: /^\w+:\/\/(?:www\.)?loopvid.kastden.org\/#?((?:pf|kd|lv|gd|gh|db|dx|nn|ig|ky|mf|m2|pc|pi|ni|ko|mm|ic)\/[\w\-\/]+(?:,[\w\-\/]+)*|fc\/\w+\/\d+|https?:\/\/.+)/,
