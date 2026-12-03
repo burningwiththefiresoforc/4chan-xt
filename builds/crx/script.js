@@ -1765,9 +1765,8 @@
           let boards;
           if ((this.status === 200) && this.response && this.response.boards) {
               boards = dict();
-              for (const board of this.response.boards) {
+              for (const board of this.response.boards)
                   boards[board.board] = board;
-              }
               $.set('boardConfig', { boards, lastChecked: Date.now() });
           }
           else {
@@ -1785,7 +1784,7 @@
               }
               new Notice('warning', `Failed to load board configuration. ${err}`, 20);
           }
-          return BoardConfig.set(boards);
+          BoardConfig.set(boards);
       },
       set(boards) {
           this.boards = boards;
@@ -1793,9 +1792,8 @@
               var board = g.boards[ID];
               board.config = this.boards[ID] || {};
           }
-          for (var cb of this.cbs) {
+          for (var cb of this.cbs)
               $.queueTask(cb);
-          }
       },
       ready(cb) { return this.boards ? cb() : this.cbs.push(cb); },
       sfwBoards(sfw) {
@@ -1803,19 +1801,11 @@
           const object = this.boards || Conf.boardConfig.boards;
           for (const board in object) {
               const data = object[board];
-              if (!!data.ws_board === sfw) {
+              if (!!data.ws_board === sfw)
                   result.push(board);
-              }
           }
           return result;
       },
-      // isSFW(board) {
-      //   return !!(this.boards || Conf.boardConfig.boards)[board]?.ws_board;
-      // },
-      //
-      // domain(board) {
-      //   return `boards.${BoardConfig.isSFW(board) ? '4channel' : '4chan'}.org`;
-      // },
       isArchived(board) {
           // assume archive exists if no data available to prevent cleaning of archived threads
           const data = (this.boards || Conf.boardConfig.boards)[board];
@@ -1876,9 +1866,8 @@
       }
     }
     forEach(fn) {
-      for (var key of this.keys) {
+      for (var key of this.keys)
         fn(this[key]);
-      }
     }
     get(key) {
       if (key === 'keys') {
@@ -2030,9 +2019,8 @@
       if (!status) {
         $.rm(icon.previousSibling);
         $.rm(icon);
-        if (this.catalogView) {
+        if (this.catalogView)
           $.rm($(`.${typeLC}Icon`, this.catalogView.nodes.icons));
-        }
         return;
       }
       icon = $.el('img', {
@@ -3989,9 +3977,8 @@ current-archive-text:"Archive"]
           while ((focused = $.x('parent::*/child::*[contains(@class,"focused")]', entry))) {
               $.rmClass(focused, 'focused');
           }
-          for (focused of $$('.focused', entry)) {
+          for (focused of $$('.focused', entry))
               $.rmClass(focused, 'focused');
-          }
           $.addClass(entry, 'focused');
           // Submenu positioning.
           if (!(submenu = $('.submenu', entry)))
@@ -4018,9 +4005,8 @@ current-archive-text:"Archive"]
           if (!subEntries)
               return;
           $.addClass(el, 'has-submenu');
-          for (var subEntry of subEntries) {
+          for (var subEntry of subEntries)
               this.parseEntry(subEntry);
-          }
           const span = $.el('span', { className: 'menu-indicator' });
           Icon.set(span, 'caretRight');
           $.add(el, span);
@@ -5678,9 +5664,8 @@ current-archive-text:"Archive"]
     }
     cleanSpoilers(bq) {
       const spoilers = $$(g.SITE.selectors.spoiler, bq);
-      for (var node of spoilers) {
+      for (var node of spoilers)
         $.replace(node, $.tn('[spoiler]'));
-      }
     }
     parseQuotes() {
       this.quotes = [];
@@ -5775,9 +5760,8 @@ current-archive-text:"Archive"]
       strong.textContent = file ? '[File deleted]' : '[Deleted]';
       if (this.isClone)
         return;
-      for (var clone of this.clones) {
+      for (var clone of this.clones)
         clone.kill(file, index);
-      }
       if (file)
         return;
       // Get quotelinks/backlinks to this post
@@ -5799,9 +5783,8 @@ current-archive-text:"Archive"]
       $.addClass(this.nodes.root, 'from-archive');
       if (this.isClone)
         return;
-      for (var clone of this.clones) {
+      for (var clone of this.clones)
         clone.markAsFromArchive();
-      }
       for (var quotelink of Get.allQuotelinksLinkingTo(this)) {
         $.addClass(quotelink, 'from-archive-link');
       }
@@ -5821,9 +5804,8 @@ current-archive-text:"Archive"]
       }
       if (this.isClone)
         return;
-      for (var clone of this.clones) {
+      for (var clone of this.clones)
         clone.resurrect();
-      }
       for (var quotelink of Get.allQuotelinksLinkingTo(this)) {
         if ($.hasClass(quotelink, 'deadlink'))
           $.rm($('.qmark-dead', quotelink));
@@ -5875,17 +5857,14 @@ current-archive-text:"Archive"]
       }
       const { nodes } = this.origin;
       const root = contractThumb ? this.cloneWithoutVideo(nodes.root) : nodes.root.cloneNode(true);
-      for (var node of [root, ...$$('[id]', root)]) {
+      for (var node of [root, ...$$('[id]', root)])
         node.id += `_${PostClone.suffix}`;
-      }
       PostClone.suffix++;
       // Remove inlined posts inside of this post.
-      for (var inline of $$('.inline', root)) {
+      for (var inline of $$('.inline', root))
         $.rm(inline);
-      }
-      for (var inlined of $$('.inlined', root)) {
+      for (var inlined of $$('.inlined', root))
         $.rmClass(inlined, 'inlined');
-      }
       this.nodes = this.parseNodes(root);
       root.hidden = false; // post hiding
       $.rmClass(root, 'forwarded'); // quote inlining
@@ -5934,9 +5913,8 @@ current-archive-text:"Archive"]
         return [];
       } else if ((node.nodeType === Node.ELEMENT_NODE) && $('video', node)) {
         const clone = node.cloneNode(false);
-        for (var child of node.childNodes) {
+        for (var child of node.childNodes)
           $.add(clone, this.cloneWithoutVideo(child));
-        }
         return clone;
       } else {
         return node.cloneNode(true);
@@ -5947,9 +5925,8 @@ current-archive-text:"Archive"]
 
   const Anonymize = {
       init() {
-          if (!Conf.Anonymize) {
+          if (!Conf.Anonymize)
               return;
-          }
           $.addClass(doc, 'anonymize');
       }
   };
@@ -6970,9 +6947,8 @@ current-archive-text:"Archive"]
     init() {
       if (!['index', 'thread'].includes(g.VIEW) || (!Conf['Reply Hiding Buttons'] && !(Conf.Menu && Conf['Reply Hiding Link'])))
         return;
-      if (Conf['Reply Hiding Buttons']) {
+      if (Conf['Reply Hiding Buttons'])
         $.addClass(doc, "reply-hide");
-      }
       this.db = new DataBoard('hiddenPosts');
       this.posterIdDb = new DataBoard('hiddenPosterIds');
       Callbacks.Post.push({
@@ -10798,9 +10774,8 @@ current-archive-text:"Archive"]
         return;
       if ((g.VIEW === 'catalog') && !Conf['Filter in Native Catalog'])
         return;
-      if (!Conf['Filtered Backlinks']) {
+      if (!Conf['Filtered Backlinks'])
         $.addClass(doc, 'hide-backlinks');
-      }
       for (var key in Config.filter) {
         for (var line of Conf[key].split('\n')) {
           let hl;
@@ -11076,9 +11051,8 @@ current-archive-text:"Archive"]
         return;
       }
       for (var page of this.response) {
-        for (var item of page.threads) {
+        for (var item of page.threads)
           Filter.catalogData[item.no] = item;
-        }
       }
       g.BOARD.threads.forEach((thread) => {
         if (thread.catalogViewNative) {
@@ -20148,13 +20122,11 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     advanced(section) {
       let input, name;
       $.extend(section, { innerHTML: AdvancedPage });
-      for (var warning of $$('.warning', section)) {
+      for (var warning of $$('.warning', section))
         warning.hidden = Conf[warning.dataset.feature];
-      }
       const inputs = dict();
-      for (input of $$('[name]', section)) {
+      for (input of $$('[name]', section))
         inputs[input.name] = input;
-      }
       $.on(inputs.archiveLists, 'change', () => {
         $.set('lastarchivecheck', 0);
         Conf.lastarchivecheck = 0;
@@ -20180,9 +20152,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           input = inputs[key];
           input[input.type === 'checkbox' ? 'checked' : 'value'] = val;
           input.hidden = false; // XXX prevent Firefox from adding initialization to undo queue
-          if (key in Settings) {
+          if (key in Settings)
             Settings[key].call(input);
-          }
         }
       });
       const listImageHost = $.id('list-fourchanImageHost');
@@ -20428,9 +20399,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       const defaults = Object.fromEntries(Object.entries(Config.hotkeys).map(([key, value]) => [key, value[0]]));
       $.set(defaults, () => {
         Object.assign(Conf, defaults);
-        for (const [key, value] of Object.entries(defaults)) {
+        for (const [key, value] of Object.entries(defaults))
           Settings.keyBindInputs[key].value = value;
-        }
       });
     },
   };
