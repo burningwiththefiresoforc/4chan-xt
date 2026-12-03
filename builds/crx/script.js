@@ -426,9 +426,8 @@
         detail: { type: 'warning', content, lifetime: 20 }
       }));
       var cb = function (e) {
-        if (e) {
+        if (e)
           this.removeEventListener('QRMetadata', cb, false);
-        }
         const selected = document.getElementById('selected');
         if (!selected?.dataset.type)
           return error('No file to edit.');
@@ -440,9 +439,8 @@
           selected.addEventListener('QRMetadata', cb, false);
           return;
         }
-        if (Tegaki.bg) {
+        if (Tegaki.bg)
           Tegaki.destroy();
-        }
         FCX.oekakiName = name;
         Tegaki.open({
           onDone: FCX.oekakiCB,
@@ -1383,10 +1381,6 @@
           contentType?.match(/\bname\s*=\s*"((\\"|[^"])+)"/i)?.[1];
         if (match)
           name = match.replace(/\\"/g, '"');
-        // if (/^text\/plain;\s*charset=x-user-defined$/i.test(mime)) {
-        //   // In JS Blocker (Safari) content type comes back as 'text/plain; charset=x-user-defined'; guess from filename instead.
-        //   mime = $.getOwn(QR.typeFromExtension, name.match(/[^.]*$/)[0].toLowerCase()) || 'application/octet-stream';
-        // } This appears to be have been deprecated
         cb(new File([data], name, { type: mime }));
       });
     },
@@ -1438,9 +1432,8 @@
       req.onloadend = onloadend;
 
         $.eventPageRequest({ type: 'ajax', url, responseType, headers, timeout }).then((result) => {
-          if (result.status) {
+          if (result.status)
             $.extend(req, result);
-          }
           return req.onloadend();
         });
 
@@ -6304,9 +6297,8 @@ current-archive-text:"Archive"]
               return;
           for (var quotelink of this.nodes.quotelinks) {
               if (QuoteYou.db.get(Get.postDataFromLink(quotelink))) {
-                  if (Conf['Mark Quotes of You']) {
+                  if (Conf['Mark Quotes of You'])
                       $.add(quotelink, QuoteYou.mark.cloneNode(true));
-                  }
                   $.addClass(quotelink, 'you');
                   $.addClass(this.nodes.root, 'quotesYou');
               }
@@ -7360,9 +7352,8 @@ current-archive-text:"Archive"]
       if (d.hidden)
         return;
       const now = new Date();
-      for (const data of RelativeDates.stale) {
+      for (const data of RelativeDates.stale)
         RelativeDates.update(data, now);
-      }
       RelativeDates.stale = [];
       // Reset automatic flush.
       clearTimeout(RelativeDates.timeout);
@@ -7564,14 +7555,12 @@ current-archive-text:"Archive"]
           let filesCount = 0;
           let root;
           for (var postData of req.response.posts) {
-              if (postData.no === thread.ID) {
+              if (postData.no === thread.ID)
                   continue;
-              }
               let post = thread.posts.get(postData.no);
               if (post && !post.isFetchedQuote) {
-                  if ('file' in post) {
+                  if ('file' in post)
                       filesCount++;
-                  }
                   ({ root } = post.nodes);
                   postsRoot.push(root);
                   continue;
@@ -7862,25 +7851,22 @@ current-archive-text:"Archive"]
           openAll() {
               if ($.hasClass(this, 'disabled'))
                   return;
-              for (var a of $$('a.watcher-link', ThreadWatcher.list)) {
+              for (var a of $$('a.watcher-link', ThreadWatcher.list))
                   $.open(a.href);
-              }
               $.event('CloseMenu');
           },
           openUnread() {
               if ($.hasClass(this, 'disabled'))
                   return;
-              for (var a of $$('.replies-unread > a.watcher-link', ThreadWatcher.list)) {
+              for (var a of $$('.replies-unread > a.watcher-link', ThreadWatcher.list))
                   $.open(a.href);
-              }
               $.event('CloseMenu');
           },
           openDeads() {
               if ($.hasClass(this, 'disabled'))
                   return;
-              for (var a of $$('.dead-thread.replies-unread > a.watcher-link', ThreadWatcher.list)) {
+              for (var a of $$('.dead-thread.replies-unread > a.watcher-link', ThreadWatcher.list))
                   $.open(a.href);
-              }
               $.event('CloseMenu');
           },
           clear() {
@@ -7993,9 +7979,8 @@ current-archive-text:"Archive"]
               return cb.apply(this, args);
           };
           const ajax = siteID === g.SITE.ID ? $.ajax : CrossOrigin.ajax;
-          if (force) {
+          if (force)
               delete $.lastModified.ThreadWatcher?.[url];
-          }
           const req = $.whenModified(url, 'ThreadWatcher', onloadend, { timeout: MINUTE, ajax });
           ThreadWatcher.requests.push(req);
       },
@@ -8892,9 +8877,8 @@ current-archive-text:"Archive"]
       QuoteThreading.thread = this;
       $.asap((() => !Conf['Thread Updater'] || $('.navLinksBot > .updatelink')), function () {
         let navLinksBot = $('.navLinksBot');
-        if (navLinksBot) {
+        if (navLinksBot)
           $.add(navLinksBot, [$.tn(' '), QuoteThreading.threadNewLink]);
-        }
       });
     },
     node() {
@@ -8925,9 +8909,8 @@ current-archive-text:"Archive"]
       let posts = [post];
       let children = QuoteThreading.children[post.fullID];
       if (children) {
-        for (var child of children) {
+        for (var child of children)
           posts = posts.concat(QuoteThreading.descendants(child));
-        }
       }
       return posts;
     },
@@ -8948,9 +8931,8 @@ current-archive-text:"Archive"]
       const children = (QuoteThreading.children[parent.fullID] || (QuoteThreading.children[parent.fullID] = []));
       const threadContainer = parent.nodes.threadContainer || $.el('div', { className: 'threadContainer' });
       const nodes = [post.nodes.root];
-      if (post.nodes.threadContainer) {
+      if (post.nodes.threadContainer)
         nodes.push(post.nodes.threadContainer);
-      }
       let i = children.length;
       for (let j = children.length - 1; j >= 0; j--) {
         var child = children[j];
@@ -8960,9 +8942,8 @@ current-archive-text:"Archive"]
       }
       if (i !== children.length) {
         const next = children[i];
-        for (x of descendants) {
+        for (x of descendants)
           order.before(order[next.ID], order[x.ID]);
-        }
         children.splice(i, 0, post);
         $.before(next.nodes.root, nodes);
       } else {
@@ -8971,10 +8952,9 @@ current-archive-text:"Archive"]
         while ((prev2 = QuoteThreading.children[prev.fullID]) && prev2.length) {
           prev = prev2[prev2.length - 1];
         }
-        for (let k = descendants.length - 1; k >= 0; k--) {
+        for (let k = descendants.length - 1; k >= 0; k--)
           x = descendants[k];
-          order.after(order[prev.ID], order[x.ID]);
-        }
+        order.after(order[prev.ID], order[x.ID]);
         children.push(post);
         $.add(threadContainer, nodes);
       }
@@ -9002,9 +8982,8 @@ current-archive-text:"Archive"]
           if (post.isFetchedQuote)
             return;
           Unread.order.push(post);
-          if (post.isReply) {
+          if (post.isReply)
             nodes.push(post.nodes.root);
-          }
           if (QuoteThreading.children[post.fullID]) {
             delete QuoteThreading.children[post.fullID];
             $.rmClass(post.nodes.root, 'threadOP');
@@ -9326,9 +9305,8 @@ current-archive-text:"Archive"]
               const posts = [origin].concat(origin.clones);
               // Remove the clone that's in the qp from the array.
               posts.pop();
-              for (var post of posts) {
+              for (var post of posts)
                   $.addClass(post.nodes.post, 'qphl');
-              }
           }
       },
       mouseout() {
@@ -14970,9 +14948,8 @@ svg.icon {
           const links = [];
           for (let link of Conf.sauces.split('\n')) {
               let linkData = this.parseLink(link);
-              if ((link[0] !== '#') && linkData) {
+              if ((link[0] !== '#') && linkData)
                   links.push(linkData);
-              }
           }
           if (!links.length)
               return;
@@ -15073,9 +15050,8 @@ svg.icon {
       node() {
           if (this.isClone)
               return;
-          for (const file of this.files) {
+          for (const file of this.files)
               Sauce.file(this, file);
-          }
       },
       file(post, file) {
           let link, node;
@@ -15637,9 +15613,8 @@ svg.icon {
           const links = Linkify.process(this.nodes.comment);
           if (ImageHost.useFaster)
               ImageHost.fixLinks(links);
-          for (link of links) {
+          for (link of links)
               Embedding.process(link, this);
-          }
       },
       process(node) {
           const test = /[^\s"]+/g;
@@ -16208,7 +16183,7 @@ svg.icon {
       $.on($('.move', Embedding.dialog), 'mousedown', Embedding.dragEmbed);
       $.on(jump, 'click', () => {
         if (doc.contains(Embedding.lastEmbed))
-          return Header.scrollTo(Embedding.lastEmbed);
+          Header.scrollTo(Embedding.lastEmbed);
       });
       Icon.set(jump, 'arrowRightLong');
       Icon.set(close, 'xmark');
@@ -16253,9 +16228,8 @@ svg.icon {
       service.queue = [];
       let data;
       const cb = function () {
-        for (data of queue) {
+        for (data of queue)
           Embedding.cb.title(this, data);
-        }
       };
       CrossOrigin.cache(service.api(queue.map(data => data.uid)), cb);
     },
@@ -20601,9 +20575,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               return;
           file.isPrefetched = true;
           if (file.videoThumb) {
-              for (clone of post.clones) {
+              for (clone of post.clones)
                   clone.file.thumb.preload = 'auto';
-              }
               thumb.preload = 'auto';
               // XXX Cloned video elements with poster in Firefox cause momentary display of image loading icon.
               if ($.engine === 'gecko')
@@ -20615,9 +20588,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               el.preload = 'auto';
           if (replace && isImage) {
               $.on(el, 'load', () => {
-                  for (clone of post.clones) {
+                  for (clone of post.clones)
                       clone.file.thumb.src = url;
-                  }
                   return thumb.src = url;
               });
           }
@@ -21230,9 +21202,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           // XXX <wbr> tags frequently break MathJax; remove them.
           let wbrs = $$('wbr', this.nodes.comment);
           if (wbrs.length) {
-              for (var wbr of wbrs) {
+              for (var wbr of wbrs)
                   $.rm(wbr);
-              }
               this.nodes.comment.normalize();
           }
           var cb = () => {
@@ -21644,14 +21615,12 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           switch (ipCount - MarkNewIPs.ipCount) {
               case (postCount - MarkNewIPs.postCount) + deletedPosts.length:
                   var i = MarkNewIPs.ipCount;
-                  for (fullID of newPosts) {
+                  for (fullID of newPosts)
                       MarkNewIPs.markNew(g.posts.get(fullID), ++i);
-                  }
                   break;
               case -deletedPosts.length:
-                  for (fullID of newPosts) {
+                  for (fullID of newPosts)
                       MarkNewIPs.markOld(g.posts.get(fullID));
-                  }
                   break;
           }
           MarkNewIPs.ipCount = ipCount;
@@ -21719,9 +21688,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           this.fileCountEl = $('#file-count', sc);
           this.ipCountEl = $('#ip-count', sc);
           this.pageCountEl = $('#page-count', sc);
-          if (this.pageCountEl) {
+          if (this.pageCountEl)
               $.on(this.pageCountEl, 'click', ThreadStats.fetchPage);
-          }
           Callbacks.Thread.push({
               name: 'Thread Stats',
               cb: this.node
@@ -21816,9 +21784,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               else {
                   let nThreads = 0;
                   let i = nThreads;
-                  for (page of this.response) {
+                  for (page of this.response)
                       nThreads += page.threads.length;
-                  }
                   for (let pageNum = 0; pageNum < this.response.length; pageNum++) {
                       page = this.response[pageNum];
                       for (thread of page.threads) {
@@ -21950,9 +21917,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           const { parentNode } = root;
           $.rm(root);
           $.event('PostsRemoved', null, parentNode);
-          if (!$('.inline', qroot)) {
+          if (!$('.inline', qroot))
               $.rmClass(qroot, 'hasInline');
-          }
           // Stop if it only contains text.
           if (!(el = root.firstElementChild))
               return;
@@ -22023,16 +21989,14 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               if (post && post.nodes.backlinkContainer) {
                   // Don't add OP clones when OP Backlinks is disabled,
                   // as the clones won't have the backlink containers.
-                  for (var clone of post.clones) {
+                  for (var clone of post.clones)
                       containers.push(clone.nodes.backlinkContainer);
-                  }
               }
               for (var container of containers) {
                   var link = a.cloneNode(true);
                   var nodes = container.firstChild ? [$.tn(' '), link] : [link];
-                  if (Conf['Quote Previewing']) {
+                  if (Conf['Quote Previewing'])
                       $.on(link, 'mouseover', QuotePreview.mouseover);
-                  }
                   if (Conf['Quote Inlining']) {
                       $.on(link, 'click', QuoteInline.toggle);
                       if (Conf['Quote Hash Navigation']) {
@@ -22198,7 +22162,6 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           let m = link.pathname.match(/^\/([^/]+)\/thread\/S?(\d+)\/?$/);
           if (!m)
               return;
-          // if (['boards.4chan.org', 'boards.4channel.org'].includes(link.hostname)) { return; }
           if (link.hostname === 'boards.4chan.org')
               return;
           const boardID = m[1];
@@ -22386,9 +22349,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
                   return $.ajax(url, {
                       onloadend() {
                           results.push([name, this.response || { error: '' }]);
-                          if (results.length === urls.length) {
+                          if (results.length === urls.length)
                               return cb(results);
-                          }
                       },
                       form
                   });
@@ -22725,9 +22687,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     cleanComment(bq) {
       let abbr = $('.abbr', bq);
       if (abbr) { // 'Comment too long' or 'EXIF data available'
-        for (var node of $$('.abbr + br, .exif', bq)) {
+        for (var node of $$('.abbr + br, .exif', bq))
           $.rm(node);
-        }
         for (let i = 0; i < 2; i++) {
           let br = abbr.previousSibling;
           if (br && (br.nodeName === 'BR'))
