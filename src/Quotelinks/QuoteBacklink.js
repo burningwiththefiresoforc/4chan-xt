@@ -58,16 +58,12 @@ var QuoteBacklink = {
       if (post && post.nodes.backlinkContainer) {
         // Don't add OP clones when OP Backlinks is disabled,
         // as the clones won't have the backlink containers.
-        for (var clone of post.clones) {
-          containers.push(clone.nodes.backlinkContainer);
-        }
+        for (var clone of post.clones) containers.push(clone.nodes.backlinkContainer);
       }
       for (var container of containers) {
         var link = a.cloneNode(true);
         var nodes = container.firstChild ? [$.tn(' '), link] : [link];
-        if (Conf['Quote Previewing']) {
-          $.on(link, 'mouseover', QuotePreview.mouseover);
-        }
+        if (Conf['Quote Previewing']) $.on(link, 'mouseover', QuotePreview.mouseover);
         if (Conf['Quote Inlining']) {
           $.on(link, 'click', QuoteInline.toggle);
           if (Conf['Quote Hash Navigation']) {

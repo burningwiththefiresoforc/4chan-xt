@@ -61,7 +61,7 @@ var Favicon = {
 
   initAsap() {
     Favicon.el.type = 'image/x-icon';
-    const {href}          = Favicon.el;
+    const {href}    = Favicon.el;
     Favicon.isSFW   = /ws\.ico$/.test(href);
     Favicon.default = href;
     Favicon.switch();

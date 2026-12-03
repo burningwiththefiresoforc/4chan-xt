@@ -131,10 +131,10 @@ var ExpandThread = {
     let filesCount = 0;
     let root;
     for (var postData of req.response.posts) {
-      if (postData.no === thread.ID) { continue; }
+      if (postData.no === thread.ID) continue;
       let post = thread.posts.get(postData.no);
       if (post && !post.isFetchedQuote) {
-        if ('file' in post) { filesCount++; }
+        if ('file' in post) filesCount++;
         ({root} = post.nodes);
         postsRoot.push(root);
         continue;

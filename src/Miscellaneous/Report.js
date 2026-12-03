@@ -109,9 +109,7 @@ const Report = {
         return $.ajax(url, {
           onloadend() {
             results.push([name, this.response || {error: ''}]);
-            if (results.length === urls.length) {
-              return cb(results);
-            }
+            if (results.length === urls.length) return cb(results);
           },
           form
         });
