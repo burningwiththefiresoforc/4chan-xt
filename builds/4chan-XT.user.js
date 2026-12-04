@@ -3158,10 +3158,6 @@ div.boardTitle {
                   'Submit the post immediately when the captcha is completed.',
                   1
               ],
-              // 'Force Noscript Captcha': [
-              //   false,
-              //   'Use the non-Javascript fallback captcha even if Javascript is enabled.'
-              // ],
           },
           'Quote Links': {
               'Quote Backlinks': [
@@ -10656,9 +10652,7 @@ current-archive-text:"Archive"]
           $.on(d, 'IndexRefreshInternal', this.onIndexRefresh);
           if (Conf['Thread Hiding Buttons'])
               $.addClass(doc, 'thread-hide');
-          Callbacks.Post.push({
-              name: 'Thread Hiding',
-              cb: this.node
+          Callbacks.Post.push({ name: 'Thread Hiding', cb: this.node
           });
       },
       catalogSet(board) {
@@ -10668,9 +10662,8 @@ current-archive-text:"Archive"]
               boardID: board.ID,
               defaultValue: dict()
           });
-          for (var threadID in hiddenThreads) {
+          for (var threadID in hiddenThreads)
               hiddenThreads[threadID] = true;
-          }
           return localStorage.setItem(`4chan-hide-t-${board}`, JSON.stringify(hiddenThreads));
       },
       catalogWatch() {
@@ -15772,10 +15765,7 @@ svg.icon {
               ExpandComment.callbacks.push(this.node);
           const isFirefox = CSS.supports('-moz-appearance', 'none');
           doc.style.setProperty('--linkify-icon-top', isFirefox ? '-0.1em' : '0');
-          Callbacks.Post.push({
-              name: 'Linkify',
-              cb: this.node
-          });
+          Callbacks.Post.push({ name: 'Linkify', cb: this.node });
           Embedding.init();
       },
       node() {
@@ -23542,8 +23532,6 @@ $\
       }
   };
 
-  // import CaptchaReplace from "../Posting/Captcha.replace";
-  // import Metadata from "../Images/Metadata";
   var Main = {
       init() {
           // Return if the url is exactly https://www.4chan.org, this is only the home page which has a cloudflare checking
@@ -23611,9 +23599,8 @@ $\
                   Conf[parent] = dict.clone(obj[0]);
               }
               else if (typeof obj === 'object') {
-                  for (const key in obj) {
+                  for (const key in obj)
                       flatten(key, obj[key]);
-                  }
               }
               else { // string or number
                   Conf[parent] = obj;
@@ -23638,18 +23625,18 @@ $\
           }
           Conf.siteProperties = dict();
           // XXX old key names
-          Conf['Except Archives from Encryption'] = false;
-          Conf['JSON Navigation'] = true;
-          Conf['Oekaki Links'] = true;
-          Conf['Show Name and Subject'] = false;
-          Conf['QR Shortcut'] = true;
-          Conf['Bottom QR Link'] = true;
-          Conf['Toggleable Thread Watcher'] = true;
-          Conf.siteSoftware = '';
-          Conf['Use Faster Image Host'] = 'true';
-          Conf['Captcha Fixes'] = true;
-          Conf.captchaServiceDomain = '';
-          Conf.captchaServiceKey = dict();
+          // Conf['Except Archives from Encryption'] = false;
+          // Conf['JSON Navigation'] = true;
+          // Conf['Oekaki Links'] = true;
+          // Conf['Show Name and Subject'] = false;
+          // Conf['QR Shortcut'] = true;
+          // Conf['Bottom QR Link'] = true;
+          // Conf['Toggleable Thread Watcher'] = true;
+          // Conf.siteSoftware = '';
+          // Conf['Use Faster Image Host'] = 'true';
+          // Conf['Captcha Fixes'] = true;
+          // Conf.captchaServiceDomain = '';
+          // Conf.captchaServiceKey = dict();
           // Enforce JS whitelist
           if (/\.4chan\.org$/.test(location.hostname) &&
               !SW.yotsuba.regexp.pass.test(location.href) &&
