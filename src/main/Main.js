@@ -90,8 +90,6 @@ import PageReady from "./PageReady";
 // #region tests_enabled
 import Test from "../General/Test";
 // #endregion
-// import CaptchaReplace from "../Posting/Captcha.replace";
-// import Metadata from "../Images/Metadata";
 
 /*
  * decaffeinate suggestions:
@@ -160,9 +158,7 @@ var Main = {
       if (obj instanceof Array) {
         Conf[parent] = dict.clone(obj[0]);
       } else if (typeof obj === 'object') {
-        for (const key in obj) {
-          flatten(key, obj[key]);
-        }
+        for (const key in obj) flatten(key, obj[key]);
       } else { // string or number
         Conf[parent] = obj;
       }
@@ -186,18 +182,18 @@ var Main = {
     Conf.siteProperties = dict();
 
     // XXX old key names
-    Conf['Except Archives from Encryption'] = false;
-    Conf['JSON Navigation'] = true;
-    Conf['Oekaki Links'] = true;
-    Conf['Show Name and Subject'] = false;
-    Conf['QR Shortcut'] = true;
-    Conf['Bottom QR Link'] = true;
-    Conf['Toggleable Thread Watcher'] = true;
-    Conf.siteSoftware = '';
-    Conf['Use Faster Image Host'] = 'true';
-    Conf['Captcha Fixes'] = true;
-    Conf.captchaServiceDomain = '';
-    Conf.captchaServiceKey = dict();
+    // Conf['Except Archives from Encryption'] = false;
+    // Conf['JSON Navigation'] = true;
+    // Conf['Oekaki Links'] = true;
+    // Conf['Show Name and Subject'] = false;
+    // Conf['QR Shortcut'] = true;
+    // Conf['Bottom QR Link'] = true;
+    // Conf['Toggleable Thread Watcher'] = true;
+    // Conf.siteSoftware = '';
+    // Conf['Use Faster Image Host'] = 'true';
+    // Conf['Captcha Fixes'] = true;
+    // Conf.captchaServiceDomain = '';
+    // Conf.captchaServiceKey = dict();
 
     // Enforce JS whitelist
     if (
