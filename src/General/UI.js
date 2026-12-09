@@ -34,14 +34,7 @@ class Menu {
   entries = [];
 
   constructor(type) {
-    // XXX AddMenuEntry event is deprecated
     this.type = type;
-    // $.on(d, 'AddMenuEntry', ({detail}) => {
-    //   if (detail.type !== this.type) return;
-    //   delete detail.open;
-    //   return this.addEntry(detail);
-    // });
-    // this.entries = [];
   }
 
   makeMenu() {
@@ -374,7 +367,8 @@ const hoverstart = ({root, el, latestEvent, endEvents, height, width, cb, noRemo
   $.on(root, 'mousemove', o.hover);
 
   // Workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=674955
-  o.workaround = (e) => { if (!root.contains(e.target)) { return o.hoverend(e); } };
+  // Appears to be intended behavior in firefox
+  o.workaround = (e) => { if (!root.contains(e.target)) { o.hoverend(e); } };
   $.on(doc,  'mousemove', o.workaround);
 };
 
@@ -409,7 +403,6 @@ export var hoverend = function (e) {
   $.off(this.root, this.endEvents, this.hoverend);
   $.off(d, 'keydown', this.hoverend);
   $.off(this.root, 'mousemove', this.hover);
-  // Workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=674955
   $.off(doc, 'mousemove', this.workaround);
   if (this.cb) return this.cb.call(this);
 };

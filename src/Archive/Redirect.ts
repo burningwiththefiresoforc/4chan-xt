@@ -212,10 +212,8 @@ const Redirect = {
   navigate(dest, data, alternative) {
     if (!Redirect.data) Redirect.init();
     const url = Redirect.to(dest, data);
-    if (url && (
-      Redirect.securityCheck(url) ||
-      confirm(`Redirect to ${url}?\n\nYour connection will not be encrypted.`)
-    )) {
+    if (url && (Redirect.securityCheck(url) ||
+      confirm(`Redirect to ${url}?\n\nYour connection will not be encrypted.`))) {
       return location.replace(url);
     } else if (alternative) {
       return location.replace(alternative);

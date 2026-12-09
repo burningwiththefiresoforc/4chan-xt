@@ -416,8 +416,8 @@ var Filter = {
       return Filter.valueF[key](post).filter(v => v != null);
     } else {
       return [key.split('+').map((k) => {
-        let f: (post: Post) => string[];
-        if (f = $.getOwn(Filter.valueF, k)) {
+        let f: (post: Post) => string[] = $.getOwn(Filter.valueF, k);
+        if (f) {
           return f(post).map(v => v || '').join('\n');
         } else {
           return '';

@@ -14,10 +14,10 @@ var BoardConfig = {
   cbs: [],
 
   init() {
-    let middle;
     if (g.SITE.software !== 'yotsuba') return;
+    let middle = Conf.boardConfig.lastChecked || 0;
     const now = Date.now();
-    if (now - (2 * HOUR) >= ((middle = Conf.boardConfig.lastChecked || 0)) || middle > now) {
+    if (now - (2 * HOUR) >= middle || middle > now) {
       $.ajax(`${location.protocol}//a.4cdn.org/boards.json`,
         {onloadend: this.load});
     } else {

@@ -333,7 +333,7 @@ const Gallery = {
       $.on(current, 'ended', Gallery.cb.next);
       return current.loop = false;
     } else {
-      return Gallery.cb.next();
+      Gallery.cb.next();
     }
   },
 
@@ -362,7 +362,7 @@ const Gallery = {
 
     open(e) {
       if (e) e.preventDefault();
-      if (this) return Gallery.open(this);
+      if (this) Gallery.open(this);
     },
 
     image(e) {

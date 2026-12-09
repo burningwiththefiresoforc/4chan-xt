@@ -14,8 +14,7 @@ export function parseBoards(boardsRaw) {
   boards = dict();
   let siteFilter = '';
 
-  for (const boardID_ of boardsRaw.split(',')) {
-    let boardID = boardID_;
+  for (let boardID of boardsRaw.split(',')) {
     if (boardID.includes(':')) [siteFilter, boardID] = boardID.split(':').slice(-2);
 
     for (const siteID in g.sites) {

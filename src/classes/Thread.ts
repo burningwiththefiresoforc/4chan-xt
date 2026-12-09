@@ -131,7 +131,7 @@ export default class Thread {
     });
     if (!n) {
       g.threads.rm(this.fullID);
-      return this.board.threads.rm(this);
+      this.board.threads.rm(this);
     }
   }
 }
