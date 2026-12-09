@@ -224,23 +224,22 @@ var ImageExpand = {
     // Do not expand images of hidden/filtered replies, or already expanded pictures.
     if (post.isHidden || file.isExpanding || file.isExpanded) return;
 
-    let el: HTMLImageElement| HTMLVideoElement;
-
     $.addClass(thumb, 'expanding');
     file.isExpanding = true;
 
-    if (file.fullImage) {
-      el = file.fullImage;
-    } else if (ImageCommon.cache?.dataset.fileID === `${post.fullID}.${file.index}`) {
-      el = (file.fullImage = ImageCommon.popCache());
+    let el = file.fullImage;
+    if (!el) {
+      if (ImageCommon.cache?.dataset.fileID === `${post.fullID}.${file.index}`) {
+        el = ImageCommon.popCache();
+        if (Conf['Restart when Opened'] && el.id !== 'ihover') ImageCommon.rewind(el);
+        el.removeAttribute('id');
+      } else {
+        el = $.el(isVideo ? 'video' : 'img');
+        el.dataset.fileID = `${post.fullID}.${file.index}`;
+        el.src = src || file.url;
+      }
       $.on(el, 'error', ImageExpand.error);
-      if (Conf['Restart when Opened'] && (el.id !== 'ihover')) ImageCommon.rewind(el);
-      el.removeAttribute('id');
-    } else {
-      el = (file.fullImage = $.el((isVideo ? 'video' : 'img')));
-      el.dataset.fileID = `${post.fullID}.${file.index}`;
-      $.on(el, 'error', ImageExpand.error);
-      el.src = src || file.url;
+      file.fullImage = el;
     }
 
     el.className = 'full-image';
