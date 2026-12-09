@@ -62,7 +62,7 @@ var Unread = {
     for (var ID of this.posts.keys) { if (+ID <= Unread.lastReadPost) { Unread.readCount++; } }
     $.one(d, '4chanXInitFinished', Unread.ready);
     $.on(d, 'PostsInserted',      Unread.onUpdate);
-    $.on(d, 'ThreadUpdate',       (e) => { if (e.detail[404]) { return Unread.update(); } });
+    $.on(d, 'ThreadUpdate',       (e) => { if (e.detail[404]) { Unread.update(); } });
     const resetLink = $.el('a', {
       href: 'javascript:;',
       className: 'unread-reset',
@@ -82,7 +82,7 @@ var Unread = {
   },
 
   positionPrev() {
-    if (Unread.position) { return Unread.position.prev; } else { return Unread.order.last; }
+    return Unread.position ? Unread.position.prev : Unread.order.last;
   },
 
   scroll() {
@@ -160,7 +160,7 @@ var Unread = {
     if ((this.ID <= Unread.lastReadPost) || this.isHidden || QuoteYou.isYou(this)) return;
     Unread.posts.add((Unread.posts.last = this.ID));
     Unread.addPostQuotingYou(this);
-    return Unread.position != null ? Unread.position : (Unread.position = Unread.order[this.ID]);
+    Unread.position != null ? Unread.position : (Unread.position = Unread.order[this.ID]);
   },
 
   addPostQuotingYou(post) {
@@ -225,7 +225,7 @@ var Unread = {
     if (!count) return;
     Unread.updatePosition();
     Unread.saveLastReadPost();
-    if (e) return Unread.update();
+    if (e) Unread.update();
   }),
 
   updatePosition() {
@@ -268,7 +268,7 @@ var Unread = {
         $.rm(Unread.hr);
       }
     }
-    return Unread.hr.hidden = Unread.linePosition === Unread.order.last;
+    Unread.hr.hidden = Unread.linePosition === Unread.order.last;
   },
 
   update() {

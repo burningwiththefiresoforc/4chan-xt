@@ -27,7 +27,7 @@ var IDHighlight = {
 
   set(post) {
     const match = (post.info.uniqueID || post.info.capcode) === IDHighlight.uniqueID;
-    return $[match ? 'addClass' : 'rmClass'](post.nodes.post, 'highlight');
+    $[match ? 'addClass' : 'rmClass'](post.nodes.post, 'highlight');
   },
 
   click(post) { return () => {

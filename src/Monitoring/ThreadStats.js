@@ -86,7 +86,7 @@ var ThreadStats = {
     $.extend(ThreadStats, {postCount, fileCount});
     ThreadStats.postIndex = ThreadStats.thread.posts.keys.length;
     ThreadStats.update();
-    if (ThreadStats.showPage && (ThreadStats.pageCountEl.textContent !== '1')) return ThreadStats.fetchPage();
+    if (ThreadStats.showPage && (ThreadStats.pageCountEl.textContent !== '1')) ThreadStats.fetchPage();
   },
 
   onPostsInserted() {
@@ -105,9 +105,7 @@ var ThreadStats = {
         ipCountEl.textContent = thread.ipCount;
       } else if (g.BOARD?.config.user_ids) {
         const IDs = new Set();
-        g.posts.forEach(post => {
-          IDs.add(post.info.uniqueID);
-        });
+        g.posts.forEach(post => { IDs.add(post.info.uniqueID); });
         ipCountEl.textContent = IDs.size;
       } else {
         ipCountEl.textContent = '?';

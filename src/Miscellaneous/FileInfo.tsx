@@ -36,6 +36,6 @@ var FileInfo = {
     const info = $.el('span', {className: 'file-info'});
     FileInfoFormat.format(Conf.fileInfo, this, info);
     $.prepend(this.file.text, info);
-  },
+  }
 };
 export default FileInfo;

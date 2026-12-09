@@ -25,7 +25,7 @@ var Get = {
       OP.commentDisplay().replace(/\n+/g, ' // ') ||
       OP.file?.name ||
       `No.${OP}`);
-    if (excerpt.length > 73) { return `${excerpt.slice(0, 70)}...`; }
+    if (excerpt.length > 73) return `${excerpt.slice(0, 70)}...`;
     return excerpt;
   },
 
@@ -74,7 +74,7 @@ var Get = {
     };
     // First: In every posts, if it did quote this post, get all their backlinks.
     posts.forEach((qPost) => {
-      if (qPost.quotes.includes(fullID)) return handleQuotes(qPost, 'quotelinks');
+      if (qPost.quotes.includes(fullID)) handleQuotes(qPost, 'quotelinks');
     });
 
     // Second: If we have quote backlinks: in all posts this post quoted and their clones, get all of their backlinks.

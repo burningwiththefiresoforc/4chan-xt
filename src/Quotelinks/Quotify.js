@@ -6,11 +6,6 @@ import ExpandComment from "../Miscellaneous/ExpandComment";
 import $ from "../platform/$";
 import $$ from "../platform/$$";
 
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 var Quotify = {
   init() {
     if (!['index', 'thread'].includes(g.VIEW) || !Conf['Resurrect Quotes']) return;
@@ -51,7 +46,7 @@ var Quotify = {
     if (Redirect.to('post', {boardID, postID})) {
       $.addClass(link, 'quotelink');
       $.extend(link.dataset, {boardID, threadID, postID});
-      return this.nodes.archivelinks.push(link);
+      this.nodes.archivelinks.push(link);
     }
   },
 
@@ -62,7 +57,6 @@ var Quotify = {
       // This won't be necessary once 4chan stops quotifying inside code tags:
       // https://github.com/4chan/4chan-JS/issues/77
       Quotify.fixDeadlink(deadlink);
-      return;
     }
 
     const quote = deadlink.textContent;

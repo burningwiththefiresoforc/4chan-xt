@@ -12,7 +12,7 @@ var AntiAutoplay = {
   init() {
     if (!Conf['Disable Autoplaying Sounds']) return;
     $.addClass(doc, 'anti-autoplay');
-    for (var audio of $$('audio[autoplay]', doc)) { this.stop(audio); }
+    for (var audio of $$('audio[autoplay]', doc)) this.stop(audio);
     window.addEventListener('loadstart', (e => this.stop(e.target)), true);
     Callbacks.Post.push({
       name: 'Disable Autoplaying Sounds',

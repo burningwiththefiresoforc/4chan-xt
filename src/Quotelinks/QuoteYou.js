@@ -11,11 +11,6 @@ import $ from "../platform/$";
 import $$ from "../platform/$$";
 import PostRedirect from "../Posting/PostRedirect";
 
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 var QuoteYou = {
   init() {
     if (!Conf['Remember Your Posts']) return;
@@ -24,10 +19,10 @@ var QuoteYou = {
     $.sync('Remember Your Posts', enabled => Conf['Remember Your Posts'] = enabled);
     $.on(d, 'QRPostSuccessful', function(e) {
       const cb = PostRedirect.delay();
-      return $.get('Remember Your Posts', Conf['Remember Your Posts'], function(items) {
+      $.get('Remember Your Posts', Conf['Remember Your Posts'], function(items) {
         if (!items['Remember Your Posts']) return;
         const {boardID, threadID, postID} = e.detail;
-        return QuoteYou.db.set({boardID, threadID, postID, val: true}, cb);
+        QuoteYou.db.set({boardID, threadID, postID, val: true}, cb);
       });
     });
 

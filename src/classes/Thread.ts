@@ -123,11 +123,8 @@ export default class Thread {
   collect() {
     let n = 0;
     this.posts.forEach((post) => {
-      if (post.clones.length) {
-        return n++;
-      } else {
-        return post.collect();
-      }
+      if (post.clones.length) n++;
+      else post.collect();
     });
     if (!n) {
       g.threads.rm(this.fullID);

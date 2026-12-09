@@ -104,7 +104,10 @@ const Embedding = {
       {innerHTML: '(<span>un</span>embed)'});
 
     const object = {key, uid, options, href};
-    for (const name in object) { const value = object[name]; embed.dataset[name] = value; }
+    for (const name in object) {
+      const value = object[name];
+      embed.dataset[name] = value;
+    }
 
     $.on(embed, 'click', Embedding.cb.click);
     $.after(link, [$.tn(' '), embed]);
@@ -223,11 +226,11 @@ const Embedding = {
 
     embed(a) {
       // We create an element to embed
-      let el, type;
+      const type = Embedding.types[a.dataset.key];
+      const el = type.el(a);
       const container = $.el('div', {className: 'media-embed'});
-      $.add(container, (el = (type = Embedding.types[a.dataset.key]).el(a)));
+      $.add(container, el);
 
-      // Set style values.
       el.style.cssText = type.style ?? 'border: none; width: 640px; height: 360px;';
 
       return container;

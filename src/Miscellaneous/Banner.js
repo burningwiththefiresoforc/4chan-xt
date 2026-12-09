@@ -33,7 +33,7 @@ const Banner = {
 
     if (Conf['Custom Board Titles']) {
       Banner.custom(children[1]);
-      if (children[2]) return Banner.custom(children[2]);
+      if (children[2]) Banner.custom(children[2]);
     }
   },
 
@@ -60,11 +60,11 @@ const Banner = {
   cb: {
     toggle() {
       if (!Banner.choices?.length) {
-        Banner.choices = Conf.knownBanners.split(',').slice();
+        Banner.choices = Conf.knownBanners.split(',');
       }
       const i = Math.floor(Banner.choices.length * Math.random());
       const banner = Banner.choices.splice(i, 1);
-      return $('img', this.parentNode).src = `//s.4cdn.org/image/title/${banner}`;
+      $('img', this.parentNode).src = `//s.4cdn.org/image/title/${banner}`;
     },
 
     click(e) {
@@ -77,14 +77,14 @@ const Banner = {
 
     keydown(e) {
       e.stopPropagation();
-      if (!e.shiftKey && (e.keyCode === 13)) return this.blur();
+      if (!e.shiftKey && (e.keyCode === 13)) this.blur();
     },
 
     blur() {
       for (const br of $$('br', this)) { $.replace(br, $.tn('\n')); }
       if (this.textContent = this.textContent.replace(/\n*$/, '')) {
         this.contentEditable = false;
-        return Banner.db.set({
+        Banner.db.set({
           boardID:  g.BOARD.ID,
           threadID: this.className,
           val: {
@@ -118,7 +118,7 @@ const Banner = {
     if (data) {
       if (Conf['Persistent Custom Board Titles'] || (data.orig === child.textContent)) {
         Banner.original[className] = child.cloneNode(true);
-        return child.textContent = data.title;
+        child.textContent = data.title;
       } else {
         Banner.db.delete({boardID: g.BOARD.ID, threadID: className});
       }

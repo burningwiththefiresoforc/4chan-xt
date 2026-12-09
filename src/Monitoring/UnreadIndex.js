@@ -41,7 +41,7 @@ var UnreadIndex = {
       boardID: this.board.ID,
       threadID: this.ID
     }) || 0;
-    if (!indexEnabled) return UnreadIndex.update(this); // let onIndexRefresh handle JSON Index
+    if (!indexEnabled) UnreadIndex.update(this); // let onIndexRefresh handle JSON Index
   },
 
   onIndexRefresh(e) {
@@ -66,7 +66,7 @@ var UnreadIndex = {
   },
 
   sync() {
-    return g.threads.forEach((thread) => {
+    g.threads.forEach((thread) => {
       const lastReadPost = UnreadIndex.db.get({
         boardID: thread.board.ID,
         threadID: thread.ID
@@ -87,9 +87,9 @@ var UnreadIndex = {
       if (post.isReply && thread.nodes.root.contains(post.nodes.root)) {
         repliesShown++;
         if (post.ID <= lastReadPost) {
-          return repliesRead++;
+          repliesRead++;
         } else if ((!firstUnread || (post.ID < firstUnread.ID)) && !post.isHidden && !QuoteYou.isYou(post)) {
-          return firstUnread = post;
+          firstUnread = post;
         }
       }
     });

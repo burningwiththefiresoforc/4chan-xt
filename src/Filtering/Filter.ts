@@ -366,9 +366,7 @@ var Filter = {
       for (var item of page.threads) Filter.catalogData[item.no] = item;
     }
     g.BOARD.threads.forEach((thread) => {
-      if (thread.catalogViewNative) {
-        return Filter.catalogNode.call(thread.catalogViewNative);
-      }
+      if (thread.catalogViewNative) Filter.catalogNode.call(thread.catalogViewNative);
     });
   },
 
