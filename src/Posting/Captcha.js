@@ -12,9 +12,9 @@ import { MINUTE, SECOND } from "../platform/helpers";
 const Captcha = {
   cache: {
     init() {
-      $.on(d, 'SaveCaptcha', e => {
-        return this.saveAPI(e.detail);
-      });
+      // $.on(d, 'SaveCaptcha', e => {
+      //   return this.saveAPI(e.detail);
+      // });
       $.on(d, 'NoCaptcha', e => {
         return this.noCaptcha(e.detail);
       });
@@ -60,16 +60,16 @@ const Captcha = {
       }
     },
 
-    saveAPI(captcha) {
-      let cb = this.submitCB;
-      if (cb) {
-        delete this.submitCB;
-        cb(captcha);
-        this.updateCount();
-      } else {
-        this.save(captcha);
-      }
-    },
+    // saveAPI(captcha) {
+    //   let cb = this.submitCB;
+    //   if (cb) {
+    //     delete this.submitCB;
+    //     cb(captcha);
+    //     this.updateCount();
+    //   } else {
+    //     this.save(captcha);
+    //   }
+    // },
 
     noCaptcha(detail) {
       let cb = this.submitCB;
@@ -84,17 +84,17 @@ const Captcha = {
       }
     },
 
-    save(captcha) {
-      let cb = this.submitCB;
-      if (cb) {
-        this.abort();
-        cb(captcha);
-        return;
-      }
-      this.captchas.push(captcha);
-      this.captchas.sort((a, b) => a.timeout - b.timeout);
-      this.count();
-    },
+    // save(captcha) {
+    //   let cb = this.submitCB;
+    //   if (cb) {
+    //     this.abort();
+    //     cb(captcha);
+    //     return;
+    //   }
+    //   this.captchas.push(captcha);
+    //   this.captchas.sort((a, b) => a.timeout - b.timeout);
+    //   this.count();
+    // },
 
     clear() {
       if (this.captchas.length) {
