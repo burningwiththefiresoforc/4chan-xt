@@ -204,15 +204,12 @@ export default class DataBoard {
   clean() {
     let boardID, middle;
     const siteID = g.SITE.ID;
-    for (boardID in this.data[siteID].boards) {
-      this.deleteIfEmpty({siteID, boardID});
-    }
+    for (boardID in this.data[siteID].boards) this.deleteIfEmpty({siteID, boardID});
+
     const now = Date.now();
     if (now - (2 * HOUR) >= ((middle = this.data[siteID].lastChecked || 0)) || middle > now) {
       this.data[siteID].lastChecked = now;
-      for (boardID in this.data[siteID].boards) {
-        this.ajaxClean(boardID);
-      }
+      for (boardID in this.data[siteID].boards) this.ajaxClean(boardID);
     }
   }
 

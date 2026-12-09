@@ -62,7 +62,7 @@ var ReplyPruning = {
       other.checked = false;
       $.event('change', null, other);
     }
-    return ReplyPruning.active = this.checked;
+    ReplyPruning.active = this.checked;
   },
 
   node() {
@@ -79,7 +79,7 @@ var ReplyPruning = {
     this.posts.forEach((post) => {
       if (post.isReply) {
         ReplyPruning.total++;
-        if (post.file) return ReplyPruning.totalFiles++;
+        if (post.file) ReplyPruning.totalFiles++;
       }
     });
 

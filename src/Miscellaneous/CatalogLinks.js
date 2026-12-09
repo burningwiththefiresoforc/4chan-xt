@@ -58,7 +58,7 @@ const CatalogLinks = {
       });
     }
 
-    this.enabled = Conf['Catalog Links']);
+    this.enabled = Conf['Catalog Links'];
   },
 
   node() {
@@ -116,15 +116,12 @@ const CatalogLinks = {
   external({siteID, boardID}) {
     if (!CatalogLinks.externalList) CatalogLinks.externalParse();
     const external = (CatalogLinks.externalList[`${siteID}/${boardID}`] || CatalogLinks.externalList[`${siteID}/*`]);
-    if (external) { return external.replace(/%board/g, boardID); } else { return undefined; }
+    return external ? external.replace(/%board/g, boardID) : undefined;
   },
 
   jsonIndex(board, hash) {
-    if ((g.SITE.ID === board.siteID) && (g.BOARD.ID === board.boardID) && (g.VIEW === 'index')) {
-      return hash;
-    } else {
-      return Get.url('index', board) + hash;
-    }
+    const sameIndex = (g.SITE.ID === board.siteID) && (g.BOARD.ID === board.boardID) && (g.VIEW === 'index');
+    return sameIndex ? hash : Get.url('index', board) + hash;
   },
 
   catalog(board=g.BOARD) {

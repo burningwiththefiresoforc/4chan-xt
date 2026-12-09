@@ -19,7 +19,7 @@ var QuotePreview = {
     if (g.VIEW === 'archive') {
       $.on(d, 'mouseover', function(e) {
         if ((e.target.nodeName === 'A') && $.hasClass(e.target, 'quotelink')) {
-          return QuotePreview.mouseover.call(e.target, e);
+          QuotePreview.mouseover.call(e.target, e);
         }
       });
     }

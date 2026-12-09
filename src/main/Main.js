@@ -178,7 +178,7 @@ var Main = {
     Conf.selectedArchives = dict();
     Conf.cooldowns = dict();
     Conf['Index Sort'] = dict();
-    for (let i = 0; i < 2; i++) { Conf[`Last Long Reply Thresholds ${i}`] = dict(); }
+    for (let i = 0; i < 2; i++) Conf[`Last Long Reply Thresholds ${i}`] = dict();
     Conf.siteProperties = dict();
 
     // Enforce JS whitelist

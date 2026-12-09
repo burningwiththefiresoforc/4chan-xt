@@ -176,7 +176,7 @@ export default class Post {
     if (g.posts.get(this.fullID)) {
       this.isRebuilt = true;
       this.clones = g.posts.get(this.fullID).clones;
-      for (var clone of this.clones) { clone.origin = this; }
+      for (var clone of this.clones) clone.origin = this;
     }
 
     if (!this.isFetchedQuote && (this.ID > this.thread.lastPost)) this.thread.lastPost = this.ID;

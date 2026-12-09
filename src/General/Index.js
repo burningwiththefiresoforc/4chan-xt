@@ -194,7 +194,7 @@ var Index = {
       g.SITE.Build.hat = $('.board > .thread > img:first-child');
       if (g.SITE.Build.hat) {
         g.BOARD.threads.forEach((thread) => {
-          if (thread.nodes.root) return $.prepend(thread.nodes.root, g.SITE.Build.hat.cloneNode(false));
+          if (thread.nodes.root) $.prepend(thread.nodes.root, g.SITE.Build.hat.cloneNode(false));
         });
         $.addClass(doc, 'hats-enabled');
         $.addStyle(`.catalog-thread::after {background-image: url(${g.SITE.Build.hat.src});}`);
@@ -323,7 +323,7 @@ var Index = {
       g.posts.forEach((post) => {
         if (!post.isFetchedQuote && !post.indexRefreshSeen && doc.contains(post.nodes.root)) {
           post.indexRefreshSeen = true;
-          return n++;
+          n++;
         }
       });
       if (n) return $.event('IndexRefresh');

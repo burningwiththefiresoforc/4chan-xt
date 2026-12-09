@@ -26,7 +26,7 @@ var Fourchan = {
         if (!(pre = $$('.prettyprint', post.nodes.comment)[+e.detail.i])) return;
         if (!$.hasClass(pre, 'prettyprinted')) {
           pre.innerHTML = e.detail.html;
-          return $.addClass(pre, 'prettyprinted');
+          $.addClass(pre, 'prettyprinted');
         }
       });
       $.global('fourChanPrettyPrintListener');
@@ -58,7 +58,7 @@ var Fourchan = {
 
   code() {
     if (this.isClone) return;
-    return $.ready(() => {
+    $.ready(() => {
       const iterable = $$('.prettyprint', this.nodes.comment);
       for (let i = 0; i < iterable.length; i++) {
         var pre = iterable[i];
@@ -83,7 +83,7 @@ var Fourchan = {
       $.event('mathjax', null, this.nodes.comment);
     };
     $.on(d, 'PostsInserted', cb);
-    return cb();
+    cb();
   }
 };
 export default Fourchan;

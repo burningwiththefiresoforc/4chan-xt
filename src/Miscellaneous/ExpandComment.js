@@ -48,7 +48,7 @@ const ExpandComment = {
     const a = $('.abbr > a', post.nodes.shortComment);
     a.textContent = 'here';
     $.replace(post.nodes.longComment, post.nodes.shortComment);
-    return post.nodes.comment = post.nodes.shortComment;
+    post.nodes.comment = post.nodes.shortComment;
   },
 
   parse(req, a, post) {
@@ -94,4 +94,4 @@ const ExpandComment = {
     }
   }
 };
-export default ExpandComment;;
+export default ExpandComment;

@@ -65,7 +65,7 @@ var Keybinds = {
     $.on(d, '4chanXInitFinished', init);
   },
 
-  sync(key, hotkey) { return Conf[hotkey] = key; },
+  sync(key, hotkey) { Conf[hotkey] = key; },
 
   keydown(e) {
     let key, thread, threadRoot, catalog, notifications;
@@ -395,9 +395,9 @@ var Keybinds = {
     if (g.VIEW !== 'index') return;
     const url = Get.url('thread', thread);
     if (tab) {
-      return $.open(url);
+      $.open(url);
     } else {
-      return location.href = url;
+      location.href = url;
     }
   },
 

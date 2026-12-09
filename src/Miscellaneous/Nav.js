@@ -36,7 +36,7 @@ var Nav = {
     $.add(span, [prev, $.tn(' '), next]);
     const append = () => {
       $.off(d, '4chanXInitFinished', append);
-      return $.add(d.body, span);
+      $.add(d.body, span);
     };
     $.on(d, '4chanXInitFinished', append);
   },

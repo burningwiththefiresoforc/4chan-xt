@@ -18,10 +18,10 @@ var PSAHiding = {
   },
 
   setup(psa) {
-    let btn, hr;
+    let  hr = $(g.SITE.selectors.psaTop)?.previousElementSibling;
     PSAHiding.psa = psa;
     PSAHiding.text = psa.dataset.utc ?? psa.innerHTML;
-    if (g.SITE.selectors.psaTop && (hr = $(g.SITE.selectors.psaTop)?.previousElementSibling) && (hr.nodeName === 'HR')) PSAHiding.hr = hr;
+    if (g.SITE.selectors.psaTop && hr && (hr.nodeName === 'HR')) PSAHiding.hr = hr;
     PSAHiding.content = $.el('div');
 
     const entry = {
@@ -36,12 +36,15 @@ var PSAHiding = {
     Header.menu.addEntry(entry);
     $.on(entry.el, 'click', PSAHiding.toggle);
 
-    PSAHiding.btn = (btn = $.el('a', {
+    const btn = $.el('a', {
       title:       'Mark announcement as read and hide.',
       className:   'hide-announcement-button',
       href:        'javascript:;',
       textContent: '➖︎',
-    }));
+    });
+
+    PSAHiding.btn = btn;
+
     Icon.set(btn, 'squareMinus');
     $.on(btn, 'click', PSAHiding.toggle);
     if (psa.firstChild?.tagName === 'HR') {
@@ -60,14 +63,14 @@ var PSAHiding = {
     const hide = $.hasClass(this, 'hide-announcement-button');
     const set = (hiddenPSAList) => {
       if (hide) {
-        return hiddenPSAList[g.SITE.ID] = PSAHiding.text;
+        hiddenPSAList[g.SITE.ID] = PSAHiding.text;
       } else {
         delete hiddenPSAList[g.SITE.ID];
       }
     };
     set(Conf.hiddenPSAList);
     PSAHiding.sync(Conf.hiddenPSAList);
-    return $.get('hiddenPSAList', Conf.hiddenPSAList, ({hiddenPSAList}) => {
+    $.get('hiddenPSAList', Conf.hiddenPSAList, ({hiddenPSAList}) => {
       set(hiddenPSAList);
       $.set('hiddenPSAList', hiddenPSAList);
     });

@@ -29,7 +29,7 @@ const ModContact = {
     }
   },
 
-  template: (capcode) => {innerHTML: "<a href=\"https://www.4chan.org/feedback\" target=\"_blank\">feedback</a>" + (ModContact.specific[capcode]()).innerHTML},
+  template: (capcode) => ({ innerHTML: '<a href="https://www.4chan.org/feedback" target="_blank">feedback</a>' + ModContact.specific[capcode]().innerHTML }),
 
   specific: {
     Mod: () => ({innerHTML: " <a href=\"https://www.4chan-x.net/4chan-irc.html\" target=\"_blank\">IRC</a>"}),

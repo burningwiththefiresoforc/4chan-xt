@@ -69,6 +69,6 @@ export default class Notice {
 
   static finish(notice, type, msg, timeout = 1) {
     if (notice) return notice.update(type, msg, timeout);
-    return new Notice(type, msg, timeout);
+    new Notice(type, msg, timeout);
   }
 }

@@ -14,7 +14,7 @@ const CustomCSS = {
   },
 
   addStyle() {
-    return this.style = $.addStyle(CSS.sub(Conf.usercss), 'custom-css', '#fourchanx-css');
+    this.style = $.addStyle(CSS.sub(Conf.usercss), 'custom-css', '#fourchanx-css');
   },
 
   rmStyle() {
@@ -26,7 +26,7 @@ const CustomCSS = {
 
   update() {
     if (!this.style) return this.addStyle();
-    return this.style.textContent = CSS.sub(Conf.usercss);
+    this.style.textContent = CSS.sub(Conf.usercss);
   }
 };
 export default CustomCSS;

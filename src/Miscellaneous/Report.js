@@ -27,7 +27,7 @@ const Report = {
 
     new MutationObserver(function() {
       Report.fit('iframe[src^="https://www.google.com/recaptcha/api2/frame"]');
-      return Report.fit('body');
+      Report.fit('body');
     }).observe(d.body, {
       childList:  true,
       attributes: true,
@@ -61,7 +61,7 @@ const Report = {
     const submit  = $('#archive-report-submit',  fieldset);
 
     $.on(enabled, 'change', function() {
-      return reason.disabled = !this.checked;
+      reason.disabled = !this.checked;
     });
 
     if (form && types) {
@@ -75,7 +75,7 @@ const Report = {
       $.one(form, 'submit', function(e) {
         if (!fieldset.hidden && enabled.checked) {
           e.preventDefault();
-          return Report.archiveSubmit(urls, reason.value, results => {
+          Report.archiveSubmit(urls, reason.value, results => {
             this.action = '#archiveresults=' + encodeURIComponent(JSON.stringify(results));
             return this.submit();
           });
@@ -84,7 +84,7 @@ const Report = {
     } else if (message) {
       fieldset.hidden = /Report submitted!/.test(message.textContent);
       $.on(enabled, 'change', function() {
-        return submit.hidden = !this.checked;
+        submit.hidden = !this.checked;
       });
       $.after(message, fieldset);
       $.on(submit, 'click', () => Report.archiveSubmit(urls, reason.value, Report.archiveResults));
@@ -92,7 +92,7 @@ const Report = {
 
     if (match = location.hash.match(/^#archiveresults=(.*)$/)) {
       try {
-        return Report.archiveResults(JSON.parse(decodeURIComponent(match[1])));
+        Report.archiveResults(JSON.parse(decodeURIComponent(match[1])));
       } catch (error) {}
     }
   },
@@ -105,15 +105,13 @@ const Report = {
     });
     const results = [];
     for (const [name, url] of urls) {
-      (function(name, url) {
-        return $.ajax(url, {
-          onloadend() {
-            results.push([name, this.response || {error: ''}]);
-            if (results.length === urls.length) return cb(results);
-          },
-          form
-        });
-      })(name, url);
+      $.ajax(url, {
+        onloadend() {
+          results.push([name, this.response || {error: ''}]);
+          if (results.length === urls.length) cb(results);
+        },
+        form
+      });
     }
   },
 

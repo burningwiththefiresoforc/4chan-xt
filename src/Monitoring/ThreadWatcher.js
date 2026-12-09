@@ -79,7 +79,7 @@ var ThreadWatcher = {
       this.dialog.hidden = true;
     }
 
-    Header.addShortcut('watcher', sc, 510,);
+    Header.addShortcut('watcher', sc, 510);
 
     ThreadWatcher.initLastModified();
     ThreadWatcher.fetchAuto();
@@ -100,7 +100,7 @@ var ThreadWatcher = {
           if (this.cb) $.off(this.el, 'click', this.cb);
           this.cb = () => {
             $.event('CloseMenu');
-            return ThreadWatcher.toggle(thread, true);
+            ThreadWatcher.toggle(thread, true);
           };
           $.on(this.el, 'click', this.cb);
           return true;
@@ -126,7 +126,7 @@ var ThreadWatcher = {
 
   setToggler(toggler, isWatched) {
     toggler.classList.toggle('watched', isWatched);
-    return toggler.title = `${isWatched ? 'Unwatch' : 'Watch'} Thread`;
+    toggler.title = `${isWatched ? 'Unwatch' : 'Watch'} Thread`;
   },
 
   node() {
@@ -173,7 +173,7 @@ var ThreadWatcher = {
 
   toggleWatcher() {
     $.toggleClass(ThreadWatcher.shortcut, 'disabled');
-    return ThreadWatcher.dialog.hidden = !ThreadWatcher.dialog.hidden;
+    ThreadWatcher.dialog.hidden = !ThreadWatcher.dialog.hidden;
   },
 
   cb: {
@@ -262,7 +262,7 @@ var ThreadWatcher = {
           }
         }
       }
-      if (nKilled) return ThreadWatcher.refresh();
+      if (nKilled) ThreadWatcher.refresh();
     },
     onThreadRefresh(e) {
       const thread = g.threads.get(e.detail.threadID);
@@ -289,7 +289,7 @@ var ThreadWatcher = {
       } else {
         ThreadWatcher.status.textContent = `${Math.round((ThreadWatcher.fetched / ThreadWatcher.requests.length) * 100)}%`;
       }
-      return cb.apply(this, args);
+      cb.apply(this, args);
     };
     const ajax = siteID === g.SITE.ID ? $.ajax : CrossOrigin.ajax;
     if (force) delete $.lastModified.ThreadWatcher?.[url];
@@ -341,7 +341,7 @@ var ThreadWatcher = {
     const now = Date.now();
     let middle = db.data.lastChecked || 0;
     if ((now - interval >= middle || middle > now) && !d.hidden && d.hasFocus()) ThreadWatcher.fetchAllStatus(interval);
-    return ThreadWatcher.timeout = setTimeout(ThreadWatcher.fetchAuto, interval);
+    ThreadWatcher.timeout = setTimeout(ThreadWatcher.fetchAuto, interval);
   },
 
   buttonFetchAll() {
@@ -358,7 +358,7 @@ var ThreadWatcher = {
     ThreadWatcher.syncing = true;
     const dbs = [ThreadWatcher.db, ThreadWatcher.unreaddb, QuoteYou.db].filter(x => x);
     let n = 0;
-    return dbs.map((dbi) =>
+    dbs.map((dbi) =>
       dbi.forceSync(function() {
         if ((++n) === dbs.length) {
           if (!ThreadWatcher.syncing) return; // aborted
@@ -397,7 +397,7 @@ var ThreadWatcher = {
     const urlF = deep && site.threadModTimeIgnoresSage ? 'catalogJSON' : 'threadsListJSON';
     const url = site.urls[urlF]?.({siteID, boardID});
     if (!url) return;
-    return ThreadWatcher.fetch(url, {siteID, force}, [board, url], ThreadWatcher.parseBoard);
+    ThreadWatcher.fetch(url, {siteID, force}, [board, url], ThreadWatcher.parseBoard);
   },
 
   parseBoard(board, url) {
@@ -624,7 +624,7 @@ var ThreadWatcher = {
       }
       prefixes[siteID] = prefix;
     }
-    return ThreadWatcher.prefixes = prefixes;
+    ThreadWatcher.prefixes = prefixes;
   },
 
   build() {
@@ -657,10 +657,10 @@ var ThreadWatcher = {
           if (toggler) ThreadWatcher.setToggler(toggler, isWatched);
         }
       }
-      if (thread.catalogView) return thread.catalogView.nodes.root.classList.toggle('watched', isWatched);
+      if (thread.catalogView) thread.catalogView.nodes.root.classList.toggle('watched', isWatched);
     });
 
-    if (Conf['Pin Watched Threads']) return $.event('SortIndex', {deferred: !(manual && Conf['Index Mode'] === 'catalog')});
+    if (Conf['Pin Watched Threads']) $.event('SortIndex', {deferred: !(manual && Conf['Index Mode'] === 'catalog')});
   },
 
   refreshIcon() {
@@ -677,7 +677,7 @@ var ThreadWatcher = {
       return;
     }
     if (newData.isDead || (newData.last === -1)) {
-      for (key of ['isArchived', 'page', 'lastPage', 'unread', 'quotingyou']) {
+      for (key of ['isArchived', 'page', 'lastPage', 'unread', 'quotingYou']) {
         if (!(key in newData)) newData[key] = undefined;
       }
     }
@@ -703,7 +703,7 @@ var ThreadWatcher = {
       return cb();
     }
     if (data.isDead && data.isArchived == null && data.page == null && data.lastPage == null && data.unread == null && data.quotingYou == null) return cb();
-    return ThreadWatcher.db.extend({boardID, threadID, val: {isDead: true, isArchived: undefined, page: undefined, lastPage: undefined, unread: undefined, quotingYou: undefined}}, cb);
+    ThreadWatcher.db.extend({boardID, threadID, val: {isDead: true, isArchived: undefined, page: undefined, lastPage: undefined, unread: undefined, quotingYou: undefined}}, cb);
   },
 
   toggle(thread, manual) {
@@ -882,7 +882,7 @@ var ThreadWatcher = {
         $.on(input, 'change', () => ThreadWatcher.refresh());
       if (['Show Page', 'Show Unread Count', 'Auto Update Thread Watcher'].includes(name))
         $.on(input, 'change', ThreadWatcher.fetchAuto);
-      return this.menu.addEntry(entry);
+      this.menu.addEntry(entry);
     }
   }
 };

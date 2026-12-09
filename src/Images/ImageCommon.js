@@ -86,8 +86,8 @@ var ImageCommon = {
     var parseJSON = function(isArchiveURL) {
       let needle, postObj;
       if (this.status === 404) {
-        let archivedThreadJSON;
-        if (!isArchiveURL && (archivedThreadJSON = g.SITE.urls.archivedThreadJSON?.(post))) {
+        let archivedThreadJSON = g.SITE.urls.archivedThreadJSON?.(post);
+        if (!isArchiveURL && archivedThreadJSON) {
           $.ajax(archivedThreadJSON, {onloadend() { return parseJSON.call(this, true); }});
         } else {
           post.kill(!post.isClone, fileObj.index);

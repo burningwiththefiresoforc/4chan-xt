@@ -161,7 +161,7 @@ var ThreadUpdater = {
       let val = parseInt(this.value, 10);
       if (val < 1) val = 1;
       ThreadUpdater.interval = (this.value = val);
-      if (e) return $.cb.value.call(this);
+      if (e) $.cb.value.call(this);
     },
 
     load(this: XMLHttpRequest) {
@@ -176,7 +176,7 @@ var ThreadUpdater = {
           }
         case 404:
           // XXX workaround for 4chan sending false 404s
-          return $.ajax(g.SITE.urls.catalogJSON({boardID: ThreadUpdater.thread.board.ID}), { onloadend() {
+          $.ajax(g.SITE.urls.catalogJSON({boardID: ThreadUpdater.thread.board.ID}), { onloadend() {
             let confirmed = false;
             if (this.status === 200) {
               confirmed = true;
@@ -194,8 +194,7 @@ var ThreadUpdater = {
             } else {
               ThreadUpdater.error(this);
             }
-          }
-          });
+          }});
         default: ThreadUpdater.error(this);
       }
     }
@@ -272,7 +271,7 @@ var ThreadUpdater = {
     } else {
       el.textContent = text;
     }
-    return el.className = klass ?? (text === '' ? 'empty' : '');
+    el.className = klass ?? (text === '' ? 'empty' : '');
   },
 
   timeout() {
@@ -283,7 +282,7 @@ var ThreadUpdater = {
       ThreadUpdater.outdateCount++;
       ThreadUpdater.update();
     }
-    return ThreadUpdater.seconds--;
+    ThreadUpdater.seconds--;
   },
 
   update() {
@@ -294,7 +293,7 @@ var ThreadUpdater = {
       delete ThreadUpdater.req;
       oldReq.abort();
     }
-    return ThreadUpdater.req = $.whenModified(
+    ThreadUpdater.req = $.whenModified(
       g.SITE.urls.threadJSON({boardID: ThreadUpdater.thread.board.ID, threadID: ThreadUpdater.thread.ID}),
       'ThreadUpdater',
       ThreadUpdater.cb.load,

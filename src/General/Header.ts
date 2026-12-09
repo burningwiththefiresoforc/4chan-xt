@@ -486,7 +486,7 @@ var Header = {
     let bottom = clientHeight - root.getBoundingClientRect().bottom;
     if (Conf['Fixed Header'] && Conf['Bottom Header']) {
       const headRect = Header.toggle.getBoundingClientRect();
-      bottom  -= (clientHeight - headRect.bottom) + headRect.height;
+      bottom -= (clientHeight - headRect.bottom) + headRect.height;
     }
     return bottom;
   },
