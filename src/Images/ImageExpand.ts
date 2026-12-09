@@ -107,7 +107,7 @@ var ImageExpand = {
       }
 
       return g.posts.forEach((post) => {
-        for (post of [post, ...post.clones]) { toggle(post); }
+        for (post of [post, ...post.clones]) toggle(post);
       });
     },
 
@@ -191,10 +191,7 @@ var ImageExpand = {
     ImageCommon.pushCache(el);
     if (file.isVideo) {
       ImageCommon.pause(el);
-      for (var eventName in ImageExpand.videoCB) {
-        var cb = ImageExpand.videoCB[eventName];
-        $.off(el, eventName, cb);
-      }
+      $.off(el, 'mouseout', ImageExpand.videoCB);
     }
     if (Conf['Restart when Opened']) ImageCommon.rewind(file.thumb);
     delete file.fullImage;
@@ -386,22 +383,15 @@ var ImageExpand = {
     fullImage.controls = controls && !audio;
   },
 
-  videoCB: (function() {
+  videoCB(this: HTMLElement, e: Event) {
     // dragging to the left contracts the video
-    let mousedown = false;
-    return {
-      mouseover: () => mousedown = false,
-      mousedown: (e) => { if (e.button === 0) { return mousedown = true; } },
-      mouseup: (e) => { if (e.button === 0) { return mousedown = false; } },
-      mouseout(e) { if (((e.buttons & 1) || mousedown) && (e.clientX <= this.getBoundingClientRect().left)) { ImageExpand.toggle(Get.postFromNode(this)); } }
-    };
-  })(),
+    if (((e as MouseEvent).buttons & 1) && (e as MouseEvent).clientX <= this.getBoundingClientRect().left) {
+      ImageExpand.toggle(Get.postFromNode(this));
+    }
+  },
 
   setupVideoCB(post) {
-    for (var eventName in ImageExpand.videoCB) {
-      var cb = ImageExpand.videoCB[eventName];
-      $.on(post.file.fullImage, eventName, cb);
-    }
+    $.on(post.file.fullImage, 'mouseout', ImageExpand.videoCB);
     if (post.file.videoControls) $.on(post.file.videoControls.firstElementChild, 'click', () => ImageExpand.toggle(post));
   },
 
