@@ -52,7 +52,6 @@ import { svgPathData as dmSvg, width as dmW, height as dmH } from "@fab/faDailym
 import { svgPathData as gistSvg, width as gistW, height as gistH } from "@fab/faGithub";
 import { svgPathData as vimeoSvg, width as vimeoW, height as vimeoH } from "@fab/faVimeo";
 import { svgPathData as ytSvg, width as ytW, height as ytH } from "@fab/faYoutube";
-// import linkifyInstallgentoo from './linkify.installgentoo.png';
 
 const toSvg = (data: string, w: number | string, h: number | string): string => {
   if (data.trimStart().startsWith('<svg')) {
