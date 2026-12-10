@@ -292,7 +292,7 @@
       return obj;
     } else if (obj instanceof Array) {
       const arr = [];
-      for (let i = 0, end = obj.length; i < end; i++) {
+      for (let i = 0; i < obj.length; i++) {
         arr.push(dict.clone(obj[i]));
       }
       return arr;
@@ -6744,9 +6744,8 @@ current-archive-text:"Archive"]
           }) || 0;
           Unread.readCount = 0;
           for (var ID of this.posts.keys) {
-              if (+ID <= Unread.lastReadPost) {
+              if (+ID <= Unread.lastReadPost)
                   Unread.readCount++;
-              }
           }
           $.one(d, '4chanXInitFinished', Unread.ready);
           $.on(d, 'PostsInserted', Unread.onUpdate);
@@ -6826,7 +6825,7 @@ current-archive-text:"Archive"]
               return;
           Unread.lastReadPost = lastReadPost;
           const postIDs = Unread.thread.posts.keys;
-          for (let i = Unread.readCount, end = postIDs.length; i < end; i++) {
+          for (let i = Unread.readCount; i < postIDs.length; i++) {
               var ID = +postIDs[i];
               if (!Unread.thread.posts.get(ID).isFetchedQuote) {
                   if (ID > Unread.lastReadPost)
@@ -6924,7 +6923,7 @@ current-archive-text:"Archive"]
           if (!Conf['Remember Last Read Post'] || !Unread.db)
               return;
           const postIDs = Unread.thread.posts.keys;
-          for (let i = Unread.readCount, end = postIDs.length; i < end; i++) {
+          for (let i = Unread.readCount; i < postIDs.length; i++) {
               let ID = +postIDs[i];
               if (!Unread.thread.posts.get(ID).isFetchedQuote) {
                   if (Unread.posts.has(ID))
@@ -9669,7 +9668,7 @@ current-archive-text:"Archive"]
               $.before(topNavPos, Index.navLinks);
               const timeEl = $('#index-last-refresh time', Index.navLinks);
               if (timeEl.dataset.utc)
-                  return RelativeDates.update(timeEl);
+                  RelativeDates.update(timeEl);
           });
           PageReady.ready(() => {
               let pagelist = $('.pagelist');
@@ -9763,7 +9762,7 @@ current-archive-text:"Archive"]
       cb: {
           initFinished() {
               Index.initFinishedFired = true;
-              return $.queueTask(() => Index.cb.postsInserted());
+              $.queueTask(() => Index.cb.postsInserted());
           },
           postsInserted() {
               if (!Index.initFinishedFired)
@@ -9776,7 +9775,7 @@ current-archive-text:"Archive"]
                   }
               });
               if (n)
-                  return $.event('IndexRefresh');
+                  $.event('IndexRefresh');
           },
           toggleHiddenThreads() {
               $('#hidden-toggle a', Index.navLinks).textContent = (Index.showHiddenThreads = !Index.showHiddenThreads) ? 'Hide' : 'Show';
@@ -9829,11 +9828,11 @@ current-archive-text:"Archive"]
           hover: () => doc.classList.toggle('catalog-hover-expand', Conf['Catalog Hover Expand']),
           hoverToggle(e) {
               if (Conf['Catalog Hover Toggle'] && $.hasClass(doc, 'catalog-mode') && !$.modifiedClick(e) && !$.x('ancestor-or-self::a', e.target)) {
-                  let thread;
                   const input = Index.inputs['Catalog Hover Expand'];
                   input.checked = !input.checked;
                   $.event('change', null, input);
-                  if (thread = Get.threadFromNode(e.target)) {
+                  let thread = Get.threadFromNode(e.target);
+                  if (thread) {
                       Index.cb.catalogReplies.call(thread);
                       Index.cb.hoverAdjust.call(thread.OP.nodes);
                   }
@@ -9883,7 +9882,7 @@ current-archive-text:"Archive"]
           },
           catalogReplies() {
               if (Conf['Show Replies'] && $.hasClass(doc, 'catalog-hover-expand') && !this.catalogView.nodes.replies)
-                  return Index.buildCatalogReplies(this);
+                  Index.buildCatalogReplies(this);
           },
           hoverAdjust() {
               // Prevent hovered catalog threads from going offscreen.
@@ -9900,7 +9899,7 @@ current-archive-text:"Archive"]
           }
       },
       // Scroll to navlinks, or top of board if navlinks are hidden.
-      scrollToIndex: () => Header.scrollToIfNeeded((Index.navLinks.getBoundingClientRect().height ? Index.navLinks : Index.root)),
+      scrollToIndex: () => Header.scrollToIfNeeded(Index.navLinks.getBoundingClientRect().height ? Index.navLinks : Index.root),
       getCurrentPage: () => +window.location.pathname.split(/\/+/)[2] || 1,
       userPageNav(page) {
           Index.pushState({ page });
@@ -10011,7 +10010,7 @@ current-archive-text:"Archive"]
               Index.currentPage = page;
           }
           if (hash != null)
-              return Index.changed.hash = true;
+              Index.changed.hash = true;
       },
       savePerBoard(key, value) {
           typeof Conf[key] === 'object'
@@ -10067,7 +10066,7 @@ current-archive-text:"Archive"]
           const maxPageNum = Index.getMaxPageNum();
           if (pagesRoot.childElementCount !== maxPageNum) {
               const nodes = [];
-              for (let i = 1, end = maxPageNum; i <= end; i++) {
+              for (let i = 1; i <= maxPageNum; i++) {
                   var a = $.el('a', {
                       textContent: i,
                       href: pageHref(i)
@@ -10121,7 +10120,7 @@ current-archive-text:"Archive"]
               return;
           }
           Index.hideLabel.hidden = false;
-          return $('#hidden-count', Index.navLinks).textContent = hiddenCount === 1 ?
+          $('#hidden-count', Index.navLinks).textContent = hiddenCount === 1 ?
               '1 hidden thread' : `${hiddenCount} hidden threads`;
       },
       update(firstTime) {
@@ -10219,7 +10218,7 @@ current-archive-text:"Archive"]
               if (!Index.liveThreadIDs.includes(thread.ID))
                   return thread.collect();
           });
-          $.event('IndexUpdate', { threads: ((Index.liveThreadIDs.map((ID) => `${g.BOARD}.${ID}`))) });
+          $.event('IndexUpdate', { threads: Index.liveThreadIDs.map(ID => `${g.BOARD}.${ID}`) });
       },
       isHidden(threadID) {
           let thread = g.BOARD.threads.get(threadID);
@@ -10283,7 +10282,7 @@ current-archive-text:"Archive"]
                   if (!errors)
                       errors = [];
                   errors.push({
-                      message: `Parsing of Thread No.${thread} failed. Thread will be skipped.`,
+                      message: `Parsing of Thread No.${ID} failed. Thread will be skipped.`,
                       error: err,
                       html: opRoot?.outerHTML
                   });
@@ -10402,12 +10401,7 @@ current-archive-text:"Archive"]
                               if (len >= Index.lastLongThresholds[+!!r.ext])
                                   return r;
                           }
-                          if (thread.omitted_posts && thread.last_replies?.length) {
-                              return thread.last_replies[0];
-                          }
-                          else {
-                              return thread;
-                          }
+                          return thread.omitted_posts && thread.last_replies?.length ? thread.last_replies[0] : thread;
                       };
                       var lastlongD = dict();
                       for (var thread of liveThreadData) {
@@ -10496,12 +10490,12 @@ current-archive-text:"Archive"]
               node0 = Index.buildCatalogPart(threadIDs.slice(i, j))[0];
               i = j;
               if (i < n) {
-                  return $.queueTask(fn);
+                  $.queueTask(fn);
               }
               else {
                   if (Index.root.parentNode)
                       $.event('PostsInserted', null, Index.root);
-                  return Index.loaded = true;
+                  Index.loaded = true;
               }
           };
           fn();
@@ -21791,7 +21785,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       count() {
           const { posts } = ThreadStats.thread;
           const n = posts.keys.length;
-          for (let i = ThreadStats.postIndex, end = n; i < end; i++) {
+          for (let i = ThreadStats.postIndex; i < n; i++) {
               var post = posts.get(posts.keys[i]);
               if (!post.isFetchedQuote) {
                   ThreadStats.postCount++;
