@@ -59,7 +59,7 @@ var Unread = {
       threadID: this.ID
     }) || 0;
     Unread.readCount = 0;
-    for (var ID of this.posts.keys) { if (+ID <= Unread.lastReadPost) { Unread.readCount++; } }
+    for (var ID of this.posts.keys) { if (+ID <= Unread.lastReadPost) Unread.readCount++; }
     $.one(d, '4chanXInitFinished', Unread.ready);
     $.on(d, 'PostsInserted',      Unread.onUpdate);
     $.on(d, 'ThreadUpdate',       (e) => { if (e.detail[404]) { Unread.update(); } });
@@ -139,7 +139,7 @@ var Unread = {
     Unread.lastReadPost = lastReadPost;
 
     const postIDs = Unread.thread.posts.keys;
-    for (let i = Unread.readCount, end = postIDs.length; i < end; i++) {
+    for (let i = Unread.readCount; i < postIDs.length; i++) {
       var ID = +postIDs[i];
       if (!Unread.thread.posts.get(ID).isFetchedQuote) {
         if (ID > Unread.lastReadPost) break;
@@ -238,8 +238,8 @@ var Unread = {
     $.forceSync('Remember Last Read Post');
     if (!Conf['Remember Last Read Post'] || !Unread.db) return;
     const postIDs = Unread.thread.posts.keys;
-    for (let i = Unread.readCount, end = postIDs.length; i < end; i++) {
-    let ID = +postIDs[i];
+    for (let i = Unread.readCount; i < postIDs.length; i++) {
+      let ID = +postIDs[i];
       if (!Unread.thread.posts.get(ID).isFetchedQuote) {
         if (Unread.posts.has(ID)) break;
         Unread.lastReadPost = ID;

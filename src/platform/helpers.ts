@@ -48,7 +48,7 @@ dict.clone = function (obj) {
     return obj;
   } else if (obj instanceof Array) {
     const arr = [];
-    for (let i = 0, end = obj.length; i < end; i++) {
+    for (let i = 0; i < obj.length; i++) {
       arr.push(dict.clone(obj[i]));
     }
     return arr;
