@@ -202,18 +202,7 @@ var Index = {
       const board = $('.board');
       $.replace(board, Index.root);
       if (Index.loaded) $.event('PostsInserted', null, Index.root);
-      // Hacks:
-      // - When removing an element from the document during page load,
-      //   its ancestors will still be correctly created inside of it.
-      // - Creating loadable elements inside of an origin-less document
-      //   will not download them.
-      // - Combine the two and you get a download canceller!
-      //   Does not work on Firefox unfortunately. bugzil.la/939713
-      let el;
-      try {
-        d.implementation.createDocument(null, null, null).appendChild(board);
-      } catch (error) {}
-      for (el of $$('.navLinks')) { $.rm(el); }
+      for (const el of $$('.navLinks')) $.rm(el);
       $.rm($.id('ctrl-top'));
       const topNavPos = $.id('delform').previousElementSibling;
       $.before(topNavPos, $.el('hr'));
