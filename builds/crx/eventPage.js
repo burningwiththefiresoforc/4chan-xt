@@ -175,9 +175,8 @@ const PageContextFunctions = {
       detail: { type: 'warning', content, lifetime: 20 }
     }));
     var cb = function (e) {
-      if (e) {
+      if (e)
         this.removeEventListener('QRMetadata', cb, false);
-      }
       const selected = document.getElementById('selected');
       if (!selected?.dataset.type)
         return error('No file to edit.');
@@ -189,9 +188,8 @@ const PageContextFunctions = {
         selected.addEventListener('QRMetadata', cb, false);
         return;
       }
-      if (Tegaki.bg) {
+      if (Tegaki.bg)
         Tegaki.destroy();
-      }
       FCX.oekakiName = name;
       Tegaki.open({
         onDone: FCX.oekakiCB,
