@@ -208,7 +208,7 @@ var Index = {
       $.before(topNavPos, $.el('hr'));
       $.before(topNavPos, Index.navLinks);
       const timeEl = $('#index-last-refresh time', Index.navLinks);
-      if (timeEl.dataset.utc) return RelativeDates.update(timeEl);
+      if (timeEl.dataset.utc) RelativeDates.update(timeEl);
     });
 
     PageReady.ready(() => {
@@ -303,7 +303,7 @@ var Index = {
   cb: {
     initFinished() {
       Index.initFinishedFired = true;
-      return $.queueTask(() => Index.cb.postsInserted());
+      $.queueTask(() => Index.cb.postsInserted());
     },
 
     postsInserted() {
@@ -315,7 +315,7 @@ var Index = {
           n++;
         }
       });
-      if (n) return $.event('IndexRefresh');
+      if (n) $.event('IndexRefresh');
     },
 
     toggleHiddenThreads() {
@@ -376,11 +376,11 @@ var Index = {
 
     hoverToggle(e) {
       if (Conf['Catalog Hover Toggle'] && $.hasClass(doc, 'catalog-mode') && !$.modifiedClick(e) && !$.x('ancestor-or-self::a', e.target)) {
-        let thread;
         const input = Index.inputs['Catalog Hover Expand'];
         input.checked = !input.checked;
         $.event('change', null, input);
-        if (thread = Get.threadFromNode(e.target)) {
+        let thread = Get.threadFromNode(e.target);
+        if (thread) {
           Index.cb.catalogReplies.call(thread);
           Index.cb.hoverAdjust.call(thread.OP.nodes);
         }
@@ -429,7 +429,7 @@ var Index = {
     },
 
     catalogReplies() {
-      if (Conf['Show Replies'] && $.hasClass(doc, 'catalog-hover-expand') && !this.catalogView.nodes.replies) return Index.buildCatalogReplies(this);
+      if (Conf['Show Replies'] && $.hasClass(doc, 'catalog-hover-expand') && !this.catalogView.nodes.replies) Index.buildCatalogReplies(this);
     },
 
     hoverAdjust() {
@@ -446,8 +446,8 @@ var Index = {
     }
   },
 
-    // Scroll to navlinks, or top of board if navlinks are hidden.
-  scrollToIndex: () => Header.scrollToIfNeeded((Index.navLinks.getBoundingClientRect().height ? Index.navLinks : Index.root)),
+  // Scroll to navlinks, or top of board if navlinks are hidden.
+  scrollToIndex: () => Header.scrollToIfNeeded(Index.navLinks.getBoundingClientRect().height ? Index.navLinks : Index.root),
 
   getCurrentPage: () => +window.location.pathname.split(/\/+/)[2] || 1,
 
@@ -554,7 +554,7 @@ var Index = {
       Index.changed.page = true;
       Index.currentPage = page;
     }
-    if (hash != null) return Index.changed.hash = true;
+    if (hash != null) Index.changed.hash = true;
   },
 
   savePerBoard(key, value) {
@@ -610,7 +610,7 @@ var Index = {
     const maxPageNum = Index.getMaxPageNum();
     if (pagesRoot.childElementCount !== maxPageNum) {
       const nodes = [];
-      for (let i = 1, end = maxPageNum; i <= end; i++) {
+      for (let i = 1; i <= maxPageNum; i++)
         var a = $.el('a', {
           textContent: i,
           href: pageHref(i)
@@ -664,7 +664,7 @@ var Index = {
       return;
     }
     Index.hideLabel.hidden = false;
-    return $('#hidden-count', Index.navLinks).textContent = hiddenCount === 1 ?
+    $('#hidden-count', Index.navLinks).textContent = hiddenCount === 1 ?
       '1 hidden thread' : `${hiddenCount} hidden threads`;
   },
 
@@ -771,7 +771,7 @@ var Index = {
       if (!Index.liveThreadIDs.includes(thread.ID)) return thread.collect();
     });
     $.event('IndexUpdate',
-      {threads: ((Index.liveThreadIDs.map((ID) => `${g.BOARD}.${ID}`)))});
+      {threads: Index.liveThreadIDs.map(ID => `${g.BOARD}.${ID}`)});
   },
 
   isHidden(threadID) {
@@ -834,7 +834,7 @@ var Index = {
         // Skip posts that we failed to parse.
         if (!errors) errors = [];
         errors.push({
-          message: `Parsing of Thread No.${thread} failed. Thread will be skipped.`,
+          message: `Parsing of Thread No.${ID} failed. Thread will be skipped.`,
           error: err,
           html: opRoot?.outerHTML
         });
@@ -950,7 +950,7 @@ var Index = {
             var len = r.com ? g.SITE.Build.parseComment(r.com).replace(/[^a-z]/ig, '').length : 0;
             if (len >= Index.lastLongThresholds[+!!r.ext]) return r;
           }
-          if (thread.omitted_posts && thread.last_replies?.length) { return thread.last_replies[0]; } else { return thread; }
+          return thread.omitted_posts && thread.last_replies?.length ? thread.last_replies[0] : thread;
         };
         var lastlongD = dict();
         for (var thread of liveThreadData) {
@@ -1034,10 +1034,10 @@ var Index = {
       node0 = Index.buildCatalogPart(threadIDs.slice(i, j))[0];
       i = j;
       if (i < n) {
-        return $.queueTask(fn);
+        $.queueTask(fn);
       } else {
         if (Index.root.parentNode) $.event('PostsInserted', null, Index.root);
-        return Index.loaded = true;
+        Index.loaded = true;
       }
     };
     fn();
