@@ -610,7 +610,7 @@ var Index = {
     const maxPageNum = Index.getMaxPageNum();
     if (pagesRoot.childElementCount !== maxPageNum) {
       const nodes = [];
-      for (let i = 1; i <= maxPageNum; i++)
+      for (let i = 1; i <= maxPageNum; i++) {
         var a = $.el('a', {
           textContent: i,
           href: pageHref(i)
