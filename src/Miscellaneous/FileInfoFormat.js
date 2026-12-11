@@ -48,8 +48,7 @@ const FileInfoFormat = {
   getTokens(formatString) {
     if (FileInfoFormat._tokensKey === formatString) return FileInfoFormat._tokens;
     const tokens = [];
-    const FORMAT_REGEX = /%(.)|[^%]+/g;
-    formatString.replace(FORMAT_REGEX, (s, c) => {
+    formatString.replace(/%(.)|[^%]+/g, (s, c) => {
       tokens.push($.hasOwn(FileInfoFormat.formatters, c) ? FileInfoFormat.formatters[c] : {innerHTML: E(s)});
       return '';
     });

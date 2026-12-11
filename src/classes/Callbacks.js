@@ -32,7 +32,7 @@ export default class Callbacks {
       try {
         this[name]?.call(node);
       } catch (err) {
-        if (!errors) { errors = []; }
+        if (!errors) errors = [];
         errors.push({
           message: ['"', name, '" crashed on node ', this.type, ' No.', node.ID, ' (', node.board, ').'].join(''),
           error: err,

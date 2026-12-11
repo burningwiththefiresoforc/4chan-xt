@@ -21,8 +21,9 @@ var IDColor = {
   },
 
   node() {
-    let span, uid;
-    if (this.isClone || !((uid = this.info.uniqueID) && (span = this.nodes.uniqueID))) return;
+    let span = this.nodes.uniqueID;
+    let uid = this.info.uniqueID;
+    if (this.isClone || !(uid && span)) return;
 
     const rgb = IDColor.ids[uid] || IDColor.compute(uid);
 

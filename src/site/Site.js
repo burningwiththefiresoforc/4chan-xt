@@ -12,7 +12,6 @@ import { resolve } from "../Miscellaneous/ResolveURL";
 var Site = {
   defaultProperties: {
     '4chan.org':    {software: 'yotsuba'},
-    // '4channel.org': {canonical: '4chan.org'},
     '4cdn.org':     {canonical: '4chan.org'},
   },
 

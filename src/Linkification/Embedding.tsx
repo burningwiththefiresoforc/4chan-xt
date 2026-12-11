@@ -24,7 +24,7 @@ const Embedding = {
   init() {
     if (!['index', 'thread', 'archive'].includes(g.VIEW) || !Conf.Linkify || (!Conf.Embedding && !Conf['Link Title'] && !Conf['Cover Preview'])) return;
     this.types = dict();
-    for (const type of this.ordered_types) { this.types[type.key] = type; }
+    for (const type of this.ordered_types) this.types[type.key] = type;
 
     if (Conf.Embedding && (g.VIEW !== 'archive')) {
       this.dialog = UI.dialog('embedding',
@@ -49,8 +49,8 @@ const Embedding = {
   },
 
   events(post) {
-    let el, i, items;
     if (g.VIEW === 'archive') return;
+    let el, i, items;
     if (Conf.Embedding) {
       i = 0;
       items = (post.nodes.embedlinks = $$('.embedder', post.nodes.comment));
@@ -71,9 +71,9 @@ const Embedding = {
   },
 
   process(link, post) {
-    let data = Embedding.services(link);
     if (!Conf.Embedding && !Conf['Link Title'] && !Conf['Cover Preview']) return;
     if ($.x('ancestor::pre', link)) return;
+    let data = Embedding.services(link);
     if (data) {
       data.post = post;
       if (Conf.Embedding && (g.VIEW !== 'archive')) Embedding.embed(data);
@@ -174,11 +174,10 @@ const Embedding = {
     const {queue} = service;
     if (!queue?.length) return;
     service.queue = [];
-    let data;
     const cb = function() {
-      for (data of queue) Embedding.cb.title(this, data);
+      for (const data of queue) Embedding.cb.title(this, data);
     };
-    CrossOrigin.cache(service.api(queue.map(data => data.uid)), cb);
+    CrossOrigin.cache(service.api(queue.map(item => item.uid)), cb);
   },
 
   preview(data) {
@@ -398,7 +397,7 @@ const Embedding = {
       title: {
         api: (uid) => `https://api.github.com/gists/${uid}`,
         text({files}) {
-          for (const file in files) { if (files.hasOwnProperty(file)) { return file; } }
+          for (const file in files) { if (files.hasOwnProperty(file)) return file; }
         }
       }
     }

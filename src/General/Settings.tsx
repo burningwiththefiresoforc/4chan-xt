@@ -576,7 +576,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     $.on(timeLocale, 'change', Settings.setTimeLocale);
 
     const itemsArchive = dict();
-    for (name of ['archives', 'selectedArchives', 'lastarchivecheck']) { itemsArchive[name] = Conf[name]; }
+    for (name of ['archives', 'selectedArchives', 'lastarchivecheck']) itemsArchive[name] = Conf[name];
     $.get(itemsArchive, (itemsArchive) => {
       $.extend(Conf, itemsArchive);
       Redirect.selectArchives();

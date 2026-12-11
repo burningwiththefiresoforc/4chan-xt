@@ -171,9 +171,9 @@ var Header = {
   },
 
   generateBoardList(boardnav: string) {
+    if (!boardnav) return;
     const list = $('#custom-board-list', Header.boardList);
     $.rmAll(list);
-    if (!boardnav) return;
     boardnav = boardnav.replace(/(\r\n|\n|\r)/g, ' ');
     const segments = boardnav.split(/(\{\{(?:"[^"]+")?|\}\})/);
     const spanStack = [];
@@ -199,8 +199,8 @@ var Header = {
   },
 
   mapCustomNavigation(t) {
-    let a, href, m, url, urlV;
     if (/^[^\w@]/.test(t)) return $.tn(t);
+    let a, href, m, url, urlV;
 
     let text = (url = null);
     t = t.replace(/-text:"([^"]+)"(?:,"([^"]+)")?/g, (m0, m1, m2) => {
@@ -529,9 +529,10 @@ var Header = {
   },
 
   areNotificationsEnabled: false,
+
   enableDesktopNotifications() {
-    let notice;
     if (!window.Notification || !Conf['Desktop Notifications']) return;
+    let notice;
     switch (Notification.permission) {
       case 'granted':
         Header.areNotificationsEnabled = true;

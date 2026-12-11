@@ -71,7 +71,7 @@ const Banner = {
       if (!e.ctrlKey && !e.metaKey) return;
       Banner.original[this.className] ??= this.cloneNode(true);
       this.contentEditable = true;
-      for (const br of $$('br', this)) { $.replace(br, $.tn('\n')); }
+      for (const br of $$('br', this)) $.replace(br, $.tn('\n'));
       this.focus();
     },
 
@@ -81,7 +81,7 @@ const Banner = {
     },
 
     blur() {
-      for (const br of $$('br', this)) { $.replace(br, $.tn('\n')); }
+      for (const br of $$('br', this)) $.replace(br, $.tn('\n'));
       if (this.textContent = this.textContent.replace(/\n*$/, '')) {
         this.contentEditable = false;
         Banner.db.set({

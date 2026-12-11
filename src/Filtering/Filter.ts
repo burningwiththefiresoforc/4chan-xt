@@ -59,8 +59,8 @@ var Filter = {
   filters: new Map<FilterType, FilterObj[] | Map<string, FilterObj[]>>(),
 
   init(this: typeof Filter) {
-    if (!['index', 'thread', 'catalog'].includes(g.VIEW) || !Conf.Filter) return;
-    if ((g.VIEW === 'catalog') && !Conf['Filter in Native Catalog']) return;
+    if ( !['index', 'thread', 'catalog'].includes(g.VIEW) || !Conf.Filter ||
+      (g.VIEW === 'catalog' && !Conf['Filter in Native Catalog'])) return;
 
     if (!Conf['Filtered Backlinks']) $.addClass(doc, 'hide-backlinks');
 

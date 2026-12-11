@@ -29,10 +29,9 @@ const Linkify = {
   },
 
   node() {
-    let link;
     if (this.isClone) return Embedding.events(this);
     if (!Linkify.regString.test(this.info.comment)) return;
-    for (link of $$('a', this.nodes.comment)) {
+    for (let link of $$('a', this.nodes.comment)) {
       if (g.SITE.isLinkified?.(link)) {
         $.addClass(link, 'linkify');
         if (ImageHost.useFaster) ImageHost.fixLinks([link]);
@@ -41,7 +40,7 @@ const Linkify = {
     }
     const links = Linkify.process(this.nodes.comment);
     if (ImageHost.useFaster) ImageHost.fixLinks(links);
-    for (link of links) Embedding.process(link, this);
+    for (let link of links) Embedding.process(link, this);
   },
 
   process(node) {
@@ -165,7 +164,7 @@ const Linkify = {
     }
 
     // Make our link 'valid' if it is formatted incorrectly.
-    if (!/((mailto|magnet):|.+:\/\/)/.test(text)) text = ( /@/.test(text) ? 'mailto:' : 'http://') + text;
+    if (!/((mailto|magnet):|.+:\/\/)/.test(text)) text = text.includes('@') ? 'mailto:' : 'http://' + text;
 
     // Decode percent-encoded characters in domain so that they behave consistently across browsers.
     if (encodedDomain = text.match(/^(https?:\/\/[^/]*%[0-9a-f]{2})(.*)$/i)) {
@@ -181,10 +180,9 @@ const Linkify = {
       href:      text,
     };
 
-    const isMagnet = /magnet:/.test(text);
+    const isMagnet = /^magnet:/i.test(text);
     if (isMagnet && Conf['Magnet Titles']) {
       let dnText = null;
-      const originalText = text;
       const dnMatch = text.match(/[?&]dn=([^&]+)/i);
       if (dnMatch) {
         // Clean linebreaks and extra spaces from the raw match
@@ -199,7 +197,6 @@ const Linkify = {
         // Encode dn for href so spaces/newlines don't break the browser link
         text = text.replace(dnMatch[0], dnMatch[0].charAt(0) + 'dn=' + encodeURIComponent(dnText));
       }
-      props.href = originalText;
       props.text = dnText ? "[MAGNET] " + dnText : text;
       try {
         props.title = decodeURIComponent(text.replace(/\+/g, ' '));
