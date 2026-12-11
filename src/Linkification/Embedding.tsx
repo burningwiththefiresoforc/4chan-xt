@@ -398,7 +398,7 @@ const Embedding = {
       title: {
         api: (uid) => `https://api.github.com/gists/${uid}`,
         text({files}) {
-          for (const file in files) { if (files.hasOwnProperty(file)) { return file; } }
+          for (const file in files) { if (files.hasOwnProperty(file)) return file; }
         }
       }
     }
