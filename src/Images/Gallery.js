@@ -166,9 +166,9 @@ const Gallery = {
   },
 
   generateThumb(post, file) {
-    if (post.isClone || post.isHidden) return;
-    if (!file || !file.thumb || (!file.isImage && !file.isVideo && !Conf['PDF in Gallery'])) return;
-    if (Gallery.fileIDs[`${post.fullID}.${file.index}`]) return;
+    if (post.isClone || post.isHidden ||
+        !file || !file.thumb || (!file.isImage && !file.isVideo && !Conf['PDF in Gallery']) ||
+        Gallery.fileIDs[`${post.fullID}.${file.index}`]) return;
 
     Gallery.fileIDs[`${post.fullID}.${file.index}`] = true;
 

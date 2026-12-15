@@ -912,9 +912,9 @@ var Index = {
   },
 
   buildCatalogReplies(thread) {
-    const {nodes} = thread.catalogView;
     let lastReplies = Index.liveThreadDict[thread.ID].last_replies;
     if (!lastReplies) return;
+    const {nodes} = thread.catalogView;
 
     const replies = [];
     for (var data of lastReplies) {
@@ -984,8 +984,8 @@ var Index = {
   },
 
   buildIndex() {
-    let threadIDs;
     if (!Index.liveThreadData) return;
+    let threadIDs;
     switch (Conf['Index Mode']) {
       case 'all pages':
         threadIDs = Index.sortedThreadIDs;

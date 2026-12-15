@@ -49,8 +49,8 @@ const Embedding = {
   },
 
   events(post) {
-    let el, i, items;
     if (g.VIEW === 'archive') return;
+    let el, i, items;
     if (Conf.Embedding) {
       i = 0;
       items = (post.nodes.embedlinks = $$('.embedder', post.nodes.comment));
@@ -71,9 +71,9 @@ const Embedding = {
   },
 
   process(link, post) {
-    let data = Embedding.services(link);
     if (!Conf.Embedding && !Conf['Link Title'] && !Conf['Cover Preview']) return;
     if ($.x('ancestor::pre', link)) return;
+    let data = Embedding.services(link);
     if (data) {
       data.post = post;
       if (Conf.Embedding && (g.VIEW !== 'archive')) Embedding.embed(data);
