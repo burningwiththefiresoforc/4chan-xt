@@ -24,7 +24,7 @@ const Embedding = {
   init() {
     if (!['index', 'thread', 'archive'].includes(g.VIEW) || !Conf.Linkify || (!Conf.Embedding && !Conf['Link Title'] && !Conf['Cover Preview'])) return;
     this.types = dict();
-    for (const type of this.ordered_types) { this.types[type.key] = type; }
+    for (const type of this.ordered_types) this.types[type.key] = type;
 
     if (Conf.Embedding && (g.VIEW !== 'archive')) {
       this.dialog = UI.dialog('embedding',
@@ -174,11 +174,10 @@ const Embedding = {
     const {queue} = service;
     if (!queue?.length) return;
     service.queue = [];
-    let data;
     const cb = function() {
-      for (data of queue) Embedding.cb.title(this, data);
+      for (const data of queue) Embedding.cb.title(this, data);
     };
-    CrossOrigin.cache(service.api(queue.map(data => data.uid)), cb);
+    CrossOrigin.cache(service.api(queue.map(item => item.uid)), cb);
   },
 
   preview(data) {

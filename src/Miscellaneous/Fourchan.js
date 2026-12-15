@@ -21,9 +21,9 @@ var Fourchan = {
   initBoard() {
     if (g.BOARD.config.code_tags) {
       $.on(window, 'prettyprint:cb', (e) => {
-        let post, pre;
-        if (!(post = g.posts.get(e.detail.ID))) return;
-        if (!(pre = $$('.prettyprint', post.nodes.comment)[+e.detail.i])) return;
+        let post = g.posts.get(e.detail.ID);
+        let pre = $$('.prettyprint', post.nodes.comment)[+e.detail.i];
+        if (!post || !pre) return;
         if (!$.hasClass(pre, 'prettyprinted')) {
           pre.innerHTML = e.detail.html;
           $.addClass(pre, 'prettyprinted');

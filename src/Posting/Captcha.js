@@ -11,9 +11,7 @@ import { MINUTE, SECOND } from "../platform/helpers";
 const Captcha = {
   cache: {
     init() {
-      $.on(d, 'NoCaptcha', e => {
-        return this.noCaptcha(e.detail);
-      });
+      $.on(d, 'NoCaptcha', e => { this.noCaptcha(e.detail); });
     },
 
     captchas: [],

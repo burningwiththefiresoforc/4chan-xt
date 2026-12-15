@@ -72,9 +72,7 @@ class Menu {
 
     this.entries.sort((first, second) => first.order - second.order);
 
-    for (const entry of this.entries) {
-      this.insertEntry(entry, menu, data);
-    }
+    for (const entry of this.entries) this.insertEntry(entry, menu, data);
 
     $.addClass(lastToggledButton, 'active');
 
@@ -126,9 +124,7 @@ class Menu {
     // Reset sub menu, remove irrelevant entries.
     if (submenu) $.rm(submenu);
     submenu = $.el('div', {className: 'dialog submenu'});
-    for (var subEntry of entry.subEntries) {
-      this.insertEntry(subEntry, submenu, data);
-    }
+    for (var subEntry of entry.subEntries) this.insertEntry(subEntry, submenu, data);
     $.add(entry.el, submenu);
   }
 
@@ -152,9 +148,7 @@ class Menu {
   keybinds = (e) => {
     let subEntry, next, submenu;
     let entry = $('.focused', this.menu);
-    while ((subEntry = $('.focused', entry))) {
-      entry = subEntry;
-    }
+    while ((subEntry = $('.focused', entry))) { entry = subEntry; }
 
     switch (e.keyCode) {
       case 27: // Esc
@@ -165,10 +159,10 @@ class Menu {
         entry.click();
         break;
       case 38: // Up
-        if (next = this.findNextEntry(entry, -1)) { this.focus(next); }
+        if (next = this.findNextEntry(entry, -1)) this.focus(next);
         break;
       case 40: // Down
-        if (next = this.findNextEntry(entry, +1)) { this.focus(next); }
+        if (next = this.findNextEntry(entry, +1)) this.focus(next);
         break;
       case 39: // Right
         if ((submenu = $('.submenu', entry)) && (next = submenu.firstElementChild)) {
@@ -368,7 +362,7 @@ const hoverstart = ({root, el, latestEvent, endEvents, height, width, cb, noRemo
 
   // Workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=674955
   // Appears to be intended behavior in firefox
-  o.workaround = (e) => { if (!root.contains(e.target)) { o.hoverend(e); } };
+  o.workaround = (e) => { if (!root.contains(e.target)) o.hoverend(e); };
   $.on(doc,  'mousemove', o.workaround);
 };
 

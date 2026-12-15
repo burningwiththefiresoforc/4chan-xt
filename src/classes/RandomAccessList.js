@@ -72,7 +72,7 @@ export default class RandomAccessList {
     delete item.prev;
   }
 
-  shift() { return this.rm(this.first.ID); }
+  shift() { this.rm(this.first.ID); }
 
   order() {
     let item = this.first;

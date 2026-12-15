@@ -405,8 +405,8 @@ var Index = {
     },
 
     pageNav(e) {
-      let a;
       if ($.modifiedClick(e)) return;
+      let a;
       switch (e.target.nodeName) {
         case 'BUTTON':
           e.target.blur();
@@ -768,7 +768,7 @@ var Index = {
     }
     if (Index.liveThreadData[0]) g.SITE.Build.spoilerRange[g.BOARD.ID] = Index.liveThreadData[0].custom_spoiler;
     g.BOARD.threads.forEach((thread) => {
-      if (!Index.liveThreadIDs.includes(thread.ID)) return thread.collect();
+      if (!Index.liveThreadIDs.includes(thread.ID)) thread.collect();
     });
     $.event('IndexUpdate',
       {threads: Index.liveThreadIDs.map(ID => `${g.BOARD}.${ID}`)});
@@ -793,7 +793,6 @@ var Index = {
     for (var ID of threadIDs) {
       var opRoot, thread;
       try {
-        var OP;
         var threadData = Index.liveThreadDict[ID];
 
         if (thread = g.BOARD.threads.get(ID)) {
@@ -818,7 +817,8 @@ var Index = {
         thread.json = threadData;
         threads.push(thread);
 
-        if ((OP = thread.OP) && !OP.isFetchedQuote) {
+        var OP = thread.OP;
+        if (OP && !OP.isFetchedQuote) {
           OP.setCatalogOP(isCatalog);
           thread.setPage(Index.pageOf(ID));
         } else {
@@ -1016,9 +1016,7 @@ var Index = {
   buildStructure(threadIDs) {
     const threads = Index.buildThreads(threadIDs, false, Conf['Show Replies']);
     const nodes = [];
-    for (var thread of threads) {
-      nodes.push(thread.nodes.root, $.el('hr'));
-    }
+    for (var thread of threads) nodes.push(thread.nodes.root, $.el('hr'));
     $.add(Index.root, nodes);
     if (Index.root.parentNode) $.event('PostsInserted', null, Index.root);
     Index.loaded = true;
