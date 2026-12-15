@@ -68,7 +68,7 @@
 // @updateURL    https://github.com/burningwiththefiresoforc/4chan-xt/raw/refs/heads/project-XT/builds/4chan-XT.meta.js
 // @downloadURL  https://github.com/burningwiththefiresoforc/4chan-xt/raw/refs/heads/project-XT/builds/4chan-XT.user.js
 // @homepageURL  https://github.com/burningwiththefiresoforc/4chan-xt/
-// @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAACVBMVEUAAGcAAABmzDNZt9VtAAAAAXRSTlMAQObYZgAAAF1JREFUeNrtkYEGwDAUxLb9/0cPNJB6BqLYobhc4PX6nj/3yoAagepZAWxRIMzAZSEIgLdlIBAv7DMOBLJ1mPaCHda9cOyV5p/uBV/TTS+YuewFXpexAOYdykA4Ly/hJQbBjgt3/wAAAABJRU5ErkJggg==
+// @icon         https://github.com/burningwiththefiresoforc/4chan-xt/raw/refs/heads/project-XT/src/meta/icon48.png
 // @license      MIT
 // ==/UserScript==
 /*
