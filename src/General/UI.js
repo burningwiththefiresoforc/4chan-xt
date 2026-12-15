@@ -362,7 +362,7 @@ const hoverstart = ({root, el, latestEvent, endEvents, height, width, cb, noRemo
 
   // Workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=674955
   // Appears to be intended behavior in firefox
-  o.workaround = (e) => { if (!root.contains(e.target)) o.hoverend(e); };
+  o.workaround = (e) => { if (!root.contains(e.target)) { o.hoverend(e); } };
   $.on(doc,  'mousemove', o.workaround);
 };
 
