@@ -31,14 +31,14 @@ const SWYotsuba = {
 
   urls: {
     post: ({postID}) => `#p${postID}`,
-    index: ({boardID}) => `${boardOrigin(boardID)}/${boardID}/`,
-    thread: ({boardID, threadID}) => `${boardOrigin(boardID)}/${boardID}/thread/${threadID}`,
+    index: ({boardID}) => `${boardOrigin()}/${boardID}/`,
+    thread: ({boardID, threadID}) => `${boardOrigin()}/${boardID}/thread/${threadID}`,
     threadJSON: ({boardID, threadID}) => `${cdnOrigin()}/${boardID}/thread/${threadID}.json`,
     threadsListJSON: ({boardID}) => `${cdnOrigin()}/${boardID}/threads.json`,
     catalogJSON: ({boardID}) => `${cdnOrigin()}/${boardID}/catalog.json`,
     thumb: ({boardID}, filename) => `${location.protocol}//${ImageHost.thumbHost()}/${boardID}/${filename}`,
-    catalog: ({boardID}) => `${boardOrigin(boardID)}/${boardID}/catalog`,
-    archive: ({boardID}) => BoardConfig.isArchived(boardID) ? `${boardOrigin(boardID)}/${boardID}/archive` : undefined,
+    catalog: ({boardID}) => `${boardOrigin()}/${boardID}/catalog`,
+    archive: ({boardID}) => BoardConfig.isArchived(boardID) ? `${boardOrigin()}/${boardID}/archive` : undefined,
     archiveListJSON: ({boardID}) => BoardConfig.isArchived(boardID) ? `${cdnOrigin()}/${boardID}/archive.json` : '',
     file: ({boardID}, filename) => `${location.protocol}//${ImageHost.host()}/${boardID}/${filename}`,
   },
@@ -197,7 +197,8 @@ const SWYotsuba = {
   },
 
   parseInfo(post) {
-    if (post.info.tripcode == null && /!/.test(post.info.name)) [, post.info.name, post.info.tripcode] = post.info.name.match(/(.*?) ?(!.*)/);
+    if (post.info.tripcode == null && /!/.test(post.info.name))
+      [, post.info.name, post.info.tripcode] = post.info.name.match(/(.*?) ?(!.*)/);
   },
 
   parseDate: (node) => new Date(node.dataset.utc * 1000),
@@ -276,20 +277,16 @@ const SWYotsuba = {
     const items = $.X('.//a|.//text()[not(ancestor::a)]', $(SWYotsuba.selectors.boardList));
     let i = 0;
     while ((node = items.snapshotItem(i++))) {
-      switch (node.nodeName) {
-        case '#text':
-          for (var chr of node.nodeValue) {
-            var span = $.el('span', {textContent: chr});
-            if (chr === ' ') span.className = 'space';
-            if (chr === ']') nodes.push(spacer());
-            nodes.push(span);
-            if (chr === '[') nodes.push(spacer());
-          }
-          break;
-        case 'A':
-          var a = node.cloneNode(true);
-          nodes.push(a);
-          break;
+      if (node.nodeName === '#text') {
+        for (const chr of node.nodeValue) {
+          const span = $.el('span', {textContent: chr});
+          if (chr === ' ') span.className = 'space';
+          if (chr === ']') nodes.push(spacer());
+          nodes.push(span);
+          if (chr === '[') nodes.push(spacer());
+        }
+      } else if (node.nodeName === 'A') {
+        nodes.push(node.cloneNode(true));
       }
     }
     return nodes;
@@ -304,12 +301,10 @@ const SWYotsuba = {
 
     spoilerThumb(boardID) {
       let spoilerRange = this.spoilerRange[boardID];
-      if (spoilerRange) {
+      return spoilerRange
         // Randomize the spoiler image.
-        return `${this.staticPath}spoiler-${boardID}${Math.floor(1 + (spoilerRange * Math.random()))}.png`;
-      } else {
-        return `${this.staticPath}spoiler.png`;
-      }
+        ? `${this.staticPath}spoiler-${boardID}${Math.floor(1 + (spoilerRange * Math.random()))}.png`
+        : `${this.staticPath}spoiler.png`;
     },
 
     sameThread: (boardID, threadID) => (g.VIEW === 'thread') && (g.BOARD.ID === boardID) && (g.THREADID === +threadID),
@@ -535,14 +530,11 @@ const SWYotsuba = {
 
     thread(thread, data, withReplies) {
       let root = thread.nodes.root;
-      if (root) {
-        $.rmAll(root);
-      } else {
-        thread.nodes.root = (root = $.el('div', {
+      root ? $.rmAll(root)
+        : (thread.nodes.root = (root = $.el('div', {
           className: 'thread',
           id: `t${data.no}`
-        }));
-      }
+        })));
       if (this.hat) $.add(root, this.hat.cloneNode(false));
       $.add(root, thread.OP.nodes.root);
       if (data.omitted_posts || (!withReplies && data.replies)) {

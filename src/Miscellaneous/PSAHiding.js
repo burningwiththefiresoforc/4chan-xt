@@ -47,11 +47,8 @@ var PSAHiding = {
 
     Icon.set(btn, 'squareMinus');
     $.on(btn, 'click', PSAHiding.toggle);
-    if (psa.firstChild?.tagName === 'HR') {
-      $.after(psa.firstChild, btn);
-    } else {
-      $.prepend(psa, btn);
-    }
+    psa.firstChild?.tagName === 'HR'
+      ? $.after(psa.firstChild, btn) : $.prepend(psa, btn);
 
     PSAHiding.sync(Conf.hiddenPSAList);
     $.rmClass(doc, 'hide-announcement');
@@ -62,11 +59,8 @@ var PSAHiding = {
   toggle() {
     const hide = $.hasClass(this, 'hide-announcement-button');
     const set = (hiddenPSAList) => {
-      if (hide) {
-        hiddenPSAList[g.SITE.ID] = PSAHiding.text;
-      } else {
-        delete hiddenPSAList[g.SITE.ID];
-      }
+      hide ? (hiddenPSAList[g.SITE.ID] = PSAHiding.text)
+        : delete hiddenPSAList[g.SITE.ID];
     };
     set(Conf.hiddenPSAList);
     PSAHiding.sync(Conf.hiddenPSAList);
@@ -80,11 +74,8 @@ var PSAHiding = {
     const {psa, content} = PSAHiding;
     psa.hidden = (hiddenPSAList[g.SITE.ID] === PSAHiding.text);
     // Remove content to prevent autoplaying sounds from hidden announcements
-    if (psa.hidden) {
-      $.add(content, [...psa.childNodes]);
-    } else {
-      $.add(psa, [...content.childNodes]);
-    }
+    psa.hidden ? $.add(content, [...psa.childNodes])
+      : $.add(psa, [...content.childNodes]);
     if (PSAHiding.hr) PSAHiding.hr.hidden = psa.hidden;
   }
 };

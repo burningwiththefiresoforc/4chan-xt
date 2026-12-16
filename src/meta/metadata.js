@@ -37,7 +37,6 @@ export default async function generateMetadata(packageJson, fileName, metaFileNa
     ).join('\n');
   })();
 
-// @connect      4channel.org
   output += `
 // @connect      4chan.org
 // @connect      4cdn.org

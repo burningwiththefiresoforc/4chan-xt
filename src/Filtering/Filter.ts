@@ -160,9 +160,8 @@ var Filter = {
         if (key === 'general') {
           const types = options.match(/(?:^|;)\s*type:([^;]*)/)?.[1].split(',')
             || ['subject', 'name', 'filename', 'comment'];
-          for (var type of types) {
+          for (var type of types)
             this.filters.get(type)?.push(filterObj) ?? this.filters.set(type, [filterObj]);
-          }
         } else {
           this.filters.get(key)?.push(filterObj) ?? this.filters.set(key, [filterObj]);
         }
@@ -177,21 +176,18 @@ var Filter = {
       if (!filtersForType) continue;
 
       const map = new Map<string, FilterObj[]>();
-      for (const filter of filtersForType) {
+      for (const filter of filtersForType)
         map.get(filter.regexp)?.push(filter) ?? map.set(filter.regexp, [filter]);
-      }
 
       this.filters.set(type, map);
     }
 
-    if (g.VIEW === 'catalog') {
-      Filter.catalog();
-    } else {
-      Callbacks.Post.push({
-        name: 'Filter',
-        cb:   this.node
-      });
-    }
+    g.VIEW === 'catalog'
+      ? Filter.catalog()
+      : Callbacks.Post.push({
+          name: 'Filter',
+          cb:   this.node
+        });
   },
 
   test(post: Post, hideable = true): FilterResults {
@@ -204,9 +200,7 @@ var Filter = {
     let poster         = false;
     let replies        = false;
     let reasons: string[];
-    if (QuoteYou.isYou(post)) {
-      hideable = false;
-    }
+    if (QuoteYou.isYou(post)) hideable = false;
     let mask = (post.isReply ? 2 : 1);
     mask = (mask | (post.file ? 4 : 8));
     const board = `${post.siteID}/${post.boardID}`;
@@ -287,11 +281,9 @@ var Filter = {
         reason,
       }
       const map: Map<string, FilterObj[]> = Filter.filters.get('uniqueID');
-      if (map) {
-        map.get(uniqueID)?.push(newFilter) ?? map.set(uniqueID, [newFilter]);
-      } else {
-        Filter.filters.set('uniqueID', (new Map()).set(uniqueID, [newFilter]))
-      }
+      map
+        ? map.get(uniqueID)?.push(newFilter) ?? map.set(uniqueID, [newFilter])
+        : Filter.filters.set('uniqueID', (new Map()).set(uniqueID, [newFilter]));
     }
 
     if (hide) {
@@ -304,9 +296,7 @@ var Filter = {
           g.posts.forEach((p) => {
             if (p.info.uniqueID === this.info.uniqueID && p !== this) {
               PostHiding.hide(p, stub, replies, reason);
-              if (replies) {
-                Recursive.applyAndAdd(PostHiding.hide, p, stub, undefined, `Hidden recursively from ${p.ID}`);
-              }
+              if (replies) Recursive.applyAndAdd(PostHiding.hide, p, stub, undefined, `Hidden recursively from ${p.ID}`);
             }
           });
         }
@@ -397,9 +387,7 @@ var Filter = {
     email: (post) => [post.info.email],
     subject: (post) => [post.info.subject || (post.isReply ? undefined : '')],
     comment: (post) => {
-      if (post.info.comment == null) {
-        post.info.comment = g.sites[post.siteID]?.Build?.parseComment?.(post.info.commentHTML.innerHTML);
-      }
+      if (post.info.comment == null) post.info.comment = g.sites[post.siteID]?.Build?.parseComment?.(post.info.commentHTML.innerHTML);
       return [post.info.comment];
     },
     flag: (post) => post.info.flag === undefined ? [] : [post.info.flag],
@@ -414,12 +402,8 @@ var Filter = {
       return Filter.valueF[key](post).filter(v => v != null);
     } else {
       return [key.split('+').map((k) => {
-        let f: (post: Post) => string[] = $.getOwn(Filter.valueF, k);
-        if (f) {
-          return f(post).map(v => v || '').join('\n');
-        } else {
-          return '';
-        }
+        return $.getOwn(Filter.valueF, k)
+          ? $.getOwn(Filter.valueF, k)(post).map(v => v || '').join('\n') : '';
       }).join('\n')];
     }
   },
@@ -465,17 +449,12 @@ var Filter = {
     const filter = files.map(f => `/${f.MD5}/`).join('\n');
     Filter.addFilter('MD5', filter);
     const origin = post.origin || post;
-    if (origin.isReply) {
-      PostHiding.hide(origin, undefined, undefined, files.map(f => `Filtered MD5 ${f.MD5}`).join(' & '));
-    } else if (g.VIEW === 'index') {
-      ThreadHiding.hide(origin.thread);
-    }
+    if (origin.isReply) PostHiding.hide(origin, undefined, undefined, files.map(f => `Filtered MD5 ${f.MD5}`).join(' & '));
+    else if (g.VIEW === 'index') ThreadHiding.hide(origin.thread);
 
     if (!Conf['MD5 Quick Filter Notifications']) {
       // feedback for when nothing gets hidden
-      if (post.nodes.post.getBoundingClientRect().height) {
-        new Notice('info', 'MD5 filtered.', 2);
-      }
+      if (post.nodes.post.getBoundingClientRect().height) new Notice('info', 'MD5 filtered.', 2);
       return;
     }
 
@@ -505,11 +484,8 @@ var Filter = {
     undo() {
       Filter.removeFilters('MD5', this.filters);
       for (var post of this.posts) {
-        if (post.isReply) {
-          PostHiding.show(post);
-        } else if (g.VIEW === 'index') {
-          ThreadHiding.show(post.thread);
-        }
+        if (post.isReply) PostHiding.show(post);
+        else if (g.VIEW === 'index') ThreadHiding.show(post.thread);
       }
       this.close();
     }
@@ -572,11 +548,8 @@ var Filter = {
       // Convert value -> regexp, unless type is MD5
       const values = Filter.values(type, Filter.menu.post);
       const res = values.map((value) => {
-        if (['uniqueID', 'MD5'].includes(type)) {
-          return `/${value}/`;
-        } else {
-          return `/^${Filter.escape(value)}$/`;
-        }
+        return ['uniqueID', 'MD5'].includes(type)
+          ? `/${value}/` : `/^${Filter.escape(value)}$/`;
       }).join('\n');
 
       Filter.addFilter(type, res, () => Filter.showFilters(type));

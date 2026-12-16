@@ -169,7 +169,7 @@ const Linkify = {
     // Decode percent-encoded characters in domain so that they behave consistently across browsers.
     if (encodedDomain = text.match(/^(https?:\/\/[^/]*%[0-9a-f]{2})(.*)$/i)) {
       text = encodedDomain[1].replace(/%([0-9a-f]{2})/ig, function(x, y) {
-        if (y === '25') { return x; } else { return String.fromCharCode(parseInt(y, 16)); }
+        return y === '25' ? x : String.fromCharCode(parseInt(y, 16));
       }) + encodedDomain[2];
     }
 
@@ -189,11 +189,7 @@ const Linkify = {
         let rawDn = dnMatch[1].replace(/[\r\n]+/g, ' ').trim();
         rawDn = rawDn.replace(/\+/g, ' ');
 
-        try {
-          dnText = decodeURIComponent(rawDn);
-        } catch {
-          dnText = rawDn;
-        }
+        try { dnText = decodeURIComponent(rawDn); } catch { dnText = rawDn; }
         // Encode dn for href so spaces/newlines don't break the browser link
         text = text.replace(dnMatch[0], dnMatch[0].charAt(0) + 'dn=' + encodeURIComponent(dnText));
       }

@@ -21,9 +21,8 @@ export function parseBoards(boardsRaw) {
       const site = g.sites[siteID];
       if (siteID.slice(0, siteFilter.length) === siteFilter) {
         if (['nsfw', 'sfw'].includes(boardID)) {
-          for (const boardID2 of site.sfwBoards?.(boardID === 'sfw') || []) {
+          for (const boardID2 of site.sfwBoards?.(boardID === 'sfw') || [])
             boards[`${siteID}/${boardID2}`] = true;
-          }
         } else {
           boards[`${siteID}/${encodeURIComponent(boardID)}`] = true;
         }

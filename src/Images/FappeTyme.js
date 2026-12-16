@@ -39,7 +39,7 @@ const FappeTyme = {
         $.on(indicator, 'click', function() {
           const check = $.getOwn(FappeTyme.nodes, this.parentNode.id.replace('shortcut-', ''));
           check.checked = !check.checked;
-          return $.event('change', null, check);
+          $.event('change', null, check);
         });
         Header.addShortcut(lc, indicator, 410);
       }

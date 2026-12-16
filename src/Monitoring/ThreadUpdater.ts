@@ -130,11 +130,8 @@ var ThreadUpdater = {
     const source = Conf.beepSource || ThreadUpdater.beep
     if (audio.src !== source) audio.src = source;
     audio.volume = Math.max(.01, Math.min(+Conf.beepVolume, 1));
-    if (audio.paused) {
-      audio.play();
-    } else if (repeatIfPlaying) {
-      $.one(audio, 'ended', ThreadUpdater.playBeep);
-    }
+    if (audio.paused) audio.play();
+    else if (repeatIfPlaying) $.one(audio, 'ended', ThreadUpdater.playBeep);
   },
 
   cb: {
@@ -150,9 +147,8 @@ var ThreadUpdater = {
       if (d.hidden) return;
       // Reset the counter when we focus this tab.
       ThreadUpdater.outdateCount = 0;
-      if (ThreadUpdater.seconds > ThreadUpdater.interval) {
+      if (ThreadUpdater.seconds > ThreadUpdater.interval)
         ThreadUpdater.setInterval();
-      }
     },
 
     scrollBG: () => ThreadUpdater.scrollBG = Conf['Scroll BG'] ? () => true : () => !d.hidden,
@@ -169,14 +165,11 @@ var ThreadUpdater = {
       switch (this.status) {
         case 200:
           ThreadUpdater.parse(this);
-          if (ThreadUpdater.thread.isArchived) {
-            return ThreadUpdater.kill();
-          } else {
-            return ThreadUpdater.setInterval();
-          }
+          return ThreadUpdater.thread.isArchived
+            ? ThreadUpdater.kill() : ThreadUpdater.setInterval();
         case 404:
           // XXX workaround for 4chan sending false 404s
-          $.ajax(g.SITE.urls.catalogJSON({boardID: ThreadUpdater.thread.board.ID}), { onloadend() {
+          return $.ajax(g.SITE.urls.catalogJSON({boardID: ThreadUpdater.thread.board.ID}), { onloadend() {
             let confirmed = false;
             if (this.status === 200) {
               confirmed = true;
@@ -189,11 +182,7 @@ var ThreadUpdater = {
                 }
               }
             }
-            if (confirmed) {
-              ThreadUpdater.kill();
-            } else {
-              ThreadUpdater.error(this);
-            }
+            confirmed ? ThreadUpdater.kill() : ThreadUpdater.error(this);
           }});
         default: ThreadUpdater.error(this);
       }
@@ -212,11 +201,12 @@ var ThreadUpdater = {
   error(req) {
     if (req.status === 304) ThreadUpdater.set('status', '');
     ThreadUpdater.setInterval();
-    if (!req.status) {
+
+    if (!req.status)
       ThreadUpdater.set('status', 'Connection Error', 'warning');
-    } else if (req.status !== 304) {
+    else if (req.status !== 304)
       ThreadUpdater.set('status', `${req.statusText} (${req.status})`, 'warning');
-    }
+
   },
 
   setInterval() {
@@ -264,13 +254,9 @@ var ThreadUpdater = {
 
   set(name, text, klass) {
     const el = ThreadUpdater[name];
+    // Prevent the creation of a new DOM Node by setting the text node's data.
     let node = el.firstChild;
-    if (node) {
-      // Prevent the creation of a new DOM Node by setting the text node's data.
-      node.data = text;
-    } else {
-      el.textContent = text;
-    }
+    node ? (node.data = text) : (el.textContent = text);
     el.className = klass ?? (text === '' ? 'empty' : '');
   },
 
@@ -392,7 +378,7 @@ var ThreadUpdater = {
       if (d.hidden || !d.hasFocus()) {
         if (Conf['Beep Quoting You'] && (Unread.postsQuotingYou?.size > unreadQYCount)) {
           ThreadUpdater.playBeep();
-          if (Conf.Beep) { ThreadUpdater.playBeep(); }
+          if (Conf.Beep) ThreadUpdater.playBeep();
         } else if (Conf.Beep && (Unread.posts?.size > 0) && (unreadCount === 0)) {
           ThreadUpdater.playBeep();
         }
@@ -411,11 +397,8 @@ var ThreadUpdater = {
       $.event('PostsInserted', null, ThreadUpdater.root);
 
       if (scroll) {
-        if (Conf['Bottom Scroll']) {
-          window.scrollTo(0, d.body.clientHeight);
-        } else {
-          if (firstPost) Header.scrollTo(firstPost);
-        }
+        if (Conf['Bottom Scroll']) window.scrollTo(0, d.body.clientHeight);
+        else if (firstPost) Header.scrollTo(firstPost);
       }
     }
 

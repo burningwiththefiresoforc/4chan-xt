@@ -30,7 +30,7 @@ var QuoteInline = {
 
   process(link, clone) {
     if (Conf['Quote Hash Navigation']) {
-      if (!clone) { $.after(link, QuoteInline.qiQuote(link, $.hasClass(link, 'filtered'))); }
+      if (!clone) $.after(link, QuoteInline.qiQuote(link, $.hasClass(link, 'filtered')));
     }
     $.on(link, 'click', QuoteInline.toggle);
   },
@@ -65,11 +65,9 @@ var QuoteInline = {
   },
 
   findRoot(quotelink, isBacklink) {
-    if (isBacklink) {
-      return $.x('ancestor::*[parent::*[contains(@class,"post")]][1]', quotelink);
-    } else {
-      return $.x('ancestor-or-self::*[parent::blockquote][1]', quotelink);
-    }
+    return isBacklink
+      ? $.x('ancestor::*[parent::*[contains(@class,"post")]][1]', quotelink)
+      : $.x('ancestor-or-self::*[parent::blockquote][1]', quotelink);
   },
 
   add(quotelink, boardID, threadID, postID, context, quoter) {

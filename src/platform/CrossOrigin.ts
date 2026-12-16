@@ -37,11 +37,9 @@ var CrossOrigin = {
           headers,
           responseType: 'arraybuffer',
           onloadend() {
-            if (this.status && this.response) {
-              return cb(new Uint8Array(this.response), this.getAllResponseHeaders());
-            } else {
-              return cb(null);
-            }
+            return this.status && this.response
+              ? cb(new Uint8Array(this.response), this.getAllResponseHeaders())
+              : cb(null);
           }
         });
       };
@@ -198,9 +196,7 @@ var CrossOrigin = {
 
       if (gmReq && (typeof gmReq.abort === 'function')) {
         req.abort = function() {
-          try {
-            return gmReq.abort();
-          } catch (error1) {}
+          try { return gmReq.abort(); } catch (error1) {}
         };
       }
     } else {
@@ -228,11 +224,7 @@ var CrossOrigin = {
   permission(cb: () => void, cbFail?: () => void, origins?: string[]) {
     if (platform === 'crx') {
       return $.eventPageRequest({type: 'permission', origins}).then((result) => {
-        if (result) {
-          return cb();
-        } else {
-          return cbFail();
-        }
+        return result ? cb() : cbFail();
       });
     }
     return cb();

@@ -457,11 +457,8 @@ var Main = {
     if (g.VIEW === 'catalog') {
       Main.initCatalog();
     } else if (!indexEnabled) {
-      if (g.SITE.awaitBoard) {
-        g.SITE.awaitBoard(Main.initThread);
-      } else {
-        Main.initThread();
-      }
+      g.SITE.awaitBoard
+        ? g.SITE.awaitBoard(Main.initThread) : Main.initThread();
     } else {
       Main.expectInitFinished = true;
       $.event('4chanXInitFinished');
@@ -699,11 +696,8 @@ var Main = {
     }
 
     let error;
-    if (!(errors instanceof Array)) {
-      error = errors;
-    } else if (errors.length === 1) {
-      error = errors[0];
-    }
+    if (!(errors instanceof Array)) error = errors;
+    else if (errors.length === 1) error = errors[0];
 
     if (error) {
       new Notice('error', Main.parseError(error, Main.reportLink([error])), 15);

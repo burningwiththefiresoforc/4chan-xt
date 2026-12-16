@@ -11,11 +11,7 @@ var Get = {
   url(type, IDs, ...args) {
     let site = g.sites[IDs.siteID];
     let f = $.getOwn(site.urls, type);
-    if (site && f) {
-      return f(IDs, ...args);
-    } else {
-      return undefined;
-    }
+    return site && f ? f(IDs, ...args) : undefined;
   },
 
   threadExcerpt(thread) {
@@ -39,7 +35,7 @@ var Get = {
     if (root == null) return null;
     const post  = g.posts.get(root.dataset.fullID);
     const index = root.dataset.clone;
-    if (index) { return post.clones[+index]; } else { return post; }
+    return index ? post.clones[+index] : post;
   },
 
   threadFromNode: (node) => Get.threadFromRoot($.x(`ancestor-or-self::${g.SITE.xpath.thread}`, node)),

@@ -104,8 +104,8 @@ const PageContextFunctions = {
       document.dispatchEvent(event);
     });
     var originalNoko = (window as any).tb_settings?.ajax?.always_noko_replies;
-    let base;
-    (((base = (window as any).tb_settings || ((window as any).tb_settings = {}))).ajax || (base.ajax = {})).always_noko_replies = true;
+    const base = ((window as any).tb_settings ??= {});
+    (base.ajax ??= {}).always_noko_replies = true;
   },
 
   setupCaptcha: ({ recaptchaKey }) => {
@@ -174,9 +174,8 @@ const PageContextFunctions = {
       width: +document.querySelector<HTMLInputElement>('#qr [name=oekaki-width]').value,
       height: +document.querySelector<HTMLInputElement>('#qr [name=oekaki-height]').value,
       bgColor:
-        document.querySelector<HTMLInputElement>('#qr [name=oekaki-bg]').checked ?
-          document.querySelector<HTMLInputElement>('#qr [name=oekaki-bgcolor]').value :
-          'transparent'
+        document.querySelector<HTMLInputElement>('#qr [name=oekaki-bg]').checked
+          ? document.querySelector<HTMLInputElement>('#qr [name=oekaki-bgcolor]').value : 'transparent'
     });
   },
 

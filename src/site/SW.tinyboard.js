@@ -258,11 +258,11 @@ $\
   },
 
   parseFile(post, file) {
-    let info, infoNode;
     const {text, link, thumb} = file;
     if ($.x(`ancestor::${this.xpath.postContainer}[1]`, text) !== post.nodes.root) return false; // file belongs to a reply
-    if (!(infoNode = link.nextSibling?.textContent.includes('(') ? link.nextSibling : link.nextElementSibling)) return false;
-    if (!(info = infoNode.textContent.match(/\((.*,\s*)?([\d.]+ ?[KMG]?B).*\)/))) return false;
+    let infoNode = link.nextSibling?.textContent.includes('(') ? link.nextSibling : link.nextElementSibling;
+    let info = infoNode.textContent.match(/\((.*,\s*)?([\d.]+ ?[KMG]?B).*\)/);
+    if (!infoNode || !info) return false;
     const nameNode = $('.postfilename', text);
     $.extend(file, {
       name:       nameNode ? (nameNode.title || nameNode.textContent) : link.pathname.match(/[^/]*$/)[0],

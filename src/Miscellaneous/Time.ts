@@ -20,11 +20,7 @@ var Time = {
 
   format(date: Date, formatString: string = Conf.time) {
     return formatString.replace(/%(.)/g, (s, c) => {
-      if ($.hasOwn(Time.formatters, c)) {
-        return Time.formatters[c].call(date);
-      } else {
-        return s;
-      }
+      return $.hasOwn(Time.formatters, c) ? Time.formatters[c].call(date) : s;
     });
   },
 

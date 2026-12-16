@@ -87,13 +87,11 @@ var Settings = {
     $.on(d, 'OpenSettings', e => Settings.open(e.detail));
 
     if ((g.SITE.software === 'yotsuba') && Conf['Disable Native Extension']) {
-      if ($.hasStorage) {
-        // Run in page context to handle case where 4chan X has localStorage access but not the page.
-        // (e.g. Pale Moon 26.2.2, GM 3.8, cookies disabled for 4chan only)
-        $.global('disableNativeExtension');
-      } else {
-        $.global('disableNativeExtensionNoStorage');
-      }
+
+     // Run in page context to handle case where 4chan X has localStorage access but not the page.
+     // (e.g. Pale Moon 26.2.2, GM 3.8, cookies disabled for 4chan only)
+     $.hasStorage ? $.global('disableNativeExtension')
+       : $.global('disableNativeExtensionNoStorage');
     }
   },
 
@@ -300,12 +298,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       $.get('hiddenThreads', dict(), ({hiddenThreads}) => {
         if ($.hasStorage && (g.SITE.software === 'yotsuba')) {
           let boardID;
-          for (boardID in hiddenThreads['4chan.org']?.boards) {
+          for (boardID in hiddenThreads['4chan.org']?.boards)
             localStorage.removeItem(`4chan-hide-t-${boardID}`);
-          }
-          for (boardID in hiddenThreads.boards) {
+          for (boardID in hiddenThreads.boards)
             localStorage.removeItem(`4chan-hide-t-${boardID}`);
-          }
         }
         $.delete(['hiddenThreads', 'hiddenPosts']);
       });
@@ -407,11 +403,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     reader.onload = (e) => {
       try {
         Settings.loadSettings(dict.json(e.target.result), (err) => {
-          if (err) {
-            output.textContent = 'Import failed due to an error.';
-          } else if (confirm('Import successful. Reload now?')) {
-            window.location.reload();
-          }
+          if (err) output.textContent = 'Import failed due to an error.';
+          else if (confirm('Import successful. Reload now?')) window.location.reload();
         });
       } catch (err) {
         output.textContent = 'Import failed due to an error.';
@@ -426,11 +419,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     const changes = dict();
     const set = (key, value) => data[key] = (changes[key] = value);
     // XXX https://github.com/greasemonkey/greasemonkey/issues/2600
-    if (corrupted = (version[0] === '"')) {
-      try {
-        version = JSON.parse(version);
-      } catch (error) {}
-    }
+    if (corrupted = (version[0] === '"'))
+      try { version = JSON.parse(version); } catch (error) {}
 
     if (corrupted) {
       for (key in data) {
@@ -463,11 +453,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
   reset() {
     if (confirm('Your current settings will be entirely wiped, are you sure?')) {
       $.clear((err) => {
-        if (err) {
-          $('.imp-exp-result').textContent = 'Import failed due to an error.';
-        } else if (confirm('Reset successful. Reload now?')) {
-          window.location.reload();
-        }
+        if (err) $('.imp-exp-result').textContent = 'Import failed due to an error.';
+        else if (confirm('Reset successful. Reload now?')) window.location.reload();
       });
     }
   },
@@ -519,7 +506,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
   advanced(section) {
     let input, name;
     $.extend(section, { innerHTML: AdvancedPage });
-    for (var warning of $$('.warning', section)) warning.hidden = Conf[warning.dataset.feature];
+    for (var warning of $$('.warning', section))
+      warning.hidden = Conf[warning.dataset.feature];
 
     const inputs = dict();
     for (input of $$('[name]', section)) inputs[input.name] = input;
@@ -756,11 +744,9 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
   },
 
   togglecss() {
-    if (($('textarea[name=usercss]', $.x('ancestor::fieldset[1]', this)).disabled = ($.id('apply-css').disabled = !this.checked))) {
-      CustomCSS.rmStyle();
-    } else {
-      CustomCSS.addStyle();
-    }
+    ($('textarea[name=usercss]', $.x('ancestor::fieldset[1]', this)).disabled =
+      ($.id('apply-css').disabled = !this.checked))
+      ? CustomCSS.rmStyle() : CustomCSS.addStyle();
     $.cb.checked.call(this);
   },
 

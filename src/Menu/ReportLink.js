@@ -20,11 +20,8 @@ var ReportLink = {
 
     Menu.menu.addEntry({ el: a, order: 10, open(post) {
         ReportLink.url = `//sys.${location.hostname.split('.')[1]}.org/${post.board}/imgboard.php?mode=report&no=${post}`;
-        if (d.cookie.indexOf('pass_enabled=1') >= 0) {
-          ReportLink.dims = 'width=350,height=275';
-        } else {
-          ReportLink.dims = 'width=400,height=550';
-        }
+        ReportLink.dims = d.cookie.indexOf('pass_enabled=1') >= 0
+          ? 'width=350,height=275' : 'width=400,height=550';
         return true;
       }
     });

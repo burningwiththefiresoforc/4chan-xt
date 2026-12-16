@@ -83,9 +83,7 @@ const Report = {
       });
     } else if (message) {
       fieldset.hidden = /Report submitted!/.test(message.textContent);
-      $.on(enabled, 'change', function() {
-        submit.hidden = !this.checked;
-      });
+      $.on(enabled, 'change', function() { submit.hidden = !this.checked; });
       $.after(message, fieldset);
       $.on(submit, 'click', () => Report.archiveSubmit(urls, reason.value, Report.archiveResults));
     }
@@ -126,11 +124,7 @@ const Report = {
         $.addClass(line, 'archive-report-error');
         line.textContent = `${name}: ${response.error || 'Error reporting post.'}`;
       }
-      if (fieldset) {
-        $.before(fieldset, line);
-      } else {
-        $.add(d.body, line);
-      }
+      fieldset ? $.before(fieldset, line) : $.add(d.body, line);
     }
   }
 };

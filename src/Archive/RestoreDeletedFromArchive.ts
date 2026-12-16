@@ -85,11 +85,9 @@ const RestoreDeletedFromArchive = {
     if (post.threadID === g.threadID && g.VIEW === 'thread') {
       const newPostIndex = g.posts.insert(key, post, key => +(key.split('.')[1]) < post.ID);
 
-      if (Conf['Thread Quotes']) {
-        post.thread.nodes.root.insertAdjacentElement('beforeend', post.root);
-      } else {
-        g.posts.get(g.posts.keys[newPostIndex - 1]).root.insertAdjacentElement('afterend', post.root);
-      }
+      Conf['Thread Quotes']
+        ? post.thread.nodes.root.insertAdjacentElement('beforeend', post.root)
+        : g.posts.get(g.posts.keys[newPostIndex - 1]).root.insertAdjacentElement('afterend', post.root);
 
       QuoteThreading.insert(post);
       inserted = true;

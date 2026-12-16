@@ -119,12 +119,9 @@ var UnreadIndex = {
       }));
       $.on(link, 'click', UnreadIndex.markRead);
     }
-    let divider = $(g.SITE.selectors.threadDivider, thread.nodes.root);
-    if (divider) { // divider inside thread as in Tinyboard
-      $.before(divider, link);
-    } else {
-      $.add(thread.nodes.root, link);
-    }
+    // divider inside thread as in Tinyboard
+    const divider = $(g.SITE.selectors.threadDivider, thread.nodes.root);
+    divider ? $.before(divider, link) : $.add(thread.nodes.root, link);
   },
 
   markRead() {

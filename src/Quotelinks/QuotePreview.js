@@ -76,9 +76,7 @@ var QuotePreview = {
     post.rmClone(root.dataset.clone);
 
     if (!Conf['Quote Highlighting']) return;
-    for (post of [post].concat(post.clones)) {
-      $.rmClass(post.nodes.post, 'qphl');
-    }
+    for (post of [post].concat(post.clones)) $.rmClass(post.nodes.post, 'qphl');
   }
 };
 export default QuotePreview;

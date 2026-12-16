@@ -19,9 +19,7 @@ export default class Notice {
 
     this.el.firstElementChild.addEventListener('click', this.close);
 
-    if (typeof content === 'string') {
-      content = document.createTextNode(content);
-    }
+    if (typeof content === 'string') content = document.createTextNode(content);
     this.el.lastElementChild.appendChild(content);
 
     ready(this.add);

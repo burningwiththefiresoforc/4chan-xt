@@ -20,9 +20,8 @@ var Recursive = {
     for (var quote of this.quotes) {
       const obj = Recursive.recursives.get(quote);
       if (obj) {
-        for (var i = 0; i < obj.recursives.length; i++) {
+        for (var i = 0; i < obj.recursives.length; i++)
           obj.recursives[i](this, ...obj.args[i]);
-        }
       }
     }
   },

@@ -41,21 +41,9 @@ var Nav = {
     $.on(d, '4chanXInitFinished', append);
   },
 
-  prev() {
-    if (g.VIEW === 'thread') {
-      window.scrollTo(0, 0);
-    } else {
-      Nav.scroll(-1);
-    }
-  },
+  prev() { g.VIEW === 'thread' ? window.scrollTo(0, 0) : Nav.scroll(-1); },
 
-  next() {
-    if (g.VIEW === 'thread') {
-      window.scrollTo(0, d.body.scrollHeight);
-    } else {
-      Nav.scroll(+1);
-    }
-  },
+  next() { g.VIEW === 'thread' ? window.scrollTo(0, d.body.scrollHeight) : Nav.scroll(+1); },
 
   getThread() {
     if (g.VIEW === 'thread') return g.threads.get(`${g.BOARD}.${g.THREADID}`).nodes.root;

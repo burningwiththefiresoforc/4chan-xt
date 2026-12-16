@@ -119,11 +119,8 @@ const ImageLoader = {
         for (const file of post.files) {
           if (file.videoThumb) {
             const {thumb} = file;
-            if (Header.isNodeVisible(thumb) || (post.nodes.root === qpClone)) {
-              thumb.play();
-            } else {
-              thumb.pause();
-            }
+            Header.isNodeVisible(thumb) || post.nodes.root === qpClone
+              ? thumb.play() : thumb.pause();
           }
         }
       }

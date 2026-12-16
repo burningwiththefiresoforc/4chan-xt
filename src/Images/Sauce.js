@@ -53,12 +53,8 @@ const Sauce = {
     if ('boards' in parts) parts.boards = Filter.parseBoards(parts.boards);
     if ('regexp' in parts) {
       try {
-        let regexp = parts.regexp.match(/^\/(.*)\/(\w*)$/);
-        if (regexp) {
-          parts.regexp = RegExp(regexp[1], regexp[2]);
-        } else {
-          parts.regexp = RegExp(parts.regexp);
-        }
+        const regexp = parts.regexp.match(/^\/(.*)\/(\w*)$/);
+        parts.regexp = regexp ? RegExp(regexp[1], regexp[2]) : RegExp(parts.regexp);
       } catch (err) {
         new Notice('warning', [
           $.tn("Invalid regexp for Sauce link:"),

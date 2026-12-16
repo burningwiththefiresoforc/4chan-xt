@@ -70,11 +70,8 @@ var ImageExpand = {
       const {file} = post;
       if (file.isExpanded && ImageCommon.onControls(e)) return;
       e.preventDefault();
-      if (!Conf.Autoplay && file.fullImage?.paused) {
-        file.fullImage.play();
-      } else {
-        ImageExpand.toggle(post);
-      }
+      !Conf.Autoplay && file.fullImage?.paused
+        ? file.fullImage.play() : ImageExpand.toggle(post);
     },
 
     toggleAll() {
@@ -176,13 +173,11 @@ var ImageExpand = {
     if (!el) return;
 
     if (doc.contains(el)) {
-      if (bottom <= 0) {
+      bottom <= 0
         // For images entirely above us, scroll to remain in place.
-        window.scrollBy(0, ((scrollY - window.scrollY) + d.body.clientHeight) - oldHeight);
-      } else {
+        ? window.scrollBy(0, ((scrollY - window.scrollY) + d.body.clientHeight) - oldHeight)
         // For images not above us that would be moved above us, scroll to the thumbnail.
-        Header.scrollToIfNeeded(post.nodes.root);
-      }
+        : Header.scrollToIfNeeded(post.nodes.root);
         // If we have scrolled right viewing an expanded image, return to the left.
       if (window.scrollX > 0) window.scrollBy(-window.scrollX, 0);
     }
@@ -261,13 +256,12 @@ var ImageExpand = {
       ImageExpand.setupVideoCB(post);
     }
 
-    if (!isVideo) {
+    if (!isVideo)
       $.asap((() => el.naturalHeight), () => ImageExpand.completeExpand(post));
-    } else if (el.readyState >= el.HAVE_METADATA) {
+    else if (el.readyState >= el.HAVE_METADATA)
       ImageExpand.completeExpand(post);
-    } else {
+    else
       $.on(el, 'loadedmetadata', () => ImageExpand.completeExpand(post));
-    }
 
     if (Conf['Enable sound posts'] && Conf['Allow Sound']) Sound.setupSoundpost(el, file);
 
@@ -292,11 +286,8 @@ var ImageExpand = {
      const compensateTransformedSize = () => {
        const rotationState = positiveModulo(currentRotationState, totalRotationStates);
        const { width, height } = wrapper.getBoundingClientRect();
-       if (rotationState === 1 || rotationState === 3) {
-         el.style.maxHeight = `${initialImageContentWidth}px`;
-       } else {
-         el.style.maxHeight = '';
-       }
+       el.style.maxHeight = (rotationState === 1 || rotationState === 3)
+         ? `${initialImageContentWidth}px` : '';
        Object.assign(container.style, { width: `${width}px`, height: `${height}px` });
      };
 
@@ -373,11 +364,8 @@ var ImageExpand = {
     }
     fullImage.controls = false;
     $.asap((() => doc.contains(fullImage)), function() {
-      if (!d.hidden && Header.isNodeVisible(fullImage)) {
-        fullImage.play();
-      } else {
-        post.file.wasPlaying = true;
-      }
+      !d.hidden && Header.isNodeVisible(fullImage)
+        ? fullImage.play() : (post.file.wasPlaying = true);
     });
     fullImage.controls = controls && !audio;
   },

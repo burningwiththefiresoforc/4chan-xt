@@ -9,7 +9,7 @@ export default class SimpleDict<T> {
 
   push(key, data: T) {
     key = `${key}`;
-    if (!this[key]) { this.keys.push(key); }
+    if (!this[key]) this.keys.push(key);
     this[key] = data;
   }
 
@@ -67,11 +67,7 @@ export default class SimpleDict<T> {
   }
 
   get(key): T {
-    if (key === 'keys') {
-      return undefined;
-    } else {
-      return $.getOwn(this, key);
-    }
+    return key === 'keys' ? undefined : $.getOwn(this, key);
   }
 
   lastKey(): string {

@@ -58,12 +58,10 @@ const FileInfoFormat = {
   },
 
   bindFileButtons(container) {
-    for (const a of $$('.download-button', container)) {
+    for (const a of $$('.download-button', container))
       $.on(a, 'click', ImageCommon.download);
-    }
-    for (const a of $$('.quick-filter-md5', container)) {
+    for (const a of $$('.quick-filter-md5', container))
       $.on(a, 'click', Filter.quickFilterMD5);
-    }
   },
 
   format(formatString, post, outputNode) {

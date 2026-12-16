@@ -212,11 +212,7 @@ var ThreadHiding = {
 
     thread.stub = $.el('div', {className: 'stub'});
 
-    if (Conf.Menu) {
-      $.add(thread.stub, [a, Menu.makeButton(thread.OP)]);
-    } else {
-      $.add(thread.stub, a);
-    }
+    $.add(thread.stub, Conf.Menu ? [a, Menu.makeButton(thread.OP)] : a);
     if (!Conf['Filter Reason'] && reasons) thread.stub.title = reasons.join(' & ');
     $.prepend(root, thread.stub);
 
@@ -227,27 +223,24 @@ var ThreadHiding = {
   },
 
   saveHiddenState(thread, makeStub) {
-    if (thread.isHidden) {
-      ThreadHiding.db.set({
-        boardID:  thread.board.ID,
-        threadID: thread.ID,
-        val: {makeStub}});
-    } else {
-      ThreadHiding.db.delete({
-        boardID:  thread.board.ID,
-        threadID: thread.ID
-      });
-    }
+    thread.isHidden
+      ? ThreadHiding.db.set({
+          boardID:  thread.board.ID,
+          threadID: thread.ID,
+          val: {makeStub}
+        })
+      : ThreadHiding.db.delete({
+          boardID:  thread.board.ID,
+          threadID: thread.ID
+        });
     ThreadHiding.catalogSet(thread.board);
   },
 
   toggle(thread) {
     if (!(thread instanceof Thread)) thread = g.threads.get(this.dataset.fullID);
-    if (thread.isHidden) {
-      ThreadHiding.show(thread);
-    } else {
-      ThreadHiding.hide(thread, undefined, 'Hidden manually');
-    }
+    thread.isHidden
+      ? ThreadHiding.show(thread)
+      : ThreadHiding.hide(thread, undefined, 'Hidden manually');
     ThreadHiding.saveHiddenState(thread);
   },
 

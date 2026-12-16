@@ -62,9 +62,8 @@ var Fourchan = {
       const iterable = $$('.prettyprint', this.nodes.comment);
       for (let i = 0; i < iterable.length; i++) {
         var pre = iterable[i];
-        if (!$.hasClass(pre, 'prettyprinted')) {
+        if (!$.hasClass(pre, 'prettyprinted'))
           $.event('prettyprint', {ID: this.fullID, i, html: pre.innerHTML}, window);
-        }
       }
     });
   },
