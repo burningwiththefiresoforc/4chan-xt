@@ -125,13 +125,10 @@ var ImageHover = {
     return function() {
       if (ImageCommon.decodeError(this, file)) return;
 
-      return ImageCommon.error(this, post, file, 3 * SECOND, URL => {
-        if (URL) {
-          return this.src = URL + (this.src === URL ? '?' + Date.now() : '');
-        } else {
-          $.rm(this);
-        }
-      });
+      return ImageCommon.error(this, post, file, 3 * SECOND, URL =>
+        URL ? (this.src = URL + (this.src === URL ? '?' + Date.now() : ''))
+          : $.rm(this)
+      );
     };
   }
 };

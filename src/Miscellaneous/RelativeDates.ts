@@ -81,10 +81,10 @@ const RelativeDates = {
     if (abbrev) {
       unit = unit === 'month' ? 'mo' : unit[0];
     } else {
-      if (rounded !== 1) { unit += 's'; } // pluralize
+      if (rounded !== 1) unit += 's'; // pluralize
     }
 
-    if (abbrev) { return `${rounded}${unit}`; } else { return `${rounded} ${unit} ago`; }
+    return abbrev ? `${rounded}${unit}` : `${rounded} ${unit} ago`;
   },
 
   // Changing all relative dates as soon as possible incurs many annoying

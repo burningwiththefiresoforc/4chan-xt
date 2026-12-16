@@ -89,9 +89,7 @@ const ExpandComment = {
     post.parseComment();
     post.parseQuotes();
 
-    for (const callback of ExpandComment.callbacks) {
-      callback.call(post);
-    }
+    for (const callback of ExpandComment.callbacks) callback.call(post);
   }
 };
 export default ExpandComment;

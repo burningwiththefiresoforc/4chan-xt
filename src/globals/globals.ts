@@ -78,9 +78,7 @@ export const E = (() => {
   const output = (text: string) => text.toString().replace(regex, fn);
   output.cat = (templates) => {
     let html = '';
-    for (let i = 0; i < templates.length; i++) {
-      html += templates[i].innerHTML;
-    }
+    for (let i = 0; i < templates.length; i++) html += templates[i].innerHTML;
     return html;
   };
   return output;
@@ -90,5 +88,4 @@ export const d = document;
 export const doc = d.documentElement;
 export const c = console;
 
- // return (doc = d.documentElement);
 export const docSet = () => doc;

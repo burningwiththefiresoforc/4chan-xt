@@ -55,11 +55,9 @@ var PostHiding = {
     }
 
     if (data) {
-      if (data.thisPost) {
-        PostHiding.hide(this, data.makeStub, data.hideRecursively, 'Hidden manually');
-      } else {
-        PostHiding.hideRecursive(this, data.makeStub);
-      }
+      data.thisPost
+        ? PostHiding.hide(this, data.makeStub, data.hideRecursively, 'Hidden manually')
+        : PostHiding.hideRecursive(this, data.makeStub);
     }
 
     if (!Conf['Reply Hiding Buttons']) return;

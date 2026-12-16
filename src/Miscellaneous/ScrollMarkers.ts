@@ -62,11 +62,9 @@ const ScrollMarkers = {
       let el = existing?.el;
       if (!el) {
         el = $.el('button', { type: 'button' });
-        if (previousEl) {
-          previousEl.insertAdjacentElement('afterend', el);
-        } else {
-          $.add(ScrollMarkers.container, el);
-        }
+        previousEl
+          ? previousEl.insertAdjacentElement('afterend', el)
+          : $.add(ScrollMarkers.container, el);
       }
       el.classList = marker.classList;
       el.style.setProperty('--top', marker.top);

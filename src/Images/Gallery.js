@@ -51,11 +51,10 @@ const Gallery = {
           Gallery.generateThumb(this, file);
           Gallery.nodes.total.textContent = Gallery.images.length;
         }
-        if (!Conf['Image Expansion'] && ((g.SITE.software !== 'tinyboard') || !Main.jsEnabled)) {
-          result.push($.on(file.thumbLink, 'click', Gallery.cb.image));
-        } else {
-          result.push(undefined);
-        }
+        result.push(
+          !Conf['Image Expansion'] && (g.SITE.software !== 'tinyboard' || !Main.jsEnabled)
+            ? $.on(file.thumbLink, 'click', Gallery.cb.image) : undefined,
+        );
       }
     }
     return result;
@@ -93,7 +92,7 @@ const Gallery = {
       current: '.gal-image img',
       dimensions: '.gal-dimensions'
     };
-    for (const key in object) { const value = object[key]; nodes[key] = $(value, dialog); }
+    for (const key in object) const value = object[key]; nodes[key] = $(value, dialog);
 
     const menuButton = $('.menu-button', dialog);
     nodes.menu = new UI.Menu('gallery');
@@ -273,11 +272,8 @@ const Gallery = {
     }
 
     // Continue slideshow if moving forward, stop otherwise
-    if (Gallery.slideshow && ((newID > oldID) || ((oldID === (Gallery.images.length-1)) && (newID === 0)))) {
-      Gallery.setupTimer();
-    } else {
-      Gallery.cb.stop();
-    }
+    Gallery.slideshow && (newID > oldID || (oldID === Gallery.images.length - 1 && newID === 0))
+      ? Gallery.setupTimer() : Gallery.cb.stop();
 
     // Scroll to post
     if (Conf['Scroll to Post'] && (post = g.posts.get(file.dataset.post))) {
@@ -320,11 +316,9 @@ const Gallery = {
     const {current} = Gallery.nodes;
     const isVideo = current.nodeName === 'VIDEO';
     if (isVideo) current.play();
-    if ((isVideo ? current.readyState >= 4 : current.complete) || (current.nodeName === 'IFRAME')) {
-      Gallery.startTimer();
-    } else {
-      $.on(current, (isVideo ? 'canplaythrough' : 'load'), Gallery.startTimer);
-    }
+    (isVideo ? current.readyState >= 4 : current.complete) || current.nodeName === 'IFRAME'
+      ? Gallery.startTimer()
+      : $.on(current, isVideo ? 'canplaythrough' : 'load', Gallery.startTimer);
   },
 
   checkTimer() {
@@ -341,7 +335,7 @@ const Gallery = {
     keybinds(e) {
       const key = Keybinds.keyCode(e);
       if (!key) return;
-      const KEY_HANDLERS = new Map([
+      const HANDLERS = new Map([
         [Conf.Close, Gallery.cb.close],
         [Conf['Open Gallery'], Gallery.cb.close],
         [Conf['Next Gallery Image'], Gallery.cb.next],
@@ -353,7 +347,7 @@ const Gallery = {
         [Conf['Rotate image clockwise'], Gallery.cb.rotateRight],
         [Conf['Download Gallery Image'], Gallery.cb.download],
       ]);
-      const cb = KEY_HANDLERS.get(key);
+      const cb = HANDLERS.get(key);
       if (!cb) return;
       e.stopPropagation();
       e.preventDefault();

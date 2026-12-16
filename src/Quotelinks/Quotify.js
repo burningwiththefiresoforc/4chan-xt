@@ -28,11 +28,9 @@ var Quotify = {
       return;
     }
     for (const link of $$('a.linkify, .deadlink', this.nodes.comment)) {
-      if (link.classList.contains('deadlink')) {
-        Quotify.parseDeadlink.call(this, link);
-      } else {
-        Quotify.parseArchivelink.call(this, link);
-      }
+      link.classList.contains('deadlink')
+        ? Quotify.parseDeadlink.call(this, link)
+        : Quotify.parseArchivelink.call(this, link);
     }
   },
 

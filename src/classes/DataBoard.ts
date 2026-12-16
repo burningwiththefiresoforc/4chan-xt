@@ -163,12 +163,9 @@ export default class DataBoard {
     this.save(() => {
       const oldVal = this.get({ siteID, boardID, threadID, postID, defaultValue: dict() });
       for (var key in val) {
-        var subVal = val[key];
-        if (typeof subVal === 'undefined') {
-          delete oldVal[key];
-        } else {
-          oldVal[key] = subVal;
-        }
+        const subVal = val[key];
+        typeof subVal === 'undefined'
+          ? delete oldVal[key] : (oldVal[key] = subVal);
       }
       this.setUnsafe({siteID, boardID, threadID, postID, val: oldVal});
     }, cb);

@@ -457,11 +457,8 @@ var Main = {
     if (g.VIEW === 'catalog') {
       Main.initCatalog();
     } else if (!indexEnabled) {
-      if (g.SITE.awaitBoard) {
-        g.SITE.awaitBoard(Main.initThread);
-      } else {
-        Main.initThread();
-      }
+      g.SITE.awaitBoard
+        ? g.SITE.awaitBoard(Main.initThread) : Main.initThread();
     } else {
       Main.expectInitFinished = true;
       $.event('4chanXInitFinished');

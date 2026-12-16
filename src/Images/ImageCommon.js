@@ -87,11 +87,9 @@ var ImageCommon = {
       let needle, postObj;
       if (this.status === 404) {
         let archivedThreadJSON = g.SITE.urls.archivedThreadJSON?.(post);
-        if (!isArchiveURL && archivedThreadJSON) {
-          $.ajax(archivedThreadJSON, {onloadend() { return parseJSON.call(this, true); }});
-        } else {
-          post.kill(!post.isClone, fileObj.index);
-        }
+        !isArchiveURL && archivedThreadJSON
+          ? $.ajax(archivedThreadJSON, {onloadend() { return parseJSON.call(this, true); }})
+          : post.kill(!post.isClone, fileObj.index);
       }
       if (this.status !== 200) return redirect();
       for (postObj of this.response.posts) {

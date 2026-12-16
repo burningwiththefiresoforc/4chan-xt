@@ -84,11 +84,9 @@ var QuoteBacklink = {
     if (!this.isReply && !Conf['OP Backlinks']) return;
     const container = QuoteBacklink.getContainer(this.fullID);
     this.nodes.backlinkContainer = container;
-    if (QuoteBacklink.bottomBacklinks) {
-      $.add(this.nodes.post, container);
-    } else {
-      $.add(this.nodes.info, container);
-    }
+    QuoteBacklink.bottomBacklinks
+      ? $.add(this.nodes.post, container)
+      : $.add(this.nodes.info, container);
   },
   getContainer(id) {
     return this.containers[id] || (this.containers[id] = $.el('span', {className: 'container'}));

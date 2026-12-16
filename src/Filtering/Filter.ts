@@ -287,11 +287,9 @@ var Filter = {
         reason,
       }
       const map: Map<string, FilterObj[]> = Filter.filters.get('uniqueID');
-      if (map) {
-        map.get(uniqueID)?.push(newFilter) ?? map.set(uniqueID, [newFilter]);
-      } else {
-        Filter.filters.set('uniqueID', (new Map()).set(uniqueID, [newFilter]))
-      }
+      map
+        ? map.get(uniqueID)?.push(newFilter) ?? map.set(uniqueID, [newFilter])
+        : Filter.filters.set('uniqueID', (new Map()).set(uniqueID, [newFilter]));
     }
 
     if (hide) {
@@ -414,12 +412,8 @@ var Filter = {
       return Filter.valueF[key](post).filter(v => v != null);
     } else {
       return [key.split('+').map((k) => {
-        let f: (post: Post) => string[] = $.getOwn(Filter.valueF, k);
-        if (f) {
-          return f(post).map(v => v || '').join('\n');
-        } else {
-          return '';
-        }
+        return $.getOwn(Filter.valueF, k)
+          ? $.getOwn(Filter.valueF, k)(post).map(v => v || '').join('\n') : '';
       }).join('\n')];
     }
   },
@@ -572,11 +566,8 @@ var Filter = {
       // Convert value -> regexp, unless type is MD5
       const values = Filter.values(type, Filter.menu.post);
       const res = values.map((value) => {
-        if (['uniqueID', 'MD5'].includes(type)) {
-          return `/${value}/`;
-        } else {
-          return `/^${Filter.escape(value)}$/`;
-        }
+        return ['uniqueID', 'MD5'].includes(type)
+          ? `/${value}/` : `/^${Filter.escape(value)}$/`;
       }).join('\n');
 
       Filter.addFilter(type, res, () => Filter.showFilters(type));

@@ -25,7 +25,7 @@ const CustomCSS = {
   },
 
   update() {
-    if (!this.style) return this.addStyle();
+    if (!this.style) this.addStyle();
     this.style.textContent = CSS.sub(Conf.usercss);
   }
 };

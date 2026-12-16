@@ -42,11 +42,8 @@ $.formData = (form) => {
   for (var key in form) {
     var val = form[key];
     if (val) {
-      if ((typeof val === 'object') && 'newName' in val) {
-        fd.append(key, val, val.newName);
-      } else {
-        fd.append(key, val);
-      }
+      typeof val === 'object' && 'newName' in val
+        ? fd.append(key, val, val.newName) : fd.append(key, val);
     }
   }
   return fd;
@@ -127,11 +124,9 @@ $.whenModified = function(url, bucket, cb, options={}) {
     const {ajax} = options;
     let req = reqs[url];
     if (req) {
-      if (req.callbacks) {
-        req.callbacks.push(cb);
-      } else {
-        $.queueTask(() => cb.call(req, {isCached: true}));
-      }
+      req.callbacks
+        ? req.callbacks.push(cb)
+        : $.queueTask(() => cb.call(req, {isCached: true}));
       return req;
     }
 
@@ -171,11 +166,7 @@ $.cb = {
 };
 
 $.asap = (test, cb) => {
-  if (test()) {
-    return cb();
-  } else {
-    return setTimeout($.asap, 25, test, cb);
-  }
+  return test() ? cb() : setTimeout($.asap, 25, test, cb);
 };
 
 $.onExists = (root, selector, cb) => {
@@ -425,11 +416,7 @@ $.item = function(key, val) {
 };
 
 $.oneItemSugar = fn => (function(key, val, cb) {
-  if (typeof key === 'string') {
-    return fn($.item(key, val), cb);
-  } else {
-    return fn(key, val);
-  }
+  return typeof key === 'string' ? fn($.item(key, val), cb) : fn(key, val);
 }) as (
   ((key: string, value: any, callback?: (() => void)) => void) &
   ((values: Record<string, any>, callback?: (() => void)) => void)
@@ -487,12 +474,13 @@ if (platform === 'crx') {
         if (chrome.runtime.lastError) c.error(chrome.runtime.lastError.message);
         if (keys === null) {
           const result2 = dict();
-          for (key in result) { var val = result[key]; if ($.hasOwn(data, key)) { result2[key] = val; } }
+          for (key in result) {
+            var val = result[key];
+            if ($.hasOwn(data, key)) result2[key] = val;
+          }
           result = result2;
         }
-        for (key in data) {
-          $.oldValue[area][key] = result[key];
-        }
+        for (key in data) $.oldValue[area][key] = result[key];
         results[area] = result;
         if (results.local && results.sync) {
           $.extend(data, results.sync);
@@ -545,7 +533,10 @@ if (platform === 'crx') {
         delete timeout[area];
         for (key in data) { if (items[area][key] === data[key]) { delete items[area][key]; } }
         if (area === 'local') {
-          for (key in data) { var val = data[key]; if (!exceedsQuota(key, val)) { items.sync[key] = val; } }
+          for (key in data) {
+            var val = data[key];
+            if (!exceedsQuota(key, val)) items.sync[key] = val;
+          }
           setSync();
         } else {
           chrome.storage.local.remove(
@@ -727,9 +718,7 @@ if (platform === 'crx') {
 
     $.delete = function(keys) {
       if (!(keys instanceof Array)) keys = [keys];
-      for (var key of keys) {
-        $.deleteValue(storageKey(key));
-      }
+      for (var key of keys) $.deleteValue(storageKey(key));
     };
 
     $.get = $.oneItemSugar((items, cb) => $.queueTask($.getSync, items, cb));

@@ -11,14 +11,11 @@ const NormalizeURL = {
 
     let pathname = location.pathname.split(/\/+/);
     if (g.SITE.software === 'yotsuba') {
-      switch (g.VIEW) {
-        case 'thread':
-          pathname[2] = 'thread';
-          pathname = pathname.slice(0, 4);
-          break;
-        case 'index':
-          pathname = pathname.slice(0, 3);
-          break;
+      if (g.VIEW === 'thread') {
+        pathname[2] = 'thread';
+        pathname = pathname.slice(0, 4);
+      } else if (g.VIEW === 'index') {
+        pathname = pathname.slice(0, 3);
       }
     }
     pathname = pathname.join('/');

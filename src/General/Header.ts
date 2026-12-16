@@ -156,12 +156,9 @@ var Header = {
   },
 
   generateFullBoardList() {
-    let nodes;
-    if (g.SITE.transformBoardList) {
-      nodes = g.SITE.transformBoardList();
-    } else {
-      nodes = [...$(g.SITE.selectors.boardList).cloneNode(true).childNodes];
-    }
+    const nodes = g.SITE.transformBoardList
+      ? g.SITE.transformBoardList()
+      : [...$(g.SITE.selectors.boardList).cloneNode(true).childNodes];
     const fullBoardList = $('.boardList', Header.boardList);
     $.add(fullBoardList, nodes);
     for (var a of $$('a', fullBoardList)) {

@@ -70,11 +70,8 @@ var ExpandThread = {
     if (!thread.nodes.root) return;
     const a = $('a.summary', thread.nodes.root);
     if (!a) return;
-    if (thread.ID in ExpandThread.statuses) {
-      ExpandThread.contract(thread, a, thread.nodes.root);
-    } else {
-      ExpandThread.expand(thread, a);
-    }
+    thread.ID in ExpandThread.statuses
+      ? ExpandThread.contract(thread, a, thread.nodes.root) : ExpandThread.expand(thread, a);
   },
 
   expand(thread, a) {

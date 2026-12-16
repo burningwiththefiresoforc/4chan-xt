@@ -264,9 +264,9 @@ var ThreadUpdater = {
 
   set(name, text, klass) {
     const el = ThreadUpdater[name];
+    // Prevent the creation of a new DOM Node by setting the text node's data.
     let node = el.firstChild;
     if (node) {
-      // Prevent the creation of a new DOM Node by setting the text node's data.
       node.data = text;
     } else {
       el.textContent = text;

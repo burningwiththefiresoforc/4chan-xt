@@ -94,11 +94,7 @@ var QuoteYou = {
     toggle() {
       const {post} = QuoteYou.menu;
       const data = {boardID: post.board.ID, threadID: post.thread.ID, postID: post.ID, val: true};
-      if (this.checked) {
-        QuoteYou.db.set(data);
-      } else {
-        QuoteYou.db.delete(data);
-      }
+      this.checked ? QuoteYou.db.set(data) : QuoteYou.db.delete(data);
       for (var clone of [post].concat(post.clones)) {
         clone.nodes.root.classList.toggle('yourPost', this.checked);
       }

@@ -35,7 +35,7 @@ import { indexEnabledOn } from "../site/IndexEnabled";
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 
-const KEY_NAMES = {
+const KEYS = {
   8: '', // return
   13: 'Enter',
   27: 'Esc',
@@ -132,11 +132,7 @@ var Keybinds = {
       } else if (QR.nodes?.preview) {
         QR.closePreview();
       } else if (QR.nodes && !(QR.nodes.el.hidden || (window.getComputedStyle(QR.nodes.form).display === 'none'))) {
-        if (Conf['Persistent QR']) {
-          QR.hide();
-        } else {
-          QR.close();
-        }
+        Conf['Persistent QR'] ? QR.hide() : QR.close();
       } else if (Embedding.lastEmbed) {
         Embedding.closeFloat();
       }
@@ -218,11 +214,7 @@ var Keybinds = {
     }
     // Board Navigation
     if (key === Conf['Front page']) {
-      if (indexEnabled) {
-        Index.userPageNav(1);
-      } else {
-        location.href = `/${g.BOARD}/`;
-      }
+      indexEnabled ? Index.userPageNav(1) : (location.href = `/${g.BOARD}/`);
       hasAction = true;
     }
     if (key === Conf['Open front page']) {
@@ -330,7 +322,7 @@ var Keybinds = {
 
   keyCode(e) {
     function keyName(kc) {
-      if (kc in KEY_NAMES) return KEY_NAMES[kc];
+      if (kc in KEYS) return KEYS[kc];
       if ((48 <= kc && kc <= 57) || (65 <= kc && kc <= 90)) return String.fromCharCode(kc).toLowerCase(); // 0-9, A-Z
       if (96 <= kc && kc <= 105) return String.fromCharCode(kc - 48); // numpad 0-9
       return null;
@@ -361,14 +353,14 @@ var Keybinds = {
   tags(tag, ta) {
     BoardConfig.ready(() => {
       const {config} = g.BOARD;
-      const TAG_SUPPORT = {
+      const TAGS = {
         spoiler: 'spoilers',
         code: 'code_tags',
         math: 'math_tags',
         eqn: 'math_tags',
         sjis: 'sjis_tags',
       };
-      const supported = !!config[TAG_SUPPORT[tag]];
+      const supported = !!config[TAGS[tag]];
       if (!supported) new Notice('warning', `[${tag}] tags are not supported on /${g.BOARD}/.`, 20);
     });
 
@@ -394,11 +386,7 @@ var Keybinds = {
   open(thread, tab) {
     if (g.VIEW !== 'index') return;
     const url = Get.url('thread', thread);
-    if (tab) {
-      $.open(url);
-    } else {
-      location.href = url;
-    }
+    tab ? $.open(url) : (location.href = url);
   },
 
   hl(delta, thread) {

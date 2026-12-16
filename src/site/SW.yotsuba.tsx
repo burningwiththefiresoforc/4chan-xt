@@ -197,7 +197,8 @@ const SWYotsuba = {
   },
 
   parseInfo(post) {
-    if (post.info.tripcode == null && /!/.test(post.info.name)) [, post.info.name, post.info.tripcode] = post.info.name.match(/(.*?) ?(!.*)/);
+    if (post.info.tripcode == null && /!/.test(post.info.name))
+      [, post.info.name, post.info.tripcode] = post.info.name.match(/(.*?) ?(!.*)/);
   },
 
   parseDate: (node) => new Date(node.dataset.utc * 1000),
@@ -276,20 +277,16 @@ const SWYotsuba = {
     const items = $.X('.//a|.//text()[not(ancestor::a)]', $(SWYotsuba.selectors.boardList));
     let i = 0;
     while ((node = items.snapshotItem(i++))) {
-      switch (node.nodeName) {
-        case '#text':
-          for (var chr of node.nodeValue) {
-            var span = $.el('span', {textContent: chr});
-            if (chr === ' ') span.className = 'space';
-            if (chr === ']') nodes.push(spacer());
-            nodes.push(span);
-            if (chr === '[') nodes.push(spacer());
-          }
-          break;
-        case 'A':
-          var a = node.cloneNode(true);
-          nodes.push(a);
-          break;
+      if (node.nodeName === '#text') {
+        for (const chr of node.nodeValue) {
+          const span = $.el('span', {textContent: chr});
+          if (chr === ' ') span.className = 'space';
+          if (chr === ']') nodes.push(spacer());
+          nodes.push(span);
+          if (chr === '[') nodes.push(spacer());
+        }
+      } else if (node.nodeName === 'A') {
+        nodes.push(node.cloneNode(true));
       }
     }
     return nodes;

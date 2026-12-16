@@ -87,13 +87,11 @@ var Settings = {
     $.on(d, 'OpenSettings', e => Settings.open(e.detail));
 
     if ((g.SITE.software === 'yotsuba') && Conf['Disable Native Extension']) {
-      if ($.hasStorage) {
-        // Run in page context to handle case where 4chan X has localStorage access but not the page.
-        // (e.g. Pale Moon 26.2.2, GM 3.8, cookies disabled for 4chan only)
-        $.global('disableNativeExtension');
-      } else {
-        $.global('disableNativeExtensionNoStorage');
-      }
+
+     // Run in page context to handle case where 4chan X has localStorage access but not the page.
+     // (e.g. Pale Moon 26.2.2, GM 3.8, cookies disabled for 4chan only)
+     $.hasStorage ? $.global('disableNativeExtension')
+       : $.global('disableNativeExtensionNoStorage');
     }
   },
 
@@ -427,9 +425,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     const set = (key, value) => data[key] = (changes[key] = value);
     // XXX https://github.com/greasemonkey/greasemonkey/issues/2600
     if (corrupted = (version[0] === '"')) {
-      try {
-        version = JSON.parse(version);
-      } catch (error) {}
+      try { version = JSON.parse(version); } catch (error) {}
     }
 
     if (corrupted) {
@@ -756,11 +752,9 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
   },
 
   togglecss() {
-    if (($('textarea[name=usercss]', $.x('ancestor::fieldset[1]', this)).disabled = ($.id('apply-css').disabled = !this.checked))) {
-      CustomCSS.rmStyle();
-    } else {
-      CustomCSS.addStyle();
-    }
+    ($('textarea[name=usercss]', $.x('ancestor::fieldset[1]', this)).disabled =
+      ($.id('apply-css').disabled = !this.checked))
+      ? CustomCSS.rmStyle() : CustomCSS.addStyle();
     $.cb.checked.call(this);
   },
 

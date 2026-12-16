@@ -67,11 +67,7 @@ export default class SimpleDict<T> {
   }
 
   get(key): T {
-    if (key === 'keys') {
-      return undefined;
-    } else {
-      return $.getOwn(this, key);
-    }
+    return key === 'keys' ? undefined : $.getOwn(this, key);
   }
 
   lastKey(): string {

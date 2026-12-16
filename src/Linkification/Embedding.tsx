@@ -114,11 +114,8 @@ const Embedding = {
     post.nodes.embedlinks.push(embed);
 
     if (Conf['Auto-embed'] && !Conf['Floating Embeds'] && !post.isFetchedQuote) {
-      if ($.hasClass(doc, 'catalog-mode')) {
-        $.addClass(embed, 'embed-removed');
-      } else {
-        Embedding.cb.toggle.call(embed);
-      }
+    $.hasClass(doc, 'catalog-mode')
+      ? $.addClass(embed, 'embed-removed') : Embedding.cb.toggle.call(embed);
     }
   },
 
@@ -215,11 +212,9 @@ const Embedding = {
     },
 
     toggle() {
-      if ($.hasClass(this, "embedded")) {
-        $.rm(this.nextElementSibling);
-      } else {
-        $.after(this, Embedding.cb.embed(this));
-      }
+      $.hasClass(this, 'embedded')
+        ? $.rm(this.nextElementSibling)
+        : $.after(this, Embedding.cb.embed(this));
       $.toggleClass(this, 'embedded');
     },
 

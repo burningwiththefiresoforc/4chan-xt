@@ -80,11 +80,7 @@ var DeleteLink = {
     const fileOnly = $.hasClass(this, 'delete-file');
     const auto = DeleteLink.auto[+fileOnly];
 
-    if (auto[post.fullID]) {
-      delete auto[post.fullID];
-    } else {
-      auto[post.fullID] = true;
-    }
+    auto[post.fullID] ? delete auto[post.fullID] : (auto[post.fullID] = true);
     this.textContent = DeleteLink.linkText(fileOnly);
 
     if (!DeleteLink.cooldown.seconds[post.fullID]) DeleteLink.delete(post, fileOnly);

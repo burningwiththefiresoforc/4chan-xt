@@ -30,7 +30,7 @@ interface ConvertOptions {
 
 const FIELDS = ['thread', 'name', 'email', 'sub', 'com', 'filename', 'flag'] as const;
 const LOCKABLE = ['thread', 'name', 'email', 'sub', 'com', 'fileButton', 'filename', 'spoiler', 'flag'] as const;
-const NODE_SELECTORS = {
+const SELECTORS = {
   move: '.move', autohide: '#autohide', close: '.close', thread: 'select', form: 'form',
   sjisToggle: '#sjis-toggle', texButton: '#tex-preview-button',
   name: '[data-name=name]', email: '[data-name=email]', sub: '[data-name=sub]', com: '[data-name=com]',
@@ -245,11 +245,8 @@ var QR = {
   statusCheck() {
     if (!QR.nodes) return;
     const {thread} = QR.posts[0];
-    if ((thread !== 'new') && g.threads.get(`${g.BOARD}.${thread}`).isDead) {
-      return QR.abort();
-    } else {
-      return QR.status();
-    }
+    return thread !== 'new' && g.threads.get(`${g.BOARD}.${thread}`).isDead
+      ? QR.abort() : QR.status();
   },
 
   node() {
@@ -312,13 +309,7 @@ var QR = {
     QR.nodes.autohide.checked = false;
   },
 
-  toggleHide() {
-    if (this.checked) {
-      QR.hide();
-    } else {
-      QR.unhide();
-    }
-  },
+  toggleHide() { this.checked ? QR.hide() : QR.unhide(); },
 
   blur() {
     if (QR.nodes.el.contains(d.activeElement)) d.activeElement.blur();
@@ -550,9 +541,7 @@ var QR = {
     const newDumps = rearrangedDumpList.splice(newPostIdx, splitCount);
     rearrangedDumpList.splice(idx + 1, 0, ...newDumps);
 
-    for (const e of rearrangedDumpList) {
-      QR.nodes.dumpList.appendChild(e);
-    }
+    for (const e of rearrangedDumpList) QR.nodes.dumpList.appendChild(e);
 
     QR.nodes.el.classList.add('dump');
   },
@@ -710,7 +699,7 @@ var QR = {
 
     const setNode = (name, query) => nodes[name] = $(query, dialog);
 
-    for (const [name, query] of Object.entries(NODE_SELECTORS)) nodes[name] = $(query, dialog);
+    for (const [name, query] of Object.entries(SELECTORS)) nodes[name] = $(query, dialog);
 
     const {config} = g.BOARD;
     const {classList} = QR.nodes.el;
@@ -1019,11 +1008,8 @@ var QR = {
         QR.cooldown.auto = !/have\s+been\s+muted/i.test(err.textContent);
         let seconds = 0;
         for (var mi of m) seconds += (/minute/i.test(mi) ? 60 : 1) * (+mi.match(/\d+/)[0]);
-        if (/muted/i.test(err.textContent)) {
-          QR.cooldown.addMute(seconds);
-        } else {
-          QR.cooldown.addDelay(post, seconds);
-        }
+        /muted/i.test(err.textContent)
+          ? QR.cooldown.addMute(seconds) : QR.cooldown.addDelay(post, seconds);
       } else { // stop auto-posting
         QR.cooldown.auto = false;
       }
@@ -1060,11 +1046,7 @@ var QR = {
       QR.captcha.setup(d.activeElement === QR.nodes.status);
     } else if (Conf['Persistent QR']) {
       post.rm();
-      if (Conf['Auto Hide QR']) {
-        QR.hide();
-      } else {
-        QR.blur();
-      }
+      Conf['Auto Hide QR'] ? QR.hide() : QR.blur();
     } else {
       QR.close();
     }
@@ -1086,12 +1068,8 @@ var QR = {
       const open = Conf['Open Post in New Tab'] || postsCount
       ? () => $.open(URL) : () => location.href = URL;
 
-      if (threadID === postID) {
-        // XXX 4chan sometimes responds before the thread exists.
-        QR.waitForThread(URL, open);
-      } else {
-        open();
-      }
+      // XXX 4chan sometimes responds before the thread exists.
+      threadID === postID ? QR.waitForThread(URL, open) : open();
     }
 
     QR.status();
@@ -1103,11 +1081,8 @@ var QR = {
       $.ajax(url, {
         onloadend() {
           attempts++;
-          if ((attempts >= 6) || (this.status === 200)) {
-            return cb();
-          } else {
-            return setTimeout(check, attempts * SECOND);
-          }
+          return attempts >= 6 || this.status === 200
+            ? cb() : setTimeout(check, attempts * SECOND);
         },
         responseType: 'text',
         type: 'HEAD'
@@ -1498,11 +1473,7 @@ var QR = {
     draw: () => $.global('qrTegakiDraw'),
 
     button() {
-      if (QR.selected.file) {
-        QR.oekaki.edit();
-      } else {
-        QR.oekaki.toggle();
-      }
+      QR.selected.file ? QR.oekaki.edit() : QR.oekaki.toggle();
     },
 
     edit() { QR.oekaki.load(() => $.global('qrTegakiLoad')); },
@@ -1928,11 +1899,7 @@ class post {
       QR.captcha.moreNeeded();
       URL.revokeObjectURL(this.URL);
       this.saveFilename();
-      if (this === QR.selected) {
-        this.showFileData();
-      } else {
-        this.updateFilename();
-      }
+      this === QR.selected ? this.showFileData() : this.updateFilename();
       this.rmMetadata();
       this.nodes.el.dataset.type = this.file.type;
       this.nodes.el.style.backgroundImage = '';
@@ -2110,11 +2077,9 @@ class post {
       $.rmClass(QR.nodes.oekaki, 'has-file');
       $.rmClass(QR.nodes.fileSubmit, 'has-file', 'has-image', 'has-video');
     }
-    if (this.file?.source != null) {
-      QR.nodes.fileSubmit.dataset.source = this.file.source;
-    } else {
-      QR.nodes.fileSubmit.removeAttribute('data-source');
-    }
+    this.file?.source != null
+      ? (QR.nodes.fileSubmit.dataset.source = this.file.source)
+      : QR.nodes.fileSubmit.removeAttribute('data-source');
     QR.nodes.spoiler.checked = this.spoiler;
   }
 

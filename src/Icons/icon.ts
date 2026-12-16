@@ -124,11 +124,8 @@ var Icon = {
   set (node: HTMLElement, name: keyof typeof icons, altText?: string) {
     const html = icons[name];
     if (!html) throw new Error(`Icon "${name}" not found.`);
-    if (altText) {
-      node.innerHTML = `<span class="icon--alt-text">${E(altText)}</span>${html}`;
-    } else {
-      node.innerHTML = html;
-    }
+    node.innerHTML = altText
+      ? `<span class="icon--alt-text">${E(altText)}</span>${html}` : html;
   },
 
   setLinkify(el: HTMLElement) {

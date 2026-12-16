@@ -84,9 +84,6 @@ class Menu {
     this.setPosition();
 
     let firstEntry = $('.entry', menu);
-    // We've removed flexbox, so we don't use order anymore.
-    // while prevEntry = @findNextEntry entry, -1
-    //   entry = prevEntry
     this.focus(firstEntry);
 
     menu.focus();
