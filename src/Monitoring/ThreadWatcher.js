@@ -281,11 +281,9 @@ var ThreadWatcher = {
       if (this.finished) return;
       this.finished = true;
       ThreadWatcher.fetched++;
-      if (ThreadWatcher.fetched === ThreadWatcher.requests.length) {
-        ThreadWatcher.clearRequests();
-      } else {
-        ThreadWatcher.status.textContent = `${Math.round((ThreadWatcher.fetched / ThreadWatcher.requests.length) * 100)}%`;
-      }
+      ThreadWatcher.fetched === ThreadWatcher.requests.length
+        ? ThreadWatcher.clearRequests()
+        : (ThreadWatcher.status.textContent = `${Math.round((ThreadWatcher.fetched / ThreadWatcher.requests.length) * 100)}%`);
       cb.apply(this, args);
     };
     const ajax = siteID === g.SITE.ID ? $.ajax : CrossOrigin.ajax;

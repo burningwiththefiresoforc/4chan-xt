@@ -169,11 +169,8 @@ var ThreadUpdater = {
       switch (this.status) {
         case 200:
           ThreadUpdater.parse(this);
-          if (ThreadUpdater.thread.isArchived) {
-            return ThreadUpdater.kill();
-          } else {
-            return ThreadUpdater.setInterval();
-          }
+          return ThreadUpdater.thread.isArchived
+            ? ThreadUpdater.kill() : ThreadUpdater.setInterval();
         case 404:
           // XXX workaround for 4chan sending false 404s
           $.ajax(g.SITE.urls.catalogJSON({boardID: ThreadUpdater.thread.board.ID}), { onloadend() {
@@ -189,11 +186,7 @@ var ThreadUpdater = {
                 }
               }
             }
-            if (confirmed) {
-              ThreadUpdater.kill();
-            } else {
-              ThreadUpdater.error(this);
-            }
+            confirmed ? ThreadUpdater.kill() : ThreadUpdater.error(this);
           }});
         default: ThreadUpdater.error(this);
       }
@@ -266,11 +259,7 @@ var ThreadUpdater = {
     const el = ThreadUpdater[name];
     // Prevent the creation of a new DOM Node by setting the text node's data.
     let node = el.firstChild;
-    if (node) {
-      node.data = text;
-    } else {
-      el.textContent = text;
-    }
+    node ? (node.data = text) : (el.textContent = text);
     el.className = klass ?? (text === '' ? 'empty' : '');
   },
 

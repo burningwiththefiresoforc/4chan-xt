@@ -9,7 +9,7 @@ export default class SimpleDict<T> {
 
   push(key, data: T) {
     key = `${key}`;
-    if (!this[key]) { this.keys.push(key); }
+    if (!this[key]) this.keys.push(key);
     this[key] = data;
   }
 
