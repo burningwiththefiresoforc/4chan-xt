@@ -74,6 +74,7 @@ const PageContextFunctions = {
     }
   },
   initTinyBoard: ({ boardID, threadID }) => {
+    var _a;
     threadID = +threadID;
     const form = document.querySelector('form[name="post"]');
     window.$(document).ajaxComplete(function (event, request, settings) {
@@ -93,8 +94,8 @@ const PageContextFunctions = {
       document.dispatchEvent(event);
     });
     var originalNoko = window.tb_settings?.ajax?.always_noko_replies;
-    let base;
-    (((base = window.tb_settings || (window.tb_settings = {}))).ajax || (base.ajax = {})).always_noko_replies = true;
+    const base = ((_a = window).tb_settings ?? (_a.tb_settings = {}));
+    (base.ajax ?? (base.ajax = {})).always_noko_replies = true;
   },
   setupCaptcha: ({ recaptchaKey }) => {
     const render = function () {
@@ -161,9 +162,8 @@ const PageContextFunctions = {
       onCancel() { Tegaki.bgColor = '#ffffff'; },
       width: +document.querySelector('#qr [name=oekaki-width]').value,
       height: +document.querySelector('#qr [name=oekaki-height]').value,
-      bgColor: document.querySelector('#qr [name=oekaki-bg]').checked ?
-        document.querySelector('#qr [name=oekaki-bgcolor]').value :
-        'transparent'
+      bgColor: document.querySelector('#qr [name=oekaki-bg]').checked
+        ? document.querySelector('#qr [name=oekaki-bgcolor]').value : 'transparent'
     });
   },
   qrTegakiLoad: () => {
