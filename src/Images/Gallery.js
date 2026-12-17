@@ -92,7 +92,10 @@ const Gallery = {
       current: '.gal-image img',
       dimensions: '.gal-dimensions'
     };
-    for (const key in object) const value = object[key]; nodes[key] = $(value, dialog);
+    for (const key in object) {
+      const value = object[key];
+      nodes[key] = $(value, dialog);
+    }
 
     const menuButton = $('.menu-button', dialog);
     nodes.menu = new UI.Menu('gallery');
