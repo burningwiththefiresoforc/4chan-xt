@@ -170,8 +170,8 @@ $.asap = (test, cb) => {
 };
 
 $.onExists = (root, selector, cb) => {
-  let el;
-  if (el = $(selector, root)) {
+  let el = $(selector, root);
+  if (el) {
     cb(el);
     return;
   }
@@ -439,9 +439,8 @@ if (platform === 'crx') {
       $.oldValue[area][key] = dict.clone(changes[key].newValue);
       var newValue = $.oldValue.local[key] ?? $.oldValue.sync[key];
       var cb = $.syncing[key];
-      if (cb && (JSON.stringify(newValue) !== JSON.stringify(oldValue))) {
+      if (cb && (JSON.stringify(newValue) !== JSON.stringify(oldValue)))
         cb(newValue, key);
-      }
     }
   });
   $.sync = (key, cb) => $.syncing[key] = cb;

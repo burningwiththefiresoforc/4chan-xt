@@ -60,9 +60,8 @@ var UnreadIndex = {
     if (!thread || (thread.nodes.root !== e.target)) return;
     const wasVisible = !!UnreadIndex.hr[thread.fullID]?.parentNode;
     UnreadIndex.update(thread);
-    if (Conf['Scroll to Last Read Post'] && (e.type === 'PostsInserted') && !wasVisible && UnreadIndex.hr[thread.fullID]?.parentNode) {
+    if (Conf['Scroll to Last Read Post'] && (e.type === 'PostsInserted') && !wasVisible && UnreadIndex.hr[thread.fullID]?.parentNode)
       Header.scrollToIfNeeded(UnreadIndex.hr[thread.fullID], true);
-    }
   },
 
   sync() {
@@ -86,20 +85,19 @@ var UnreadIndex = {
     thread.posts.forEach((post) => {
       if (post.isReply && thread.nodes.root.contains(post.nodes.root)) {
         repliesShown++;
-        if (post.ID <= lastReadPost) {
+        if (post.ID <= lastReadPost)
           repliesRead++;
-        } else if ((!firstUnread || (post.ID < firstUnread.ID)) && !post.isHidden && !QuoteYou.isYou(post)) {
+        else if ((!firstUnread || (post.ID < firstUnread.ID)) && !post.isHidden && !QuoteYou.isYou(post))
           firstUnread = post;
-        }
       }
     });
 
     let hr = UnreadIndex.hr[thread.fullID];
     if (firstUnread && (repliesRead || ((lastReadPost === thread.OP.ID) && (!$(g.SITE.selectors.summary, thread.nodes.root) || thread.ID in ExpandThread.statuses)))) {
-      if (!hr) {
+      if (!hr)
         hr = (UnreadIndex.hr[thread.fullID] = $.el('hr',
           {className: 'unread-line'}));
-      }
+
       $.before(firstUnread.nodes.root, hr);
     } else {
       $.rm(hr);

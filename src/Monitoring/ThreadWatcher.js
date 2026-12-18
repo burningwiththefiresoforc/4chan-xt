@@ -64,11 +64,10 @@ var ThreadWatcher = {
     this.menu.addHeaderMenuEntry();
     $.onExists(doc, 'body', this.addDialog);
 
-    if (g.VIEW === 'index') {
+    if (g.VIEW === 'index')
       $.on(d, 'IndexUpdate', this.cb.onIndexUpdate);
-    } else if (g.VIEW === 'thread') {
+    else if (g.VIEW === 'thread')
       $.on(d, 'ThreadUpdate', this.cb.onThreadRefresh);
-    }
 
     if (Conf['Fixed Thread Watcher']) $.addClass(doc, 'fixed-watcher');
     if (!Conf['Persistent Thread Watcher']) {
@@ -210,7 +209,8 @@ var ThreadWatcher = {
     pruneReadDeads() {
       if ($.hasClass(this, 'disabled')) return;
       for (var { siteID, boardID, threadID, data } of ThreadWatcher.getAll()) {
-        if (data.isDead && !data.unread) ThreadWatcher.db.delete({ siteID, boardID, threadID });
+        if (data.isDead && !data.unread)
+          ThreadWatcher.db.delete({ siteID, boardID, threadID });
       }
       ThreadWatcher.refresh(true);
       $.event('CloseMenu');
@@ -506,14 +506,15 @@ var ThreadWatcher = {
       ThreadWatcher.update(siteID, boardID, threadID, newData);
 
     } else if (this.status === 404) {
+
       const archiveURL = g.sites[siteID]?.urls.archivedThreadJSON?.({siteID, boardID, threadID});
-      if (!isArchiveURL && archiveURL) {
+      if (!isArchiveURL && archiveURL)
         ThreadWatcher.fetch(archiveURL, {siteID, force}, [thread, true], ThreadWatcher.parseStatus);
-      } else if (site.mayLackJSON && (data.last == null)) {
+      else if (site.mayLackJSON && (data.last == null))
         ThreadWatcher.update(siteID, boardID, threadID, {last: -1});
-      } else {
+      else
         ThreadWatcher.update(siteID, boardID, threadID, {isDead: true});
-      }
+
     }
   },
 
@@ -528,7 +529,8 @@ var ThreadWatcher = {
         if (groupByBoard) all.push((cont = []));
         for (var threadID in threads) {
           var data = threads[threadID];
-          if (data && (typeof data === 'object')) (groupByBoard ? cont : all).push({siteID, boardID, threadID, data});
+          if (data && (typeof data === 'object'))
+            (groupByBoard ? cont : all).push({siteID, boardID, threadID, data});
         }
       }
     }
@@ -606,11 +608,10 @@ var ThreadWatcher = {
         prefix = siteID.slice(0, len);
         var conflicts2 = [];
         for (var siteID2 of conflicts) {
-          if (siteID2.slice(0, len) === prefix) {
+          if (siteID2.slice(0, len) === prefix)
             conflicts2.push(siteID2);
-          } else if (prefixes[siteID2].length < len) {
+          else if (prefixes[siteID2].length < len)
             prefixes[siteID2] = siteID2.slice(0, len);
-          }
         }
         conflicts = conflicts2;
       }
@@ -733,11 +734,12 @@ var ThreadWatcher = {
     ThreadWatcher.db.set({boardID, threadID, val: oldData}, cb);
     ThreadWatcher.refresh(manual);
     const thread = {siteID: g.SITE.ID, boardID, threadID, data, force: true};
-    if (Conf['Show Page'] && !data.isDead) {
+
+    if (Conf['Show Page'] && !data.isDead)
       ThreadWatcher.fetchBoard([thread]);
-    } else if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count']) {
+    else if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count'])
       ThreadWatcher.fetchStatus(thread);
-    }
+
   },
 
   rm(siteID, boardID, threadID, cb, manual) {
@@ -874,6 +876,7 @@ var ThreadWatcher = {
         $.on(input, 'change', () => ThreadWatcher.refresh());
       if (['Show Page', 'Show Unread Count', 'Auto Update Thread Watcher'].includes(name))
         $.on(input, 'change', ThreadWatcher.fetchAuto);
+
       this.menu.addEntry(entry);
     }
   }

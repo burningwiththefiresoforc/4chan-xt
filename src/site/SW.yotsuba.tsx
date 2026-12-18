@@ -156,8 +156,7 @@ const SWYotsuba = {
   initAuxiliary() {
     switch (location.hostname) {
       case 'www.4chan.org':
-          $.onExists(doc, 'body', () => $.addStyle(CSS.www));
-          Captcha.replace.init();
+        $.onExists(doc, 'body', () => $.addStyle(CSS.www));
         return;
       case 'sys.4chan.org':
         var pathname = location.pathname.split(/\/+/);
