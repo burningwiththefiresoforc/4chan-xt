@@ -130,11 +130,8 @@ var ThreadUpdater = {
     const source = Conf.beepSource || ThreadUpdater.beep
     if (audio.src !== source) audio.src = source;
     audio.volume = Math.max(.01, Math.min(+Conf.beepVolume, 1));
-    if (audio.paused) {
-      audio.play();
-    } else if (repeatIfPlaying) {
-      $.one(audio, 'ended', ThreadUpdater.playBeep);
-    }
+    if (audio.paused) audio.play();
+    else if (repeatIfPlaying) $.one(audio, 'ended', ThreadUpdater.playBeep);
   },
 
   cb: {
@@ -150,9 +147,8 @@ var ThreadUpdater = {
       if (d.hidden) return;
       // Reset the counter when we focus this tab.
       ThreadUpdater.outdateCount = 0;
-      if (ThreadUpdater.seconds > ThreadUpdater.interval) {
+      if (ThreadUpdater.seconds > ThreadUpdater.interval)
         ThreadUpdater.setInterval();
-      }
     },
 
     scrollBG: () => ThreadUpdater.scrollBG = Conf['Scroll BG'] ? () => true : () => !d.hidden,
@@ -173,7 +169,7 @@ var ThreadUpdater = {
             ? ThreadUpdater.kill() : ThreadUpdater.setInterval();
         case 404:
           // XXX workaround for 4chan sending false 404s
-          $.ajax(g.SITE.urls.catalogJSON({boardID: ThreadUpdater.thread.board.ID}), { onloadend() {
+          return $.ajax(g.SITE.urls.catalogJSON({boardID: ThreadUpdater.thread.board.ID}), { onloadend() {
             let confirmed = false;
             if (this.status === 200) {
               confirmed = true;
@@ -381,7 +377,7 @@ var ThreadUpdater = {
       if (d.hidden || !d.hasFocus()) {
         if (Conf['Beep Quoting You'] && (Unread.postsQuotingYou?.size > unreadQYCount)) {
           ThreadUpdater.playBeep();
-          if (Conf.Beep) { ThreadUpdater.playBeep(); }
+          if (Conf.Beep) ThreadUpdater.playBeep();
         } else if (Conf.Beep && (Unread.posts?.size > 0) && (unreadCount === 0)) {
           ThreadUpdater.playBeep();
         }

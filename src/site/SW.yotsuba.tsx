@@ -31,14 +31,14 @@ const SWYotsuba = {
 
   urls: {
     post: ({postID}) => `#p${postID}`,
-    index: ({boardID}) => `${boardOrigin(boardID)}/${boardID}/`,
-    thread: ({boardID, threadID}) => `${boardOrigin(boardID)}/${boardID}/thread/${threadID}`,
+    index: ({boardID}) => `${boardOrigin()}/${boardID}/`,
+    thread: ({boardID, threadID}) => `${boardOrigin()}/${boardID}/thread/${threadID}`,
     threadJSON: ({boardID, threadID}) => `${cdnOrigin()}/${boardID}/thread/${threadID}.json`,
     threadsListJSON: ({boardID}) => `${cdnOrigin()}/${boardID}/threads.json`,
     catalogJSON: ({boardID}) => `${cdnOrigin()}/${boardID}/catalog.json`,
     thumb: ({boardID}, filename) => `${location.protocol}//${ImageHost.thumbHost()}/${boardID}/${filename}`,
-    catalog: ({boardID}) => `${boardOrigin(boardID)}/${boardID}/catalog`,
-    archive: ({boardID}) => BoardConfig.isArchived(boardID) ? `${boardOrigin(boardID)}/${boardID}/archive` : undefined,
+    catalog: ({boardID}) => `${boardOrigin()}/${boardID}/catalog`,
+    archive: ({boardID}) => BoardConfig.isArchived(boardID) ? `${boardOrigin()}/${boardID}/archive` : undefined,
     archiveListJSON: ({boardID}) => BoardConfig.isArchived(boardID) ? `${cdnOrigin()}/${boardID}/archive.json` : '',
     file: ({boardID}, filename) => `${location.protocol}//${ImageHost.host()}/${boardID}/${filename}`,
   },
@@ -301,12 +301,10 @@ const SWYotsuba = {
 
     spoilerThumb(boardID) {
       let spoilerRange = this.spoilerRange[boardID];
-      if (spoilerRange) {
+      return spoilerRange
         // Randomize the spoiler image.
-        return `${this.staticPath}spoiler-${boardID}${Math.floor(1 + (spoilerRange * Math.random()))}.png`;
-      } else {
-        return `${this.staticPath}spoiler.png`;
-      }
+        ? `${this.staticPath}spoiler-${boardID}${Math.floor(1 + (spoilerRange * Math.random()))}.png`
+        : `${this.staticPath}spoiler.png`;
     },
 
     sameThread: (boardID, threadID) => (g.VIEW === 'thread') && (g.BOARD.ID === boardID) && (g.THREADID === +threadID),
@@ -532,14 +530,11 @@ const SWYotsuba = {
 
     thread(thread, data, withReplies) {
       let root = thread.nodes.root;
-      if (root) {
-        $.rmAll(root);
-      } else {
-        thread.nodes.root = (root = $.el('div', {
+      root ? $.rmAll(root)
+        : (thread.nodes.root = (root = $.el('div', {
           className: 'thread',
           id: `t${data.no}`
-        }));
-      }
+        })));
       if (this.hat) $.add(root, this.hat.cloneNode(false));
       $.add(root, thread.OP.nodes.root);
       if (data.omitted_posts || (!withReplies && data.replies)) {

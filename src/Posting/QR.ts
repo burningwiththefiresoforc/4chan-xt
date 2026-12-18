@@ -849,11 +849,10 @@ var QR = {
     // prevent errors
     if (threadID === 'new') {
       threadID = null;
-      if (g.BOARD.config.require_subject && !post.sub) {
+      if (g.BOARD.config.require_subject && !post.sub)
         err = 'New threads require a subject.';
-      } else if (!g.BOARD.config.text_only && !post.file) {
+      else if (!g.BOARD.config.text_only && !post.file)
         err = 'No file selected.';
-      }
     } else if (g.BOARD.threads.get(threadID).isClosed) {
       err = 'You can\'t reply to this thread anymore.';
     } else if (!post.com && !post.file) {
@@ -984,11 +983,10 @@ var QR = {
       QR.errorCount = (QR.errorCount || 0) + 1;
       if (/captcha|verification/i.test(err.textContent)) {
         // Remove the obnoxious 4chan Pass ad.
-        if (/mistyped/i.test(err.textContent)) {
+        if (/mistyped/i.test(err.textContent))
           err = 'You mistyped the CAPTCHA, or the CAPTCHA malfunctioned.';
-        } else if (/expired/i.test(err.textContent)) {
+        else if (/expired/i.test(err.textContent))
           err = 'This CAPTCHA is no longer valid because it has expired.';
-        }
         // Do not auto post with a wrong captcha.
         QR.cooldown.auto = false;
       } else if (connErr) {
@@ -1536,14 +1534,10 @@ var QR = {
     },
 
     getPassword() {
-      let m;
-      if (QR.persona.pwd != null) {
-        return QR.persona.pwd;
-      } else if (m = d.cookie.match(/4chan_pass=([^;]+)/)) {
-        return decodeURIComponent(m[1]);
-      } else {
-        return '';
-      }
+      let m = d.cookie.match(/4chan_pass=([^;]+)/);
+      if (QR.persona.pwd != null) return QR.persona.pwd;
+      else if (m) return decodeURIComponent(m[1]);
+      else return '';
     },
 
     get(cb) {

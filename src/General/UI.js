@@ -252,10 +252,10 @@ export var dragstart = function (e) {
     isTouching
   };
 
+  const barHeight = Header.bar.getBoundingClientRect().height;
   [o.topBorder, o.bottomBorder] = Conf['Header auto-hide'] || !Conf['Fixed Header']
     ? [0, 0] : Conf['Bottom Header']
-    ? [0, Header.bar.getBoundingClientRect().height]
-    : [Header.bar.getBoundingClientRect().height, 0];
+      ? [0, barHeight] : [barHeight, 0];
 
   if (isTouching) {
     o.identifier = e.identifier;

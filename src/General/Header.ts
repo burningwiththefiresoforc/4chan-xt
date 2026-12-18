@@ -278,9 +278,8 @@ var Header = {
 
       if (['catalog', 'archive'].includes(g.VIEW) && (urlV = Get.url(g.VIEW, {siteID: '4chan.org', boardID}))) a.href = urlV;
 
-      if ((a.hostname === location.hostname) && (boardID === g.BOARD.ID)) {
+      if ((a.hostname === location.hostname) && (boardID === g.BOARD.ID))
         a.className = 'current';
-      }
     }
 
     a.textContent = /-title/.test(t) || (/-replace/.test(t) && (a.hostname === location.hostname) && (boardID === g.BOARD.ID))
@@ -301,25 +300,18 @@ var Header = {
 
     if (Conf['JSON Index'] && indexOptions) {
       a.dataset.indexOptions = indexOptions;
-      if (a.hostname === 'boards.4chan.org' && a.pathname.split('/')[2] === '') {
+      if (a.hostname === 'boards.4chan.org' && a.pathname.split('/')[2] === '')
         a.href += (a.hash ? '/' : '#') + indexOptions;
-      }
     }
 
     if (/-archive/.test(t)) {
-      if (href = Redirect.to('board', {boardID})) {
-        a.href = href;
-      } else {
-        return a.firstChild; // Its text node.
-      }
+      if (href = Redirect.to('board', {boardID})) a.href = href;
+      else return a.firstChild; // Its text node.
     }
 
     if (/-expired/.test(t)) {
-      if (BoardConfig.isArchived(boardID)) {
-        a.href = `//boards.4chan.org/${boardID}/archive`;
-      } else {
-        return a.firstChild; // Its text node.
-      }
+      if (BoardConfig.isArchived(boardID)) a.href = `//boards.4chan.org/${boardID}/archive`;
+      else return a.firstChild; // Its text node.
     }
 
     if (/-nt/.test(t)) {
@@ -530,11 +522,10 @@ var Header = {
   enableDesktopNotifications() {
     if (!window.Notification || !Conf['Desktop Notifications']) return;
     let notice;
-    switch (Notification.permission) {
-      case 'granted':
-        Header.areNotificationsEnabled = true;
-        return;
-      case 'denied': return; // requestPermission doesn't work if status is 'denied', but it'll still work if status is 'default'.
+    if (Notification.permission === 'denied') return; // requestPermission doesn't work if status is 'denied', but it'll still work if status is 'default'.
+    if (Notification.permission === 'granted') {
+      Header.areNotificationsEnabled = true;
+      return;
     }
 
     const el = $.el('span',

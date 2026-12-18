@@ -341,8 +341,7 @@ var ThreadWatcher = {
 
   buttonFetchAll() {
     ThreadWatcher.syncing || ThreadWatcher.requests.length
-      ? ThreadWatcher.abort()
-      : ThreadWatcher.fetchAllStatus();
+      ? ThreadWatcher.abort() : ThreadWatcher.fetchAllStatus();
   },
 
   fetchAllStatus(interval=0) {
@@ -675,7 +674,10 @@ var ThreadWatcher = {
     }
     if ((newData.last != null) && (newData.last < data.last)) newData.modified = undefined;
     let n = 0;
-    for (key in newData) { val = newData[key]; if (data[key] !== val) { n++; } }
+    for (key in newData) {
+      val = newData[key];
+      if (data[key] !== val) n++;
+    }
     if (!n) return;
     ThreadWatcher.db.extend({siteID, boardID, threadID, val: newData});
     if (line = $(`#watched-threads > [data-site-i-d='${siteID}'][data-full-i-d='${boardID}.${threadID}']`, ThreadWatcher.dialog)) {

@@ -405,11 +405,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     reader.onload = (e) => {
       try {
         Settings.loadSettings(dict.json(e.target.result), (err) => {
-          if (err) {
-            output.textContent = 'Import failed due to an error.';
-          } else if (confirm('Import successful. Reload now?')) {
-            window.location.reload();
-          }
+          if (err) output.textContent = 'Import failed due to an error.';
+          else if (confirm('Import successful. Reload now?')) window.location.reload();
         });
       } catch (err) {
         output.textContent = 'Import failed due to an error.';
@@ -459,11 +456,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
   reset() {
     if (confirm('Your current settings will be entirely wiped, are you sure?')) {
       $.clear((err) => {
-        if (err) {
-          $('.imp-exp-result').textContent = 'Import failed due to an error.';
-        } else if (confirm('Reset successful. Reload now?')) {
-          window.location.reload();
-        }
+        if (err) $('.imp-exp-result').textContent = 'Import failed due to an error.';
+        else if (confirm('Reset successful. Reload now?')) window.location.reload();
       });
     }
   },

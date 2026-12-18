@@ -70,10 +70,9 @@ var ReplyPruning = {
 
     if (this.isSticky) {
       ReplyPruning.active = (ReplyPruning.inputs.enabled.checked = true);
-      if (QuoteThreading.input) {
+      if (QuoteThreading.input)
         // Disable Quote Threading for this thread but don't save the setting.
         Conf['Thread Quotes'] = (QuoteThreading.input.checked = false);
-      }
     }
 
     this.posts.forEach((post) => {
@@ -86,9 +85,8 @@ var ReplyPruning = {
     // If we're linked to a post that we would hide, don't hide the posts in the first place.
     let middle = this.posts.keys.indexOf(location.hash.slice(2));
     if (ReplyPruning.active && /^#p\d+$/.test(location.hash) &&
-      (1 <= middle && middle < 1 + Math.max(ReplyPruning.total - +Conf["Max Replies"], 0))) {
-      ReplyPruning.active = (ReplyPruning.inputs.enabled.checked = false);
-    }
+      (1 <= middle && middle < 1 + Math.max(ReplyPruning.total - +Conf["Max Replies"], 0)))
+        ReplyPruning.active = (ReplyPruning.inputs.enabled.checked = false);
 
     $.after(this.OP.nodes.root, ReplyPruning.summary);
 

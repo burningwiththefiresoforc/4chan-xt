@@ -153,9 +153,8 @@ var Index = {
     $.on(this.selectSort, 'change', this.cb.sort);
     $.on(this.selectSize, 'change', $.cb.value);
     $.on(this.selectSize, 'change', this.cb.size);
-    for (var select of [this.selectMode, this.selectSize]) {
+    for (var select of [this.selectMode, this.selectSize])
       select.value = Conf[select.name];
-    }
     this.selectRev.checked = /-rev$/.test(Index.currentSort);
     this.selectSort.value  = Index.currentSort.replace(/-rev$/, '');
 
@@ -326,7 +325,8 @@ var Index = {
     },
 
     sort() {
-      const value = Index.selectRev.checked ? Index.selectSort.value + "-rev" : Index.selectSort.value;
+      const value = Index.selectRev.checked
+        ? Index.selectSort.value + "-rev" : Index.selectSort.value;
       Index.pushState({sort: value});
       Index.pageLoad(false);
     },
@@ -501,11 +501,8 @@ var Index = {
     let pageBeforeSearch = history.state?.oldpage;
     if ((search != null) && (search !== Index.search)) {
       state.page = search ? 1 : (pageBeforeSearch || 1);
-      if (!search) {
-        pageBeforeSearch = undefined;
-      } else if (!Index.search) {
-        pageBeforeSearch = Index.currentPage;
-      }
+      if (!search) pageBeforeSearch = undefined;
+      else if (!Index.search) pageBeforeSearch = Index.currentPage;
     }
     Index.setState(state);
     const pathname = Index.currentPage === 1 ? `/${g.BOARD}/` : `/${g.BOARD}/${Index.currentPage}`;
@@ -703,11 +700,8 @@ var Index = {
     }
 
     try {
-      if (this.status === 200) {
-        Index.parse(this.response);
-      } else if (this.status === 304) {
-        Index.pageLoad();
-      }
+      if (this.status === 200) Index.parse(this.response);
+      else if (this.status === 304) Index.pageLoad();
     } catch (error) {
       c.error(`Index failure: ${error.message}`, error.stack);
       Notice.finish(notice, 'error', 'Index refresh failed.');
@@ -748,9 +742,8 @@ var Index = {
       obj.isOnTop  = results.top;
       obj.isHidden = results.hide || ThreadHiding.isHidden(obj.boardID, obj.threadID);
       if (data.last_replies) {
-        for (var reply of data.last_replies) {
+        for (var reply of data.last_replies)
           Index.replyData[`${g.BOARD}.${reply.no}`] = reply;
-        }
       }
     }
     if (Index.liveThreadData[0]) g.SITE.Build.spoilerRange[g.BOARD.ID] = Index.liveThreadData[0].custom_spoiler;
@@ -937,9 +930,7 @@ var Index = {
           return thread.omitted_posts && thread.last_replies?.length ? thread.last_replies[0] : thread;
         };
         var lastlongD = dict();
-        for (var thread of liveThreadData) {
-          lastlongD[thread.no] = lastlong(thread).no;
-        }
+        for (var thread of liveThreadData) lastlongD[thread.no] = lastlong(thread).no;
         return byData((a, b) => lastlongD[b.no] - lastlongD[a.no]);
       case 'birth': return [...liveThreadIDs].sort((a, b) => b - a);
       case 'replycount': return byData((a, b) => b.replies - a.replies);
@@ -961,9 +952,8 @@ var Index = {
   sortOnTop(match) {
     const topThreads    = [];
     const bottomThreads = [];
-    for (var ID of Index.sortedThreadIDs) {
+    for (var ID of Index.sortedThreadIDs)
       (match(Index.parsedThreads[ID]) ? topThreads : bottomThreads).push(ID);
-    }
     Index.sortedThreadIDs = topThreads.concat(bottomThreads);
   },
 

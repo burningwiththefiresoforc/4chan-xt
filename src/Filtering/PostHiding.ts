@@ -178,11 +178,8 @@ var PostHiding = {
 
       if (!thisPost && !replies && !byId) return;
 
-      if (thisPost) {
-        PostHiding.hide(post, makeStub, replies, 'Hidden manually');
-      } else if (replies) {
-        PostHiding.hideRecursive(post, makeStub);
-      }
+      if (thisPost) PostHiding.hide(post, makeStub, replies, 'Hidden manually');
+      else if (replies) PostHiding.hideRecursive(post, makeStub);
       if (byId) {
         const msg = `Hidden because of poster ID ${post.info.uniqueID}`;
         g.posts.forEach((p) => {
@@ -225,9 +222,7 @@ var PostHiding = {
           if (p.info.uniqueID === post.info.uniqueID && p !== post) {
             PostHiding.show(p, replies);
             const data = PostHiding.db.get({ boardID, threadID, postID });
-            if (data) {
-              PostHiding.saveHiddenState(post, !(thisPost && replies), !thisPost, data.makeStub, !replies, byId);
-            }
+            if (data) PostHiding.saveHiddenState(post, !(thisPost && replies), !thisPost, data.makeStub, !replies, byId);
           }
         });
         const byIdState: Record<string, HideOptions> = PostHiding.posterIdDb.get({ boardID, threadID });
@@ -310,9 +305,8 @@ var PostHiding = {
 
     if (hideRecursively) PostHiding.hideRecursive(post, makeStub);
 
-    for (var quotelink of Get.allQuotelinksLinkingTo(post)) {
+    for (var quotelink of Get.allQuotelinksLinkingTo(post))
       $.addClass(quotelink, 'filtered');
-    }
 
     if (!makeStub) {
       post.nodes.root.hidden = true;
@@ -354,9 +348,8 @@ var PostHiding = {
       Recursive.apply(PostHiding.show, post, true);
       Recursive.rm(PostHiding.hide, post);
     }
-    for (var quotelink of Get.allQuotelinksLinkingTo(post)) {
+    for (var quotelink of Get.allQuotelinksLinkingTo(post))
       $.rmClass(quotelink, 'filtered');
-    }
   }
 };
 export default PostHiding;

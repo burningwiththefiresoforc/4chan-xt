@@ -276,9 +276,7 @@ export default class Post {
     let text = "";
     const nodes = $.X('.//br|.//text()', bq);
     let i = 0;
-    while ((node = nodes.snapshotItem(i++))) {
-      text += node.data || '\n';
-    }
+    while ((node = nodes.snapshotItem(i++))) { text += node.data || '\n'; }
     return text;
   }
 
@@ -473,10 +471,9 @@ export class PostClone extends Post {
     let file, fileRoots, key;
     this.origin = origin;
     this.context = context;
-    for (key of ['ID', 'postID', 'threadID', 'boardID', 'siteID', 'fullID', 'board', 'thread', 'info', 'quotes', 'isReply']) {
+    for (key of ['ID', 'postID', 'threadID', 'boardID', 'siteID', 'fullID', 'board', 'thread', 'info', 'quotes', 'isReply'])
       // Copy or point to the origin's key value.
       this[key] = this.origin[key];
-    }
 
     const { nodes } = this.origin;
     const root = contractThumb ? this.cloneWithoutVideo(nodes.root) : nodes.root.cloneNode(true);
