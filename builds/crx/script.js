@@ -343,36 +343,36 @@
       const base = ((_a = window).tb_settings ?? (_a.tb_settings = {}));
       (base.ajax ?? (base.ajax = {})).always_noko_replies = true;
     },
-    setupCaptcha: ({ recaptchaKey }) => {
-      const render = function () {
-        const { classList } = document.documentElement;
-        const container = document.querySelector('#qr .captcha-container');
-        container.dataset.widgetID = window.grecaptcha.render(container, {
-          sitekey: recaptchaKey,
-          theme: classList.contains('tomorrow') || classList.contains('spooky') || classList.contains('dark-captcha') ? 'dark' : 'light',
-          callback(response) {
-            window.dispatchEvent(new CustomEvent('captcha:success', { detail: response }));
-          }
-        });
-      };
-      if (window.grecaptcha) {
-        render();
-      } else {
-        const cbNative = window.onRecaptchaLoaded;
-        window.onRecaptchaLoaded = function () {
-          render();
-          cbNative();
-        };
-        if (!document.head.querySelector('script[src^="https://www.google.com/recaptcha/api.js"]')) {
-          const script = document.createElement('script');
-          script.src = 'https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoaded&render=explicit';
-          document.head.appendChild(script);
-        }
-      }
-    },
-    resetCaptcha: () => {
-      window.grecaptcha.reset(document.querySelector('#qr .captcha-container').dataset.widgetID);
-    },
+    // setupCaptcha: ({ recaptchaKey }) => {
+    //   const render = function () {
+    //     const { classList } = document.documentElement;
+    //     const container = document.querySelector('#qr .captcha-container');
+    //     container.dataset.widgetID = (window as any).grecaptcha.render(container, {
+    //       sitekey: recaptchaKey,
+    //       theme: classList.contains('tomorrow') || classList.contains('spooky') || classList.contains('dark-captcha') ? 'dark' : 'light',
+    //       callback(response) {
+    //         window.dispatchEvent(new CustomEvent('captcha:success', { detail: response }));
+    //       }
+    //     });
+    //   };
+    //   if ((window as any).grecaptcha) {
+    //     render();
+    //   } else {
+    //     const cbNative = (window as any).onRecaptchaLoaded;
+    //     (window as any).onRecaptchaLoaded = function () {
+    //       render();
+    //       cbNative();
+    //     };
+    //     if (!document.head.querySelector('script[src^="https://www.google.com/recaptcha/api.js"]')) {
+    //       const script = document.createElement('script');
+    //       script.src = 'https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoaded&render=explicit';
+    //       document.head.appendChild(script);
+    //     }
+    //   }
+    // },
+    // resetCaptcha: () => {
+    //   (window as any).grecaptcha.reset(document.querySelector<HTMLElement>('#qr .captcha-container').dataset.widgetID);
+    // },
     setupTCaptcha: ({ boardID, threadID, autoLoad }) => {
       const { TCaptcha } = window;
       TCaptcha.init(document.querySelector('#qr .captcha-container'), boardID, +threadID);
@@ -1179,14 +1179,13 @@
   const YoutubeW = 576, YoutubeH = 512;
 
   const toSvg = (data, w, h) => {
-    if (data.trimStart().startsWith('<svg')) {
+    if (data.trimStart().startsWith('<svg'))
       return data.replace(/fill="[^"]*"/g, 'fill="currentColor"');
-    } else if (data.trimStart().startsWith('<')) {
+    else if (data.trimStart().startsWith('<'))
       return `<svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 ${w} ${h}" fill="currentColor">${data}</svg>`;
-    } else {
+    else
       return `<svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 ${w} ${h}">` +
         `<path d="${data}" fill="currentColor"/></svg>`;
-    }
   };
   const icons = {
     image: toSvg(ImageSvg, ImageW, ImageH),
@@ -3675,9 +3674,8 @@ current-archive-text:"Archive"]
               const boards = parseBoards(line.match(/;boards:([^;]+)/)?.[1] || '*');
               const excludes = parseBoards(line.match(/;exclude:([^;]+)/)?.[1]) || dict();
               for (const board in boards) {
-                  if (!excludes[board] && !excludes[board.split('/')[0] + '/*']) {
+                  if (!excludes[board] && !excludes[board.split('/')[0] + '/*'])
                       CatalogLinks.externalList[board] = url;
-                  }
               }
           }
       },
@@ -3693,18 +3691,14 @@ current-archive-text:"Archive"]
       },
       catalog(board = g.BOARD) {
           let external, nativeCatalog;
-          if (Conf['External Catalog'] && (external = CatalogLinks.external(board))) {
+          if (Conf['External Catalog'] && (external = CatalogLinks.external(board)))
               return external;
-          }
-          else if (indexEnabledOn(board) && Conf[`Use ${meta.name} Catalog`]) {
+          else if (indexEnabledOn(board) && Conf[`Use ${meta.name} Catalog`])
               return CatalogLinks.jsonIndex(board, '#catalog');
-          }
-          else if (nativeCatalog = Get.url('catalog', board)) {
+          else if (nativeCatalog = Get.url('catalog', board))
               return nativeCatalog;
-          }
-          else {
+          else
               return CatalogLinks.external(board);
-          }
       },
       index: (board = g.BOARD) => indexEnabledOn(board)
           ? CatalogLinks.jsonIndex(board, '#index') : Get.url('index', board)
@@ -5188,13 +5182,12 @@ current-archive-text:"Archive"]
         Volume.setup(el);
         ImageExpand.setupVideoCB(post);
       }
-      if (!isVideo) {
+      if (!isVideo)
         $.asap((() => el.naturalHeight), () => ImageExpand.completeExpand(post));
-      } else if (el.readyState >= el.HAVE_METADATA) {
+      else if (el.readyState >= el.HAVE_METADATA)
         ImageExpand.completeExpand(post);
-      } else {
+      else
         $.on(el, 'loadedmetadata', () => ImageExpand.completeExpand(post));
-      }
       if (Conf['Enable sound posts'] && Conf['Allow Sound'])
         Sound.setupSoundpost(el, file);
       if (Conf['Image Media Controls']) {
@@ -6000,11 +5993,10 @@ current-archive-text:"Archive"]
       g.posts?.forEach((post) => {
         const postEl = post.nodes.root;
         let isReply = false;
-        if ($.hasClass(postEl, 'quotesYou')) {
+        if ($.hasClass(postEl, 'quotesYou'))
           isReply = true;
-        } else if (!$.hasClass(postEl, 'yourPost')) {
+        else if (!$.hasClass(postEl, 'yourPost'))
           return;
-        }
         const postPosition = postEl.getBoundingClientRect();
         newMarkers.set(`${post.boardID}.${post.ID}`, {
           classList: `post-scroll-marker ${isReply ? 'reply' : 'you'}-scroll-marker`,
@@ -6653,8 +6645,7 @@ current-archive-text:"Archive"]
               const titleCount = count || !Conf['Hide Unread Count at (0)'] ? `(${count}) ` : '';
               const titleDead = Unread.thread.isDead
                   ? Unread.title.replace('-', (Unread.thread.isArchived
-                      ? '- Archived -' : '- 404 -'))
-                  : Unread.title;
+                      ? '- Archived -' : '- 404 -')) : Unread.title;
               d.title = `${titleQuotingYou}${titleCount}${titleDead}`;
           }
           Unread.saveThreadWatcherCount();
@@ -7428,9 +7419,8 @@ current-archive-text:"Archive"]
               return;
           const wasVisible = !!UnreadIndex.hr[thread.fullID]?.parentNode;
           UnreadIndex.update(thread);
-          if (Conf['Scroll to Last Read Post'] && (e.type === 'PostsInserted') && !wasVisible && UnreadIndex.hr[thread.fullID]?.parentNode) {
+          if (Conf['Scroll to Last Read Post'] && (e.type === 'PostsInserted') && !wasVisible && UnreadIndex.hr[thread.fullID]?.parentNode)
               Header.scrollToIfNeeded(UnreadIndex.hr[thread.fullID], true);
-          }
       },
       sync() {
           g.threads.forEach((thread) => {
@@ -7453,19 +7443,16 @@ current-archive-text:"Archive"]
           thread.posts.forEach((post) => {
               if (post.isReply && thread.nodes.root.contains(post.nodes.root)) {
                   repliesShown++;
-                  if (post.ID <= lastReadPost) {
+                  if (post.ID <= lastReadPost)
                       repliesRead++;
-                  }
-                  else if ((!firstUnread || (post.ID < firstUnread.ID)) && !post.isHidden && !QuoteYou.isYou(post)) {
+                  else if ((!firstUnread || (post.ID < firstUnread.ID)) && !post.isHidden && !QuoteYou.isYou(post))
                       firstUnread = post;
-                  }
               }
           });
           let hr = UnreadIndex.hr[thread.fullID];
           if (firstUnread && (repliesRead || ((lastReadPost === thread.OP.ID) && (!$(g.SITE.selectors.summary, thread.nodes.root) || thread.ID in ExpandThread.statuses)))) {
-              if (!hr) {
+              if (!hr)
                   hr = (UnreadIndex.hr[thread.fullID] = $.el('hr', { className: 'unread-line' }));
-              }
               $.before(firstUnread.nodes.root, hr);
           }
           else {
@@ -7536,12 +7523,10 @@ current-archive-text:"Archive"]
           $.on(this.closeButton, 'click', this.toggleWatcher);
           this.menu.addHeaderMenuEntry();
           $.onExists(doc, 'body', this.addDialog);
-          if (g.VIEW === 'index') {
+          if (g.VIEW === 'index')
               $.on(d, 'IndexUpdate', this.cb.onIndexUpdate);
-          }
-          else if (g.VIEW === 'thread') {
+          else if (g.VIEW === 'thread')
               $.on(d, 'ThreadUpdate', this.cb.onThreadRefresh);
-          }
           if (Conf['Fixed Thread Watcher'])
               $.addClass(doc, 'fixed-watcher');
           if (!Conf['Persistent Thread Watcher']) {
@@ -8000,15 +7985,12 @@ current-archive-text:"Archive"]
           }
           else if (this.status === 404) {
               const archiveURL = g.sites[siteID]?.urls.archivedThreadJSON?.({ siteID, boardID, threadID });
-              if (!isArchiveURL && archiveURL) {
+              if (!isArchiveURL && archiveURL)
                   ThreadWatcher.fetch(archiveURL, { siteID, force }, [thread, true], ThreadWatcher.parseStatus);
-              }
-              else if (site.mayLackJSON && (data.last == null)) {
+              else if (site.mayLackJSON && (data.last == null))
                   ThreadWatcher.update(siteID, boardID, threadID, { last: -1 });
-              }
-              else {
+              else
                   ThreadWatcher.update(siteID, boardID, threadID, { isDead: true });
-              }
           }
       },
       getAll(groupByBoard) {
@@ -8105,12 +8087,10 @@ current-archive-text:"Archive"]
                   prefix = siteID.slice(0, len);
                   var conflicts2 = [];
                   for (var siteID2 of conflicts) {
-                      if (siteID2.slice(0, len) === prefix) {
+                      if (siteID2.slice(0, len) === prefix)
                           conflicts2.push(siteID2);
-                      }
-                      else if (prefixes[siteID2].length < len) {
+                      else if (prefixes[siteID2].length < len)
                           prefixes[siteID2] = siteID2.slice(0, len);
-                      }
                   }
                   conflicts = conflicts2;
               }
@@ -8234,12 +8214,10 @@ current-archive-text:"Archive"]
           ThreadWatcher.db.set({ boardID, threadID, val: oldData }, cb);
           ThreadWatcher.refresh(manual);
           const thread = { siteID: g.SITE.ID, boardID, threadID, data, force: true };
-          if (Conf['Show Page'] && !data.isDead) {
+          if (Conf['Show Page'] && !data.isDead)
               ThreadWatcher.fetchBoard([thread]);
-          }
-          else if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count']) {
+          else if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count'])
               ThreadWatcher.fetchStatus(thread);
-          }
       },
       rm(siteID, boardID, threadID, cb, manual) {
           ThreadWatcher.db.delete({ siteID, boardID, threadID }, cb);
@@ -8598,9 +8576,8 @@ current-archive-text:"Archive"]
               : g.SITE.Build.summaryText('-', ReplyPruning.total, ReplyPruning.totalFiles);
           ReplyPruning.summary.hidden = (ReplyPruning.total <= +Conf["Max Replies"]);
           // Maintain position in thread when posts are added/removed above
-          if ((hidden1 !== hidden2) && ((boardTop = Header.getTopOf($('.board'))) < 0)) {
+          if ((hidden1 !== hidden2) && ((boardTop = Header.getTopOf($('.board'))) < 0))
               window.scrollBy(0, Math.max(d.body.clientHeight - oldPos, window.scrollY + boardTop) - window.scrollY);
-          }
       }
   };
 
@@ -14519,12 +14496,10 @@ svg.icon {
           return tokens;
       },
       bindFileButtons(container) {
-          for (const a of $$('.download-button', container)) {
+          for (const a of $$('.download-button', container))
               $.on(a, 'click', ImageCommon.download);
-          }
-          for (const a of $$('.quick-filter-md5', container)) {
+          for (const a of $$('.quick-filter-md5', container))
               $.on(a, 'click', Filter.quickFilterMD5);
-          }
       },
       format(formatString, post, outputNode) {
           const tokens = FileInfoFormat.getTokens(formatString);
@@ -15735,9 +15710,8 @@ svg.icon {
         $.one(d, '4chanXInitFinished', this.ready);
         $.on(d, 'IndexRefreshInternal', () => g.posts.forEach((post) => {
           for (post of [post, ...post.clones]) {
-            for (const embed of post.nodes.embedlinks) {
+            for (const embed of post.nodes.embedlinks)
               Embedding.cb.catalogRemove.call(embed);
-            }
           }
         }));
       }
@@ -15815,10 +15789,9 @@ svg.icon {
       $.on(embed, 'click', Embedding.cb.click);
       $.after(link, [$.tn(' '), embed]);
       post.nodes.embedlinks.push(embed);
-      if (Conf['Auto-embed'] && !Conf['Floating Embeds'] && !post.isFetchedQuote) {
+      if (Conf['Auto-embed'] && !Conf['Floating Embeds'] && !post.isFetchedQuote)
         $.hasClass(doc, 'catalog-mode')
           ? $.addClass(embed, 'embed-removed') : Embedding.cb.toggle.call(embed);
-      }
     },
     ready() {
       if (!PageReady.isThisPageLegit())
@@ -16487,11 +16460,10 @@ svg.icon {
       if (req.status === 304)
         ThreadUpdater.set('status', '');
       ThreadUpdater.setInterval();
-      if (!req.status) {
+      if (!req.status)
         ThreadUpdater.set('status', 'Connection Error', 'warning');
-      } else if (req.status !== 304) {
+      else if (req.status !== 304)
         ThreadUpdater.set('status', `${req.statusText} (${req.status})`, 'warning');
-      }
     },
     setInterval() {
       clearTimeout(ThreadUpdater.timeoutID);
@@ -16656,12 +16628,10 @@ svg.icon {
         }
         $.event('PostsInserted', null, ThreadUpdater.root);
         if (scroll) {
-          if (Conf['Bottom Scroll']) {
+          if (Conf['Bottom Scroll'])
             window.scrollTo(0, d.body.clientHeight);
-          } else {
-            if (firstPost)
-              Header.scrollTo(firstPost);
-          }
+          else if (firstPost)
+            Header.scrollTo(firstPost);
         }
       }
       // Update IP count in original post form.
@@ -19439,12 +19409,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         $.get('hiddenThreads', dict(), ({ hiddenThreads }) => {
           if ($.hasStorage && (g.SITE.software === 'yotsuba')) {
             let boardID;
-            for (boardID in hiddenThreads['4chan.org']?.boards) {
+            for (boardID in hiddenThreads['4chan.org']?.boards)
               localStorage.removeItem(`4chan-hide-t-${boardID}`);
-            }
-            for (boardID in hiddenThreads.boards) {
+            for (boardID in hiddenThreads.boards)
               localStorage.removeItem(`4chan-hide-t-${boardID}`);
-            }
           }
           $.delete(['hiddenThreads', 'hiddenPosts']);
         });
@@ -19551,11 +19519,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       const changes = dict();
       const set = (key, value) => data[key] = (changes[key] = value);
       // XXX https://github.com/greasemonkey/greasemonkey/issues/2600
-      if (corrupted = (version[0] === '"')) {
+      if (corrupted = (version[0] === '"'))
         try {
           version = JSON.parse(version);
         } catch (error) { }
-      }
       if (corrupted) {
         for (key in data) {
           val = data[key];
@@ -20526,9 +20493,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       ready() {
           const banner = $(".boardBanner");
           const { children } = banner;
-          if ((g.VIEW === 'thread') && Conf['Remove Thread Excerpt']) {
+          if ((g.VIEW === 'thread') && Conf['Remove Thread Excerpt'])
               Banner.setTitle(children[1].textContent);
-          }
           children[0].title = "Click to change";
           $.on(children[0], 'click', Banner.cb.toggle);
           if (Conf['Custom Board Titles']) {
@@ -20558,9 +20524,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       },
       cb: {
           toggle() {
-              if (!Banner.choices?.length) {
+              if (!Banner.choices?.length)
                   Banner.choices = Conf.knownBanners.split(',');
-              }
               const i = Math.floor(Banner.choices.length * Math.random());
               const banner = Banner.choices.splice(i, 1);
               $('img', this.parentNode).src = `//s.4cdn.org/image/title/${banner}`;
@@ -20609,9 +20574,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           const { className } = child;
           child.title = `Ctrl/\u2318+click to edit board ${className.slice(5).toLowerCase()}`;
           child.spellcheck = false;
-          for (const event of ['click', 'keydown', 'blur']) {
+          for (const event of ['click', 'keydown', 'blur'])
               $.on(child, event, Banner.cb[event]);
-          }
           let data = Banner.db.get({ boardID: g.BOARD.ID, threadID: className });
           if (data) {
               if (Conf['Persistent Custom Board Titles'] || (data.orig === child.textContent)) {
@@ -20702,9 +20666,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               const iterable = $$('.prettyprint', this.nodes.comment);
               for (let i = 0; i < iterable.length; i++) {
                   var pre = iterable[i];
-                  if (!$.hasClass(pre, 'prettyprinted')) {
+                  if (!$.hasClass(pre, 'prettyprinted'))
                       $.event('prettyprint', { ID: this.fullID, i, html: pre.innerHTML }, window);
-                  }
               }
           });
       },
@@ -23419,12 +23382,10 @@ $\
               });
           }
           let error;
-          if (!(errors instanceof Array)) {
+          if (!(errors instanceof Array))
               error = errors;
-          }
-          else if (errors.length === 1) {
+          else if (errors.length === 1)
               error = errors[0];
-          }
           if (error) {
               new Notice('error', Main.parseError(error, Main.reportLink([error])), 15);
               return;

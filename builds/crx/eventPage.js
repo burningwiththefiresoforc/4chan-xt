@@ -97,36 +97,36 @@ const PageContextFunctions = {
     const base = ((_a = window).tb_settings ?? (_a.tb_settings = {}));
     (base.ajax ?? (base.ajax = {})).always_noko_replies = true;
   },
-  setupCaptcha: ({ recaptchaKey }) => {
-    const render = function () {
-      const { classList } = document.documentElement;
-      const container = document.querySelector('#qr .captcha-container');
-      container.dataset.widgetID = window.grecaptcha.render(container, {
-        sitekey: recaptchaKey,
-        theme: classList.contains('tomorrow') || classList.contains('spooky') || classList.contains('dark-captcha') ? 'dark' : 'light',
-        callback(response) {
-          window.dispatchEvent(new CustomEvent('captcha:success', { detail: response }));
-        }
-      });
-    };
-    if (window.grecaptcha) {
-      render();
-    } else {
-      const cbNative = window.onRecaptchaLoaded;
-      window.onRecaptchaLoaded = function () {
-        render();
-        cbNative();
-      };
-      if (!document.head.querySelector('script[src^="https://www.google.com/recaptcha/api.js"]')) {
-        const script = document.createElement('script');
-        script.src = 'https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoaded&render=explicit';
-        document.head.appendChild(script);
-      }
-    }
-  },
-  resetCaptcha: () => {
-    window.grecaptcha.reset(document.querySelector('#qr .captcha-container').dataset.widgetID);
-  },
+  // setupCaptcha: ({ recaptchaKey }) => {
+  //   const render = function () {
+  //     const { classList } = document.documentElement;
+  //     const container = document.querySelector('#qr .captcha-container');
+  //     container.dataset.widgetID = (window as any).grecaptcha.render(container, {
+  //       sitekey: recaptchaKey,
+  //       theme: classList.contains('tomorrow') || classList.contains('spooky') || classList.contains('dark-captcha') ? 'dark' : 'light',
+  //       callback(response) {
+  //         window.dispatchEvent(new CustomEvent('captcha:success', { detail: response }));
+  //       }
+  //     });
+  //   };
+  //   if ((window as any).grecaptcha) {
+  //     render();
+  //   } else {
+  //     const cbNative = (window as any).onRecaptchaLoaded;
+  //     (window as any).onRecaptchaLoaded = function () {
+  //       render();
+  //       cbNative();
+  //     };
+  //     if (!document.head.querySelector('script[src^="https://www.google.com/recaptcha/api.js"]')) {
+  //       const script = document.createElement('script');
+  //       script.src = 'https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoaded&render=explicit';
+  //       document.head.appendChild(script);
+  //     }
+  //   }
+  // },
+  // resetCaptcha: () => {
+  //   (window as any).grecaptcha.reset(document.querySelector<HTMLElement>('#qr .captcha-container').dataset.widgetID);
+  // },
   setupTCaptcha: ({ boardID, threadID, autoLoad }) => {
     const { TCaptcha } = window;
     TCaptcha.init(document.querySelector('#qr .captcha-container'), boardID, +threadID);
