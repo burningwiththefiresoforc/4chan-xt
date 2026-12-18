@@ -1280,9 +1280,8 @@
           this.el.style.opacity = 0;
           this.setType(type);
           this.el.firstElementChild.addEventListener('click', this.close);
-          if (typeof content === 'string') {
+          if (typeof content === 'string')
               content = document.createTextNode(content);
-          }
           this.el.lastElementChild.appendChild(content);
           ready(this.add);
       }
@@ -1700,12 +1699,10 @@
       if (!Redirect.data)
         Redirect.init();
       const url = Redirect.to(dest, data);
-      if (url && (Redirect.securityCheck(url) ||
-        confirm(`Redirect to ${url}?\n\nYour connection will not be encrypted.`))) {
+      if (url && (Redirect.securityCheck(url) || confirm(`Redirect to ${url}?\n\nYour connection will not be encrypted.`)))
         return location.replace(url);
-      } else if (alternative) {
+      else if (alternative)
         return location.replace(alternative);
-      }
     }
   };
 
@@ -1791,9 +1788,8 @@
     }
     push(key, data) {
       key = `${key}`;
-      if (!this[key]) {
+      if (!this[key])
         this.keys.push(key);
-      }
       this[key] = data;
     }
     insert(key, data, compare = (lastKey, key) => (+lastKey) < (+key)) {
@@ -3561,9 +3557,8 @@ current-archive-text:"Archive"]
               const site = g.sites[siteID];
               if (siteID.slice(0, siteFilter.length) === siteFilter) {
                   if (['nsfw', 'sfw'].includes(boardID)) {
-                      for (const boardID2 of site.sfwBoards?.(boardID === 'sfw') || []) {
+                      for (const boardID2 of site.sfwBoards?.(boardID === 'sfw') || [])
                           boards[`${siteID}/${boardID2}`] = true;
-                      }
                   }
                   else {
                       boards[`${siteID}/${encodeURIComponent(boardID)}`] = true;
@@ -3944,10 +3939,10 @@ current-archive-text:"Archive"]
           screenWidth,
           isTouching
       };
+      const barHeight = Header.bar.getBoundingClientRect().height;
       [o.topBorder, o.bottomBorder] = Conf['Header auto-hide'] || !Conf['Fixed Header']
           ? [0, 0] : Conf['Bottom Header']
-          ? [0, Header.bar.getBoundingClientRect().height]
-          : [Header.bar.getBoundingClientRect().height, 0];
+          ? [0, barHeight] : [barHeight, 0];
       if (isTouching) {
           o.identifier = e.identifier;
           o.move = touchmove.bind(o);
@@ -4337,9 +4332,8 @@ current-archive-text:"Archive"]
         });
         if (['catalog', 'archive'].includes(g.VIEW) && (urlV = Get.url(g.VIEW, { siteID: '4chan.org', boardID })))
           a.href = urlV;
-        if ((a.hostname === location.hostname) && (boardID === g.BOARD.ID)) {
+        if ((a.hostname === location.hostname) && (boardID === g.BOARD.ID))
           a.className = 'current';
-        }
       }
       a.textContent = /-title/.test(t) || (/-replace/.test(t) && (a.hostname === location.hostname) && (boardID === g.BOARD.ID))
         ? a.title || a.textContent : /-full/.test(t)
@@ -4358,23 +4352,20 @@ current-archive-text:"Archive"]
       }
       if (Conf['JSON Index'] && indexOptions) {
         a.dataset.indexOptions = indexOptions;
-        if (a.hostname === 'boards.4chan.org' && a.pathname.split('/')[2] === '') {
+        if (a.hostname === 'boards.4chan.org' && a.pathname.split('/')[2] === '')
           a.href += (a.hash ? '/' : '#') + indexOptions;
-        }
       }
       if (/-archive/.test(t)) {
-        if (href = Redirect.to('board', { boardID })) {
+        if (href = Redirect.to('board', { boardID }))
           a.href = href;
-        } else {
+        else
           return a.firstChild; // Its text node.
-        }
       }
       if (/-expired/.test(t)) {
-        if (BoardConfig.isArchived(boardID)) {
+        if (BoardConfig.isArchived(boardID))
           a.href = `//boards.4chan.org/${boardID}/archive`;
-        } else {
+        else
           return a.firstChild; // Its text node.
-        }
       }
       if (/-nt/.test(t)) {
         a.target = '_blank';
@@ -4561,11 +4552,11 @@ current-archive-text:"Archive"]
       if (!window.Notification || !Conf['Desktop Notifications'])
         return;
       let notice;
-      switch (Notification.permission) {
-        case 'granted':
-          Header.areNotificationsEnabled = true;
-          return;
-        case 'denied': return; // requestPermission doesn't work if status is 'denied', but it'll still work if status is 'default'.
+      if (Notification.permission === 'denied')
+        return; // requestPermission doesn't work if status is 'denied', but it'll still work if status is 'default'.
+      if (Notification.permission === 'granted') {
+        Header.areNotificationsEnabled = true;
+        return;
       }
       const el = $.el('span', { innerHTML: `${meta.name} needs your permission to show desktop notifications. ` +
           `[<a href=\"${E(meta.upstreamFaq)}#why-is-4chan-x-asking-for-permission-to-show-desktop-notifications\" target=\"_blank\">FAQ</a>]` +
@@ -5710,10 +5701,9 @@ current-archive-text:"Archive"]
       let file, fileRoots, key;
       this.origin = origin;
       this.context = context;
-      for (key of ['ID', 'postID', 'threadID', 'boardID', 'siteID', 'fullID', 'board', 'thread', 'info', 'quotes', 'isReply']) {
+      for (key of ['ID', 'postID', 'threadID', 'boardID', 'siteID', 'fullID', 'board', 'thread', 'info', 'quotes', 'isReply'])
         // Copy or point to the origin's key value.
         this[key] = this.origin[key];
-      }
       const { nodes } = this.origin;
       const root = contractThumb ? this.cloneWithoutVideo(nodes.root) : nodes.root.cloneNode(true);
       for (var node of [root, ...$$('[id]', root)])
@@ -6719,9 +6709,8 @@ current-archive-text:"Archive"]
       for (var quote of this.quotes) {
         const obj = Recursive.recursives.get(quote);
         if (obj) {
-          for (var i = 0; i < obj.recursives.length; i++) {
+          for (var i = 0; i < obj.recursives.length; i++)
             obj.recursives[i](this, ...obj.args[i]);
-          }
         }
       }
     },
@@ -6904,11 +6893,10 @@ current-archive-text:"Archive"]
         const { post } = PostHiding.menu;
         if (!thisPost && !replies && !byId)
           return;
-        if (thisPost) {
+        if (thisPost)
           PostHiding.hide(post, makeStub, replies, 'Hidden manually');
-        } else if (replies) {
+        else if (replies)
           PostHiding.hideRecursive(post, makeStub);
-        }
         if (byId) {
           const msg = `Hidden because of poster ID ${post.info.uniqueID}`;
           g.posts.forEach((p) => {
@@ -6946,9 +6934,8 @@ current-archive-text:"Archive"]
             if (p.info.uniqueID === post.info.uniqueID && p !== post) {
               PostHiding.show(p, replies);
               const data = PostHiding.db.get({ boardID, threadID, postID });
-              if (data) {
+              if (data)
                 PostHiding.saveHiddenState(post, !(thisPost && replies), !thisPost, data.makeStub, !replies, byId);
-              }
             }
           });
           const byIdState = PostHiding.posterIdDb.get({ boardID, threadID });
@@ -7014,9 +7001,8 @@ current-archive-text:"Archive"]
       post.isHidden = true;
       if (hideRecursively)
         PostHiding.hideRecursive(post, makeStub);
-      for (var quotelink of Get.allQuotelinksLinkingTo(post)) {
+      for (var quotelink of Get.allQuotelinksLinkingTo(post))
         $.addClass(quotelink, 'filtered');
-      }
       if (!makeStub) {
         post.nodes.root.hidden = true;
         return;
@@ -7054,9 +7040,8 @@ current-archive-text:"Archive"]
         Recursive.apply(PostHiding.show, post, true);
         Recursive.rm(PostHiding.hide, post);
       }
-      for (var quotelink of Get.allQuotelinksLinkingTo(post)) {
+      for (var quotelink of Get.allQuotelinksLinkingTo(post))
         $.rmClass(quotelink, 'filtered');
-      }
     }
   };
 
@@ -7779,12 +7764,9 @@ current-archive-text:"Archive"]
                   return;
               this.finished = true;
               ThreadWatcher.fetched++;
-              if (ThreadWatcher.fetched === ThreadWatcher.requests.length) {
-                  ThreadWatcher.clearRequests();
-              }
-              else {
-                  ThreadWatcher.status.textContent = `${Math.round((ThreadWatcher.fetched / ThreadWatcher.requests.length) * 100)}%`;
-              }
+              ThreadWatcher.fetched === ThreadWatcher.requests.length
+                  ? ThreadWatcher.clearRequests()
+                  : (ThreadWatcher.status.textContent = `${Math.round((ThreadWatcher.fetched / ThreadWatcher.requests.length) * 100)}%`);
               cb.apply(this, args);
           };
           const ajax = siteID === g.SITE.ID ? $.ajax : CrossOrigin.ajax;
@@ -7841,8 +7823,7 @@ current-archive-text:"Archive"]
       },
       buttonFetchAll() {
           ThreadWatcher.syncing || ThreadWatcher.requests.length
-              ? ThreadWatcher.abort()
-              : ThreadWatcher.fetchAllStatus();
+              ? ThreadWatcher.abort() : ThreadWatcher.fetchAllStatus();
       },
       fetchAllStatus(interval = 0) {
           ThreadWatcher.status.textContent = '...';
@@ -8194,9 +8175,8 @@ current-archive-text:"Archive"]
           let n = 0;
           for (key in newData) {
               val = newData[key];
-              if (data[key] !== val) {
+              if (data[key] !== val)
                   n++;
-              }
           }
           if (!n)
               return;
@@ -8542,10 +8522,9 @@ current-archive-text:"Archive"]
           ReplyPruning.thread = this;
           if (this.isSticky) {
               ReplyPruning.active = (ReplyPruning.inputs.enabled.checked = true);
-              if (QuoteThreading.input) {
+              if (QuoteThreading.input)
                   // Disable Quote Threading for this thread but don't save the setting.
                   Conf['Thread Quotes'] = (QuoteThreading.input.checked = false);
-              }
           }
           this.posts.forEach((post) => {
               if (post.isReply) {
@@ -8557,9 +8536,8 @@ current-archive-text:"Archive"]
           // If we're linked to a post that we would hide, don't hide the posts in the first place.
           let middle = this.posts.keys.indexOf(location.hash.slice(2));
           if (ReplyPruning.active && /^#p\d+$/.test(location.hash) &&
-              (1 <= middle && middle < 1 + Math.max(ReplyPruning.total - +Conf["Max Replies"], 0))) {
+              (1 <= middle && middle < 1 + Math.max(ReplyPruning.total - +Conf["Max Replies"], 0)))
               ReplyPruning.active = (ReplyPruning.inputs.enabled.checked = false);
-          }
           $.after(this.OP.nodes.root, ReplyPruning.summary);
           $.on(ReplyPruning.inputs.enabled, 'change', ReplyPruning.update);
           $.on(ReplyPruning.inputs.replies, 'change', ReplyPruning.update);
@@ -9284,9 +9262,8 @@ current-archive-text:"Archive"]
           $.on(this.selectSort, 'change', this.cb.sort);
           $.on(this.selectSize, 'change', $.cb.value);
           $.on(this.selectSize, 'change', this.cb.size);
-          for (var select of [this.selectMode, this.selectSize]) {
+          for (var select of [this.selectMode, this.selectSize])
               select.value = Conf[select.name];
-          }
           this.selectRev.checked = /-rev$/.test(Index.currentSort);
           this.selectSort.value = Index.currentSort.replace(/-rev$/, '');
           // Last Long Reply options
@@ -9451,7 +9428,8 @@ current-archive-text:"Archive"]
               Index.pageLoad(false);
           },
           sort() {
-              const value = Index.selectRev.checked ? Index.selectSort.value + "-rev" : Index.selectSort.value;
+              const value = Index.selectRev.checked
+                  ? Index.selectSort.value + "-rev" : Index.selectSort.value;
               Index.pushState({ sort: value });
               Index.pageLoad(false);
           },
@@ -9621,12 +9599,10 @@ current-archive-text:"Archive"]
           let pageBeforeSearch = history.state?.oldpage;
           if ((search != null) && (search !== Index.search)) {
               state.page = search ? 1 : (pageBeforeSearch || 1);
-              if (!search) {
+              if (!search)
                   pageBeforeSearch = undefined;
-              }
-              else if (!Index.search) {
+              else if (!Index.search)
                   pageBeforeSearch = Index.currentPage;
-              }
           }
           Index.setState(state);
           const pathname = Index.currentPage === 1 ? `/${g.BOARD}/` : `/${g.BOARD}/${Index.currentPage}`;
@@ -9813,12 +9789,10 @@ current-archive-text:"Archive"]
               return;
           }
           try {
-              if (this.status === 200) {
+              if (this.status === 200)
                   Index.parse(this.response);
-              }
-              else if (this.status === 304) {
+              else if (this.status === 304)
                   Index.pageLoad();
-              }
           }
           catch (error) {
               c.error(`Index failure: ${error.message}`, error.stack);
@@ -9856,9 +9830,8 @@ current-archive-text:"Archive"]
               obj.isOnTop = results.top;
               obj.isHidden = results.hide || ThreadHiding.isHidden(obj.boardID, obj.threadID);
               if (data.last_replies) {
-                  for (var reply of data.last_replies) {
+                  for (var reply of data.last_replies)
                       Index.replyData[`${g.BOARD}.${reply.no}`] = reply;
-                  }
               }
           }
           if (Index.liveThreadData[0])
@@ -10049,9 +10022,8 @@ current-archive-text:"Archive"]
                           return thread.omitted_posts && thread.last_replies?.length ? thread.last_replies[0] : thread;
                       };
                       var lastlongD = dict();
-                      for (var thread of liveThreadData) {
+                      for (var thread of liveThreadData)
                           lastlongD[thread.no] = lastlong(thread).no;
-                      }
                       return byData((a, b) => lastlongD[b.no] - lastlongD[a.no]);
                   case 'birth': return [...liveThreadIDs].sort((a, b) => b - a);
                   case 'replycount': return byData((a, b) => b.replies - a.replies);
@@ -10077,9 +10049,8 @@ current-archive-text:"Archive"]
       sortOnTop(match) {
           const topThreads = [];
           const bottomThreads = [];
-          for (var ID of Index.sortedThreadIDs) {
+          for (var ID of Index.sortedThreadIDs)
               (match(Index.parsedThreads[ID]) ? topThreads : bottomThreads).push(ID);
-          }
           Index.sortedThreadIDs = topThreads.concat(bottomThreads);
       },
       buildIndex() {
@@ -10569,9 +10540,8 @@ current-archive-text:"Archive"]
           if (key === 'general') {
             const types = options.match(/(?:^|;)\s*type:([^;]*)/)?.[1].split(',')
               || ['subject', 'name', 'filename', 'comment'];
-            for (var type of types) {
+            for (var type of types)
               this.filters.get(type)?.push(filterObj) ?? this.filters.set(type, [filterObj]);
-            }
           } else {
             this.filters.get(key)?.push(filterObj) ?? this.filters.set(key, [filterObj]);
           }
@@ -10585,19 +10555,16 @@ current-archive-text:"Archive"]
         if (!filtersForType)
           continue;
         const map = new Map();
-        for (const filter of filtersForType) {
+        for (const filter of filtersForType)
           map.get(filter.regexp)?.push(filter) ?? map.set(filter.regexp, [filter]);
-        }
         this.filters.set(type, map);
       }
-      if (g.VIEW === 'catalog') {
-        Filter.catalog();
-      } else {
-        Callbacks.Post.push({
+      g.VIEW === 'catalog'
+        ? Filter.catalog()
+        : Callbacks.Post.push({
           name: 'Filter',
           cb: this.node
         });
-      }
     },
     test(post, hideable = true) {
       if (post.filterResults)
@@ -10610,9 +10577,8 @@ current-archive-text:"Archive"]
       let poster = false;
       let replies = false;
       let reasons;
-      if (QuoteYou.isYou(post)) {
+      if (QuoteYou.isYou(post))
         hideable = false;
-      }
       let mask = (post.isReply ? 2 : 1);
       mask = (mask | (post.file ? 4 : 8));
       const board = `${post.siteID}/${post.boardID}`;
@@ -10702,9 +10668,8 @@ current-archive-text:"Archive"]
             g.posts.forEach((p) => {
               if (p.info.uniqueID === this.info.uniqueID && p !== this) {
                 PostHiding.hide(p, stub, replies, reason);
-                if (replies) {
+                if (replies)
                   Recursive.applyAndAdd(PostHiding.hide, p, stub, undefined, `Hidden recursively from ${p.ID}`);
-                }
               }
             });
           }
@@ -10797,9 +10762,8 @@ current-archive-text:"Archive"]
       email: (post) => [post.info.email],
       subject: (post) => [post.info.subject || (post.isReply ? undefined : '')],
       comment: (post) => {
-        if (post.info.comment == null) {
+        if (post.info.comment == null)
           post.info.comment = g.sites[post.siteID]?.Build?.parseComment?.(post.info.commentHTML.innerHTML);
-        }
         return [post.info.comment];
       },
       flag: (post) => post.info.flag === undefined ? [] : [post.info.flag],
@@ -10858,16 +10822,14 @@ current-archive-text:"Archive"]
       const filter = files.map(f => `/${f.MD5}/`).join('\n');
       Filter.addFilter('MD5', filter);
       const origin = post.origin || post;
-      if (origin.isReply) {
+      if (origin.isReply)
         PostHiding.hide(origin, undefined, undefined, files.map(f => `Filtered MD5 ${f.MD5}`).join(' & '));
-      } else if (g.VIEW === 'index') {
+      else if (g.VIEW === 'index')
         ThreadHiding.hide(origin.thread);
-      }
       if (!Conf['MD5 Quick Filter Notifications']) {
         // feedback for when nothing gets hidden
-        if (post.nodes.post.getBoundingClientRect().height) {
+        if (post.nodes.post.getBoundingClientRect().height)
           new Notice('info', 'MD5 filtered.', 2);
-        }
         return;
       }
       let { notice } = Filter.quickFilterMD5;
@@ -10894,11 +10856,10 @@ current-archive-text:"Archive"]
       undo() {
         Filter.removeFilters('MD5', this.filters);
         for (var post of this.posts) {
-          if (post.isReply) {
+          if (post.isReply)
             PostHiding.show(post);
-          } else if (g.VIEW === 'index') {
+          else if (g.VIEW === 'index')
             ThreadHiding.show(post.thread);
-          }
         }
         this.close();
       }
@@ -16454,11 +16415,10 @@ svg.icon {
       if (audio.src !== source)
         audio.src = source;
       audio.volume = Math.max(.01, Math.min(+Conf.beepVolume, 1));
-      if (audio.paused) {
+      if (audio.paused)
         audio.play();
-      } else if (repeatIfPlaying) {
+      else if (repeatIfPlaying)
         $.one(audio, 'ended', ThreadUpdater.playBeep);
-      }
     },
     cb: {
       checkpost(e) {
@@ -16474,9 +16434,8 @@ svg.icon {
           return;
         // Reset the counter when we focus this tab.
         ThreadUpdater.outdateCount = 0;
-        if (ThreadUpdater.seconds > ThreadUpdater.interval) {
+        if (ThreadUpdater.seconds > ThreadUpdater.interval)
           ThreadUpdater.setInterval();
-        }
       },
       scrollBG: () => ThreadUpdater.scrollBG = Conf['Scroll BG'] ? () => true : () => !d.hidden,
       interval(e) {
@@ -16493,14 +16452,11 @@ svg.icon {
         switch (this.status) {
           case 200:
             ThreadUpdater.parse(this);
-            if (ThreadUpdater.thread.isArchived) {
-              return ThreadUpdater.kill();
-            } else {
-              return ThreadUpdater.setInterval();
-            }
+            return ThreadUpdater.thread.isArchived
+              ? ThreadUpdater.kill() : ThreadUpdater.setInterval();
           case 404:
             // XXX workaround for 4chan sending false 404s
-            $.ajax(g.SITE.urls.catalogJSON({ boardID: ThreadUpdater.thread.board.ID }), { onloadend() {
+            return $.ajax(g.SITE.urls.catalogJSON({ boardID: ThreadUpdater.thread.board.ID }), { onloadend() {
                 let confirmed = false;
                 if (this.status === 200) {
                   confirmed = true;
@@ -16513,11 +16469,7 @@ svg.icon {
                     }
                   }
                 }
-                if (confirmed) {
-                  ThreadUpdater.kill();
-                } else {
-                  ThreadUpdater.error(this);
-                }
+                confirmed ? ThreadUpdater.kill() : ThreadUpdater.error(this);
               } });
           default: ThreadUpdater.error(this);
         }
@@ -16580,11 +16532,7 @@ svg.icon {
       const el = ThreadUpdater[name];
       // Prevent the creation of a new DOM Node by setting the text node's data.
       let node = el.firstChild;
-      if (node) {
-        node.data = text;
-      } else {
-        el.textContent = text;
-      }
+      node ? (node.data = text) : (el.textContent = text);
       el.className = klass ?? (text === '' ? 'empty' : '');
     },
     timeout() {
@@ -16691,9 +16639,8 @@ svg.icon {
         if (d.hidden || !d.hasFocus()) {
           if (Conf['Beep Quoting You'] && (Unread.postsQuotingYou?.size > unreadQYCount)) {
             ThreadUpdater.playBeep();
-            if (Conf.Beep) {
+            if (Conf.Beep)
               ThreadUpdater.playBeep();
-            }
           } else if (Conf.Beep && (Unread.posts?.size > 0) && (unreadCount === 0)) {
             ThreadUpdater.playBeep();
           }
@@ -16864,9 +16811,8 @@ svg.icon {
       getOne() {
           let response = {};
           if (this.nodes.container) {
-              for (var key of ['t-response', 't-challenge']) {
+              for (var key of ['t-response', 't-challenge'])
                   response[key] = $(`[name='${key}']`, this.nodes.container).value;
-              }
           }
           let el = $('#t-msg, #t-task');
           if (!response['t-response'] && !(el && /Verification not required/i.test(el.textContent)))
@@ -17668,11 +17614,10 @@ svg.icon {
       // prevent errors
       if (threadID === 'new') {
         threadID = null;
-        if (g.BOARD.config.require_subject && !post.sub) {
+        if (g.BOARD.config.require_subject && !post.sub)
           err = 'New threads require a subject.';
-        } else if (!g.BOARD.config.text_only && !post.file) {
+        else if (!g.BOARD.config.text_only && !post.file)
           err = 'No file selected.';
-        }
       } else if (g.BOARD.threads.get(threadID).isClosed) {
         err = 'You can\'t reply to this thread anymore.';
       } else if (!post.com && !post.file) {
@@ -17793,11 +17738,10 @@ svg.icon {
         QR.errorCount = (QR.errorCount || 0) + 1;
         if (/captcha|verification/i.test(err.textContent)) {
           // Remove the obnoxious 4chan Pass ad.
-          if (/mistyped/i.test(err.textContent)) {
+          if (/mistyped/i.test(err.textContent))
             err = 'You mistyped the CAPTCHA, or the CAPTCHA malfunctioned.';
-          } else if (/expired/i.test(err.textContent)) {
+          else if (/expired/i.test(err.textContent))
             err = 'This CAPTCHA is no longer valid because it has expired.';
-          }
           // Do not auto post with a wrong captcha.
           QR.cooldown.auto = false;
         } else if (connErr) {
@@ -18298,14 +18242,13 @@ svg.icon {
         }
       },
       getPassword() {
-        let m;
-        if (QR.persona.pwd != null) {
+        let m = d.cookie.match(/4chan_pass=([^;]+)/);
+        if (QR.persona.pwd != null)
           return QR.persona.pwd;
-        } else if (m = d.cookie.match(/4chan_pass=([^;]+)/)) {
+        else if (m)
           return decodeURIComponent(m[1]);
-        } else {
+        else
           return '';
-        }
       },
       get(cb) {
         $.get('QR.persona', {}, ({ 'QR.persona': persona }) => cb(persona));
@@ -19591,11 +19534,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       reader.onload = (e) => {
         try {
           Settings.loadSettings(dict.json(e.target.result), (err) => {
-            if (err) {
+            if (err)
               output.textContent = 'Import failed due to an error.';
-            } else if (confirm('Import successful. Reload now?')) {
+            else if (confirm('Import successful. Reload now?'))
               window.location.reload();
-            }
           });
         } catch (err) {
           output.textContent = 'Import failed due to an error.';
@@ -19644,11 +19586,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     reset() {
       if (confirm('Your current settings will be entirely wiped, are you sure?')) {
         $.clear((err) => {
-          if (err) {
+          if (err)
             $('.imp-exp-result').textContent = 'Import failed due to an error.';
-          } else if (confirm('Reset successful. Reload now?')) {
+          else if (confirm('Reset successful. Reload now?'))
             window.location.reload();
-          }
         });
       }
     },
@@ -22289,12 +22230,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       shortFilename,
       spoilerThumb(boardID) {
         let spoilerRange = this.spoilerRange[boardID];
-        if (spoilerRange) {
+        return spoilerRange
           // Randomize the spoiler image.
-          return `${this.staticPath}spoiler-${boardID}${Math.floor(1 + (spoilerRange * Math.random()))}.png`;
-        } else {
-          return `${this.staticPath}spoiler.png`;
-        }
+          ? `${this.staticPath}spoiler-${boardID}${Math.floor(1 + (spoilerRange * Math.random()))}.png`
+          : `${this.staticPath}spoiler.png`;
       },
       sameThread: (boardID, threadID) => (g.VIEW === 'thread') && (g.BOARD.ID === boardID) && (g.THREADID === +threadID),
       threadURL(boardID, threadID) {
@@ -22491,14 +22430,11 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       },
       thread(thread, data, withReplies) {
         let root = thread.nodes.root;
-        if (root) {
-          $.rmAll(root);
-        } else {
-          thread.nodes.root = (root = $.el('div', {
+        root ? $.rmAll(root)
+          : (thread.nodes.root = (root = $.el('div', {
             className: 'thread',
             id: `t${data.no}`
-          }));
-        }
+          })));
         if (this.hat)
           $.add(root, this.hat.cloneNode(false));
         $.add(root, thread.OP.nodes.root);
