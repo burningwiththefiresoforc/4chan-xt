@@ -39,11 +39,8 @@ const ScrollMarkers = {
     g.posts?.forEach((post) => {
       const postEl = post.nodes.root;
       let isReply = false;
-      if ($.hasClass(postEl, 'quotesYou')) {
-        isReply = true;
-      } else if (!$.hasClass(postEl, 'yourPost')) {
-        return;
-      }
+      if ($.hasClass(postEl, 'quotesYou')) isReply = true;
+      else if (!$.hasClass(postEl, 'yourPost')) return;
 
       const postPosition = postEl.getBoundingClientRect();
 

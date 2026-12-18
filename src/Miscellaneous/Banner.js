@@ -24,9 +24,8 @@ const Banner = {
     const banner = $(".boardBanner");
     const {children} = banner;
 
-    if ((g.VIEW === 'thread') && Conf['Remove Thread Excerpt']) {
+    if ((g.VIEW === 'thread') && Conf['Remove Thread Excerpt'])
       Banner.setTitle(children[1].textContent);
-    }
 
     children[0].title = "Click to change";
     $.on(children[0], 'click', Banner.cb.toggle);
@@ -59,9 +58,9 @@ const Banner = {
 
   cb: {
     toggle() {
-      if (!Banner.choices?.length) {
+      if (!Banner.choices?.length)
         Banner.choices = Conf.knownBanners.split(',');
-      }
+
       const i = Math.floor(Banner.choices.length * Math.random());
       const banner = Banner.choices.splice(i, 1);
       $('img', this.parentNode).src = `//s.4cdn.org/image/title/${banner}`;
@@ -110,9 +109,8 @@ const Banner = {
     child.title = `Ctrl/\u2318+click to edit board ${className.slice(5).toLowerCase()}`;
     child.spellcheck = false;
 
-    for (const event of ['click', 'keydown', 'blur']) {
+    for (const event of ['click', 'keydown', 'blur'])
       $.on(child, event, Banner.cb[event]);
-    }
 
     let data = Banner.db.get({boardID: g.BOARD.ID, threadID: className});
     if (data) {

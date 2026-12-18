@@ -33,9 +33,8 @@ const Embedding = {
       $.one(d, '4chanXInitFinished', this.ready);
       $.on(d, 'IndexRefreshInternal', () => g.posts.forEach((post) => {
         for (post of [post, ...post.clones]) {
-          for (const embed of post.nodes.embedlinks) {
+          for (const embed of post.nodes.embedlinks)
             Embedding.cb.catalogRemove.call(embed);
-          }
         }
       }));
     }
@@ -113,10 +112,9 @@ const Embedding = {
     $.after(link, [$.tn(' '), embed]);
     post.nodes.embedlinks.push(embed);
 
-    if (Conf['Auto-embed'] && !Conf['Floating Embeds'] && !post.isFetchedQuote) {
-    $.hasClass(doc, 'catalog-mode')
-      ? $.addClass(embed, 'embed-removed') : Embedding.cb.toggle.call(embed);
-    }
+    if (Conf['Auto-embed'] && !Conf['Floating Embeds'] && !post.isFetchedQuote)
+      $.hasClass(doc, 'catalog-mode')
+        ? $.addClass(embed, 'embed-removed') : Embedding.cb.toggle.call(embed);
   },
 
   ready() {

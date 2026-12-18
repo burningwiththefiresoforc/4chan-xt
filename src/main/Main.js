@@ -696,11 +696,8 @@ var Main = {
     }
 
     let error;
-    if (!(errors instanceof Array)) {
-      error = errors;
-    } else if (errors.length === 1) {
-      error = errors[0];
-    }
+    if (!(errors instanceof Array)) error = errors;
+    else if (errors.length === 1) error = errors[0];
 
     if (error) {
       new Notice('error', Main.parseError(error, Main.reportLink([error])), 15);

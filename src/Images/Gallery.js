@@ -398,7 +398,8 @@ const Gallery = {
     pause() {
       Gallery.cb.stop();
       const {current} = Gallery.nodes;
-      if (current.nodeName === 'VIDEO') return current[current.paused ? 'play' : 'pause']();
+      if (current.nodeName === 'VIDEO')
+        return current[current.paused ? 'play' : 'pause']();
     },
 
     start() {

@@ -256,13 +256,12 @@ var ImageExpand = {
       ImageExpand.setupVideoCB(post);
     }
 
-    if (!isVideo) {
+    if (!isVideo)
       $.asap((() => el.naturalHeight), () => ImageExpand.completeExpand(post));
-    } else if (el.readyState >= el.HAVE_METADATA) {
+    else if (el.readyState >= el.HAVE_METADATA)
       ImageExpand.completeExpand(post);
-    } else {
+    else
       $.on(el, 'loadedmetadata', () => ImageExpand.completeExpand(post));
-    }
 
     if (Conf['Enable sound posts'] && Conf['Allow Sound']) Sound.setupSoundpost(el, file);
 

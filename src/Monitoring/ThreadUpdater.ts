@@ -201,11 +201,12 @@ var ThreadUpdater = {
   error(req) {
     if (req.status === 304) ThreadUpdater.set('status', '');
     ThreadUpdater.setInterval();
-    if (!req.status) {
+
+    if (!req.status)
       ThreadUpdater.set('status', 'Connection Error', 'warning');
-    } else if (req.status !== 304) {
+    else if (req.status !== 304)
       ThreadUpdater.set('status', `${req.statusText} (${req.status})`, 'warning');
-    }
+
   },
 
   setInterval() {
@@ -396,11 +397,8 @@ var ThreadUpdater = {
       $.event('PostsInserted', null, ThreadUpdater.root);
 
       if (scroll) {
-        if (Conf['Bottom Scroll']) {
-          window.scrollTo(0, d.body.clientHeight);
-        } else {
-          if (firstPost) Header.scrollTo(firstPost);
-        }
+        if (Conf['Bottom Scroll']) window.scrollTo(0, d.body.clientHeight);
+        else if (firstPost) Header.scrollTo(firstPost);
       }
     }
 

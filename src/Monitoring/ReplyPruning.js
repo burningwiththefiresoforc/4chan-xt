@@ -149,9 +149,8 @@ var ReplyPruning = {
     ReplyPruning.summary.hidden = (ReplyPruning.total <= +Conf["Max Replies"]);
 
     // Maintain position in thread when posts are added/removed above
-    if ((hidden1 !== hidden2) && ((boardTop = Header.getTopOf($('.board'))) < 0)) {
+    if ((hidden1 !== hidden2) && ((boardTop = Header.getTopOf($('.board'))) < 0))
       window.scrollBy(0, Math.max(d.body.clientHeight - oldPos, window.scrollY + boardTop) - window.scrollY);
-    }
   }
 };
 export default ReplyPruning;

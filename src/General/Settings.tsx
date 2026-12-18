@@ -298,12 +298,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       $.get('hiddenThreads', dict(), ({hiddenThreads}) => {
         if ($.hasStorage && (g.SITE.software === 'yotsuba')) {
           let boardID;
-          for (boardID in hiddenThreads['4chan.org']?.boards) {
+          for (boardID in hiddenThreads['4chan.org']?.boards)
             localStorage.removeItem(`4chan-hide-t-${boardID}`);
-          }
-          for (boardID in hiddenThreads.boards) {
+          for (boardID in hiddenThreads.boards)
             localStorage.removeItem(`4chan-hide-t-${boardID}`);
-          }
         }
         $.delete(['hiddenThreads', 'hiddenPosts']);
       });
@@ -421,9 +419,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     const changes = dict();
     const set = (key, value) => data[key] = (changes[key] = value);
     // XXX https://github.com/greasemonkey/greasemonkey/issues/2600
-    if (corrupted = (version[0] === '"')) {
+    if (corrupted = (version[0] === '"'))
       try { version = JSON.parse(version); } catch (error) {}
-    }
 
     if (corrupted) {
       for (key in data) {
@@ -509,7 +506,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
   advanced(section) {
     let input, name;
     $.extend(section, { innerHTML: AdvancedPage });
-    for (var warning of $$('.warning', section)) warning.hidden = Conf[warning.dataset.feature];
+    for (var warning of $$('.warning', section))
+      warning.hidden = Conf[warning.dataset.feature];
 
     const inputs = dict();
     for (input of $$('[name]', section)) inputs[input.name] = input;

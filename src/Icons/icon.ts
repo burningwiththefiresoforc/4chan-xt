@@ -54,14 +54,13 @@ import { svgPathData as vimeoSvg, width as vimeoW, height as vimeoH } from "@fab
 import { svgPathData as ytSvg, width as ytW, height as ytH } from "@fab/faYoutube";
 
 const toSvg = (data: string, w: number | string, h: number | string): string => {
-  if (data.trimStart().startsWith('<svg')) {
+  if (data.trimStart().startsWith('<svg'))
     return data.replace(/fill="[^"]*"/g, 'fill="currentColor"');
-  } else if (data.trimStart().startsWith('<')) {
+  else if (data.trimStart().startsWith('<'))
     return `<svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 ${w} ${h}" fill="currentColor">${data}</svg>`;
-  } else {
+  else
     return `<svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 ${w} ${h}">` +
            `<path d="${data}" fill="currentColor"/></svg>`;
-  }
 };
 
 const icons = {

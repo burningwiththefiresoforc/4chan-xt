@@ -106,9 +106,8 @@ const CatalogLinks = {
       const boards   = parseBoards(line.match(/;boards:([^;]+)/)?.[1] || '*');
       const excludes = parseBoards(line.match(/;exclude:([^;]+)/)?.[1]) || dict();
       for (const board in boards) {
-        if (!excludes[board] && !excludes[board.split('/')[0] + '/*']) {
+        if (!excludes[board] && !excludes[board.split('/')[0] + '/*'])
           CatalogLinks.externalList[board] = url;
-        }
       }
     }
   },
@@ -126,15 +125,12 @@ const CatalogLinks = {
 
   catalog(board=g.BOARD) {
     let external, nativeCatalog;
-    if (Conf['External Catalog'] && (external = CatalogLinks.external(board))) {
+    if (Conf['External Catalog'] && (external = CatalogLinks.external(board)))
       return external;
-    } else if (indexEnabledOn(board) && Conf[`Use ${meta.name} Catalog`]) {
+    else if (indexEnabledOn(board) && Conf[`Use ${meta.name} Catalog`])
       return CatalogLinks.jsonIndex(board, '#catalog');
-    } else if (nativeCatalog = Get.url('catalog', board)) {
-      return nativeCatalog;
-    } else {
-      return CatalogLinks.external(board);
-    }
+    else if (nativeCatalog = Get.url('catalog', board)) return nativeCatalog;
+    else return CatalogLinks.external(board);
   },
 
   index: (board=g.BOARD) => indexEnabledOn(board)
