@@ -343,36 +343,6 @@
       const base = ((_a = window).tb_settings ?? (_a.tb_settings = {}));
       (base.ajax ?? (base.ajax = {})).always_noko_replies = true;
     },
-    // setupCaptcha: ({ recaptchaKey }) => {
-    //   const render = function () {
-    //     const { classList } = document.documentElement;
-    //     const container = document.querySelector('#qr .captcha-container');
-    //     container.dataset.widgetID = (window as any).grecaptcha.render(container, {
-    //       sitekey: recaptchaKey,
-    //       theme: classList.contains('tomorrow') || classList.contains('spooky') || classList.contains('dark-captcha') ? 'dark' : 'light',
-    //       callback(response) {
-    //         window.dispatchEvent(new CustomEvent('captcha:success', { detail: response }));
-    //       }
-    //     });
-    //   };
-    //   if ((window as any).grecaptcha) {
-    //     render();
-    //   } else {
-    //     const cbNative = (window as any).onRecaptchaLoaded;
-    //     (window as any).onRecaptchaLoaded = function () {
-    //       render();
-    //       cbNative();
-    //     };
-    //     if (!document.head.querySelector('script[src^="https://www.google.com/recaptcha/api.js"]')) {
-    //       const script = document.createElement('script');
-    //       script.src = 'https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoaded&render=explicit';
-    //       document.head.appendChild(script);
-    //     }
-    //   }
-    // },
-    // resetCaptcha: () => {
-    //   (window as any).grecaptcha.reset(document.querySelector<HTMLElement>('#qr .captcha-container').dataset.widgetID);
-    // },
     setupTCaptcha: ({ boardID, threadID, autoLoad }) => {
       const { TCaptcha } = window;
       TCaptcha.init(document.querySelector('#qr .captcha-container'), boardID, +threadID);
@@ -615,8 +585,8 @@
     return test() ? cb() : setTimeout($.asap, 25, test, cb);
   };
   $.onExists = (root, selector, cb) => {
-    let el;
-    if (el = $(selector, root)) {
+    let el = $(selector, root);
+    if (el) {
       cb(el);
       return;
     }
@@ -841,9 +811,8 @@
         $.oldValue[area][key] = dict.clone(changes[key].newValue);
         var newValue = $.oldValue.local[key] ?? $.oldValue.sync[key];
         var cb = $.syncing[key];
-        if (cb && (JSON.stringify(newValue) !== JSON.stringify(oldValue))) {
+        if (cb && (JSON.stringify(newValue) !== JSON.stringify(oldValue)))
           cb(newValue, key);
-        }
       }
     });
     $.sync = (key, cb) => $.syncing[key] = cb;
@@ -21711,7 +21680,6 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           let match = location.search.match(/\bno=(\d+)/);
           if (!match)
               return;
-          Captcha.replace.init();
           this.postID = +match[1];
           $.ready(this.ready);
       },
@@ -21720,7 +21688,6 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           if (Conf['Archive Report'])
               Report.archive();
           new MutationObserver(function () {
-              Report.fit('iframe[src^="https://www.google.com/recaptcha/api2/frame"]');
               Report.fit('body');
           }).observe(d.body, {
               childList: true,
@@ -22057,7 +22024,6 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       switch (location.hostname) {
         case 'www.4chan.org':
           $.onExists(doc, 'body', () => $.addStyle(CSS$1.www));
-          Captcha.replace.init();
           return;
         case 'sys.4chan.org':
           var pathname = location.pathname.split(/\/+/);
