@@ -15,7 +15,6 @@ const Report = {
   init() {
     let match = location.search.match(/\bno=(\d+)/);
     if (!match) return;
-    Captcha.replace.init();
     this.postID = +match[1];
     $.ready(this.ready);
   },
@@ -26,7 +25,6 @@ const Report = {
     if (Conf['Archive Report']) Report.archive();
 
     new MutationObserver(function() {
-      Report.fit('iframe[src^="https://www.google.com/recaptcha/api2/frame"]');
       Report.fit('body');
     }).observe(d.body, {
       childList:  true,
