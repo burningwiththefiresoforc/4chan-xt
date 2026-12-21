@@ -17,10 +17,8 @@
     "issues": "https://github.com/burningwiththefiresoforc/4chan-xt/issues",
     "newIssue": "https://github.com/burningwiththefiresoforc/4chan-xt/issues",
     "newIssueMaxLength": 8181,
-    "alternatives": "https://www.4chan-x.net/4chan_alternatives.html",
     "appid": "lacclbnghgdicfifcamcmcnilckjamag",
     "appidGecko": "4chan-x@4chan-x.net",
-    "recaptchaKey": "6Ldp2bsSAAAAAAJ5uyx_lx34lJeEpTLVkP5k04qc",
     "includes_only": [
       "https://boards.4chan.org/*",
       "https://sys.4chan.org/*",
