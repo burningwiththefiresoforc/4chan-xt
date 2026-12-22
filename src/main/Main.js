@@ -165,13 +165,12 @@ var Main = {
     };
 
     // XXX Remove document-breaking ad
-    if (location.hostname === 'boards.4chan.org') {
+    if (location.hostname === 'boards.4chan.org')
       $.asap(docSet, () => $.onExists(doc, 'iframe[srcdoc]', $.rm));
-    }
 
     flatten(null, Config);
 
-    for (var db of DataBoard.keys) { Conf[db] = dict(); }
+    for (var db of DataBoard.keys) Conf[db] = dict();
     Conf['customTitles'] = dict.clone({'4chan.org': {boards: {}}});
     Conf.boardConfig = {boards: dict()};
     Conf.archives = Redirect.archives;
@@ -309,7 +308,6 @@ var Main = {
     // c.time 'All initializations'
     for (var [name, feature] of Main.features) {
       if (g.SITE.disabledFeatures && g.SITE.disabledFeatures.includes(name)) continue;
-      // c.time "#{name} initialization"
       try {
         feature.init();
       } catch (err) {
@@ -319,10 +317,6 @@ var Main = {
         });
       }
     }
-      // finally
-      //   c.timeEnd "#{name} initialization"
-
-    // c.timeEnd 'All initializations'
 
     $.ready(Main.initReady);
   },
@@ -422,9 +416,10 @@ var Main = {
       setStyle();
     });
     if (!mainStyleSheet) {
-      for (var styleSheet of $$('link[rel="stylesheet"]', d.head)) {
+
+      for (var styleSheet of $$('link[rel="stylesheet"]', d.head))
         $.on(styleSheet, 'load', setStyle);
-      }
+
       setStyle();
     }
   },
@@ -736,9 +731,8 @@ var Main = {
     if (errors.length > 1) title += ` (+${errors.length - 1} other errors)`;
     let details = '';
     const addDetails = (text) => {
-      if (encodeURIComponent(title + details + text + '\n').length <= meta.newIssueMaxLength - meta.newIssue.replace(/%(title|details)/, '').length) {
+      if (encodeURIComponent(title + details + text + '\n').length <= meta.newIssueMaxLength - meta.newIssue.replace(/%(title|details)/, '').length)
         return details += text + '\n';
-      }
     };
     addDetails(`\
 [Please describe the steps needed to reproduce this error.]

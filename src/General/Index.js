@@ -746,7 +746,10 @@ var Index = {
           Index.replyData[`${g.BOARD}.${reply.no}`] = reply;
       }
     }
-    if (Index.liveThreadData[0]) g.SITE.Build.spoilerRange[g.BOARD.ID] = Index.liveThreadData[0].custom_spoiler;
+
+    if (Index.liveThreadData[0])
+      g.SITE.Build.spoilerRange[g.BOARD.ID] = Index.liveThreadData[0].custom_spoiler;
+
     g.BOARD.threads.forEach((thread) => {
       if (!Index.liveThreadIDs.includes(thread.ID)) thread.collect();
     });

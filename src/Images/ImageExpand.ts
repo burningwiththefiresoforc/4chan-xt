@@ -81,13 +81,14 @@ var ImageExpand = {
       const toggle = (post) => {
         const {file} = post;
         if (!file || (!file.isImage && !file.isVideo) || !doc.contains(post.nodes.root)) return;
+
         if (ImageExpand.on &&
           ((!Conf['Expand spoilers']   && file.isSpoiler) ||
            (!Conf['Expand videos']     && file.isVideo) ||
            (Conf['Expand from here']   && (Header.getTopOf(file.thumb) < 0)) ||
-           (Conf['Expand thread only'] && (g.VIEW === 'index') && !threadRoot?.contains(file.thumb)))) {
+           (Conf['Expand thread only'] && (g.VIEW === 'index') && !threadRoot?.contains(file.thumb))))
             return;
-          }
+
         return $.queueTask(func, post);
       };
 
@@ -166,9 +167,9 @@ var ImageExpand = {
     $.rm(file.videoControls);
     file.thumbLink.href   = file.url;
     file.thumbLink.target = '_blank';
-    for (var x of ['isExpanding', 'isExpanded', 'videoControls', 'wasPlaying', 'scrollIntoView']) {
+
+    for (var x of ['isExpanding', 'isExpanded', 'videoControls', 'wasPlaying', 'scrollIntoView'])
       delete file[x];
-    }
 
     if (!el) return;
 
@@ -372,14 +373,14 @@ var ImageExpand = {
 
   videoCB(this: HTMLElement, e: Event) {
     // dragging to the left contracts the video
-    if (((e as MouseEvent).buttons & 1) && (e as MouseEvent).clientX <= this.getBoundingClientRect().left) {
+    if (((e as MouseEvent).buttons & 1) && (e as MouseEvent).clientX <= this.getBoundingClientRect().left)
       ImageExpand.toggle(Get.postFromNode(this));
-    }
   },
 
   setupVideoCB(post) {
     $.on(post.file.fullImage, 'mouseout', ImageExpand.videoCB);
-    if (post.file.videoControls) $.on(post.file.videoControls.firstElementChild, 'click', () => ImageExpand.toggle(post));
+    if (post.file.videoControls)
+      $.on(post.file.videoControls.firstElementChild, 'click', () => ImageExpand.toggle(post));
   },
 
   error() {

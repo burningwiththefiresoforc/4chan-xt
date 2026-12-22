@@ -25,9 +25,10 @@ const PostJumper = {
 
   node() {
     if (this.isClone) {
-      for (const buttons of $$('.postJumper', this.nodes.info)) {
+
+      for (const buttons of $$('.postJumper', this.nodes.info))
         PostJumper.addListeners(buttons);
-      }
+
       return;
     }
 

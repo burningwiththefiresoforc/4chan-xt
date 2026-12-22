@@ -309,13 +309,12 @@ const SWYotsuba = {
     sameThread: (boardID, threadID) => (g.VIEW === 'thread') && (g.BOARD.ID === boardID) && (g.THREADID === +threadID),
 
     threadURL(boardID, threadID) {
-      if (boardID !== g.BOARD.ID) {
+      if (boardID !== g.BOARD.ID)
         return `//boards.4chan.org/${boardID}/thread/${threadID}`;
-      } else if ((g.VIEW !== 'thread') || (+threadID !== g.THREADID)) {
+      else if ((g.VIEW !== 'thread') || (+threadID !== g.THREADID))
         return `/${boardID}/thread/${threadID}`;
-      } else {
+      else
         return '';
-      }
     },
 
     postURL(boardID, threadID, postID) {
@@ -476,11 +475,10 @@ const SWYotsuba = {
       postContent.push(<blockquote class="postMessage" id={`m${ID}`}>{commentHTML}</blockquote>);
       // I wonder if there's a better way to skip this in the catalog without breaking hovers.
       // Currently, this is just hidden by css.
-      if (!o.isReply && o.threadReplies != null) {
+      if (!o.isReply && o.threadReplies != null)
         postContent.push(<span class="summary preview-summary">
           {this.summaryText('', o.threadReplies, o.threadImages, true)}
         </span>);
-      }
 
       const wholePost = <>
         {(o.isReply ? <div class="sideArrows" id={`sa${ID}`}>&gt;&gt;</div> : '')}
@@ -502,9 +500,8 @@ const SWYotsuba = {
           if (!this.sameThread(boardID, threadID)) quote.href = this.threadURL(boardID, threadID) + href;
         } else {
           let match = quote.href.match(SWYotsuba.regexp.quotelink);
-          if (match && (this.sameThread(match[1], match[2]))) {
+          if (match && (this.sameThread(match[1], match[2])))
             quote.href = href.match(/(#[^#]*)?$/)[0] || '#';
-          }
         }
       }
 

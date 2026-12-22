@@ -17,9 +17,8 @@ var IDPostCount = {
   },
 
   node() {
-    if (this.nodes.uniqueID && (this.thread === IDPostCount.thread)) {
+    if (this.nodes.uniqueID && (this.thread === IDPostCount.thread))
       $.on(this.nodes.uniqueID, 'mouseover', IDPostCount.count);
-    }
   },
 
   count() {

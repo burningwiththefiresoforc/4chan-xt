@@ -168,7 +168,8 @@ var QR = {
     Header.addShortcut('qr', sc, 540);
 
     window.addEventListener('message', event => {
-      if (event.data?.twister?.error) QR.error($.el('div', { innerHTML: event.data.twister.error }));
+      if (event.data?.twister?.error)
+        QR.error($.el('div', { innerHTML: event.data.twister.error }));
     });
   },
 
@@ -460,16 +461,19 @@ var QR = {
           $.prepend(frag, $.tn('[code]'));
           $.add(frag, $.tn('[/code]'));
         }
-        for (node of $$((insideCode ? 'br' : '.prettyprint br'), frag)) {
+
+        for (node of $$((insideCode ? 'br' : '.prettyprint br'), frag))
           $.replace(node, $.tn('\n'));
-        }
+
         for (node of $$('br', frag)) {
           if (node !== frag.lastChild) $.replace(node, $.tn('\n>'));
         }
+
         g.SITE.insertTags?.(frag);
-        for (node of $$('.linkify[data-original]', frag)) {
+
+        for (node of $$('.linkify[data-original]', frag))
           $.replace(node, $.tn(node.dataset.original));
-        }
+
         for (node of $$('.embedder', frag)) {
           if (node.previousSibling?.nodeValue === ' ') $.rm(node.previousSibling);
           $.rm(node);
@@ -650,9 +654,8 @@ var QR = {
     QR.cleanNotifications();
     for (var file of files) QR.handleFile(file, files.length);
     $.addClass(QR.nodes.el, 'dump');
-    if ((d.activeElement === QR.nodes.fileButton) && $.hasClass(QR.nodes.fileSubmit, 'has-file')) {
+    if ((d.activeElement === QR.nodes.fileButton) && $.hasClass(QR.nodes.fileSubmit, 'has-file'))
       QR.nodes.filename.focus();
-    }
   },
 
   handleFile(file: File, nfiles: number) {
@@ -675,12 +678,13 @@ var QR = {
     if (!QR.nodes) return;
     const list    = QR.nodes.thread;
     const options = [list.firstElementChild];
-    for (var thread of g.BOARD.threads.keys) {
+
+    for (var thread of g.BOARD.threads.keys)
       options.push($.el('option', {
         value: thread,
         textContent: `Thread ${thread}`
       }));
-    }
+
     const val = list.value;
     $.rmAll(list);
     $.add(list, options);
@@ -693,13 +697,14 @@ var QR = {
 
   dialog() {
     let dialog, nodes: typeof QR.nodes;
-    QR.nodes = (nodes = {
+    QR.nodes = nodes = {
       el: (dialog = UI.dialog('qr', { innerHTML: QuickReplyPage }))
-    } as typeof QR.nodes);
+    } as typeof QR.nodes;
 
     const setNode = (name, query) => nodes[name] = $(query, dialog);
 
-    for (const [name, query] of Object.entries(SELECTORS)) nodes[name] = $(query, dialog);
+    for (const [name, query] of Object.entries(SELECTORS))
+      nodes[name] = $(query, dialog);
 
     const {config} = g.BOARD;
     const {classList} = QR.nodes.el;
@@ -782,7 +787,8 @@ var QR = {
     // Use it to extend the QR's functionalities, or for XTRM RICE.
     $.event('QRDialogCreation', null, dialog);
 
-    for (const [name, icon] of Object.entries(NODE_ICONS)) Icon.set(nodes[name], icon);
+    for (const [name, icon] of Object.entries(NODE_ICONS))
+      Icon.set(nodes[name], icon);
   },
 
   flags() {
@@ -861,7 +867,8 @@ var QR = {
       err = 'Max limit of image replies has been reached.';
     }
 
-    if ((g.BOARD.ID === 'r9k') && !post.com?.match(/[a-z-]/i)) err ||= 'Original comment required.';
+    if ((g.BOARD.ID === 'r9k') && !post.com?.match(/[a-z-]/i))
+      err ||= 'Original comment required.';
 
     if (QR.captcha.isEnabled && !(err && !force)) {
       captcha = QR.captcha.getOne(!!threadID);
@@ -1004,10 +1011,14 @@ var QR = {
         }
       } else if (err.textContent && (m = err.textContent.match(/\d+\s+(?:minute|second)/gi)) && !/duplicate|hour/i.test(err.textContent)) {
         QR.cooldown.auto = !/have\s+been\s+muted/i.test(err.textContent);
+
         let seconds = 0;
-        for (var mi of m) seconds += (/minute/i.test(mi) ? 60 : 1) * (+mi.match(/\d+/)[0]);
+        for (var mi of m)
+          seconds += (/minute/i.test(mi) ? 60 : 1) * (+mi.match(/\d+/)[0]);
+
         /muted/i.test(err.textContent)
           ? QR.cooldown.addMute(seconds) : QR.cooldown.addDelay(post, seconds);
+
       } else { // stop auto-posting
         QR.cooldown.auto = false;
       }
@@ -1050,7 +1061,9 @@ var QR = {
     }
 
     QR.cleanNotifications();
-    if (Conf['Posting Success Notifications']) QR.notifications.push(new Notice('success', h1.textContent, 5));
+
+    if (Conf['Posting Success Notifications'])
+      QR.notifications.push(new Notice('success', h1.textContent, 5));
 
     QR.cooldown.add(threadID, postID);
 
@@ -1344,9 +1357,10 @@ var QR = {
             var maxDelay = cooldown.threadID !== cooldown.postID
               ? QR.cooldown.maxDelay : QR.cooldown.delays[scope === 'global'
               ? 'thread_global' : 'thread'];
-            if (QR.cooldown.customCooldown) {
+
+            if (QR.cooldown.customCooldown)
               maxDelay = Math.max(maxDelay, parseInt(Conf.customCooldown, 10));
-            }
+
             if (maxDelay <= elapsed) {
               QR.cooldown.set(scope, start, null);
               save = true;
@@ -1361,7 +1375,8 @@ var QR = {
               seconds = Math.max(seconds, QR.cooldown.delays[type + suffix] - elapsed);
 
               // If additional cooldown is enabled, add the configured seconds to the count.
-              if (QR.cooldown.customCooldown) seconds = Math.max(seconds, parseInt(Conf.customCooldown, 10) - elapsed);
+              if (QR.cooldown.customCooldown)
+                seconds = Math.max(seconds, parseInt(Conf.customCooldown, 10) - elapsed);
             }
           }
 
@@ -1470,15 +1485,11 @@ var QR = {
 
     draw: () => $.global('qrTegakiDraw'),
 
-    button() {
-      QR.selected.file ? QR.oekaki.edit() : QR.oekaki.toggle();
-    },
+    button() { QR.selected.file ? QR.oekaki.edit() : QR.oekaki.toggle(); },
 
     edit() { QR.oekaki.load(() => $.global('qrTegakiLoad')); },
 
-    toggle() {
-      QR.oekaki.load(() => QR.nodes.oekaki.hidden = !QR.nodes.oekaki.hidden);
-    }
+    toggle() { QR.oekaki.load(() => QR.nodes.oekaki.hidden = !QR.nodes.oekaki.hidden); }
   },
 
   persona: {
@@ -1491,9 +1502,10 @@ var QR = {
 
     init() {
       if (!Conf['Quick Reply'] && (!Conf.Menu || !Conf['Delete Link'])) return;
-      for (var item of Conf['QR.personas'].split('\n')) {
+
+      for (var item of Conf['QR.personas'].split('\n'))
         QR.persona.parseItem(item.trim());
-      }
+
     },
 
     parseItem(item: string) {
@@ -1613,9 +1625,8 @@ class post {
     for (var label of $$('label', el)) $.on(label, 'click', e => e.stopPropagation());
     $.add(QR.nodes.dumpList, el);
 
-    for (var event of ['dragStart', 'dragEnter', 'dragLeave', 'dragOver', 'dragEnd', 'drop']) {
+    for (var event of ['dragStart', 'dragEnter', 'dragLeave', 'dragOver', 'dragEnd', 'drop'])
       $.on(el, event.toLowerCase(), this[event]);
-    }
 
     this.thread = g.VIEW === 'thread' ? g.THREADID : 'new';
 
@@ -1635,11 +1646,9 @@ class post {
         ? QR.persona.always.sub : '';
 
       if (QR.nodes.flag) {
-        if (prev) {
-          this.flag = prev.flag;
-        } else if (persona.flag && persona.flag in g.BOARD.config.board_flags) {
+        if (prev) this.flag = prev.flag;
+        else if (persona.flag && persona.flag in g.BOARD.config.board_flags)
           this.flag = persona.flag;
-        }
       }
       if (QR.selected === this) this.load();
     }); // load persona
@@ -1883,7 +1892,7 @@ class post {
 
       this.file = await this.validateFile(file);
       this.originalName = file.name;
-      if (Conf['Randomize Filename']  && !this.file.name.toLowerCase().includes('[sound=')) {
+      if (Conf['Randomize Filename'] && !this.file.name.toLowerCase().includes('[sound=')) {
         this.randomizeName(false);
       } else {
         this.filename = this.file.name;
@@ -1955,8 +1964,10 @@ class post {
       ({ height, width } = el);
       this.nodes.el.dataset.height = height;
       this.nodes.el.dataset.width = width;
-      if ((height > QR.max_height) || (width > QR.max_width)) this.fileError(`Image too large (image: ${height}x${width}px, max: ${QR.max_height}x${QR.max_width}px)`);
-      if ((height < QR.min_height) || (width < QR.min_width)) this.fileError(`Image too small (image: ${height}x${width}px, min: ${QR.min_height}x${QR.min_width}px)`);
+      if ((height > QR.max_height) || (width > QR.max_width))
+        this.fileError(`Image too large (image: ${height}x${width}px, max: ${QR.max_height}x${QR.max_width}px)`);
+      if ((height < QR.min_height) || (width < QR.min_width))
+        this.fileError(`Image too small (image: ${height}x${width}px, min: ${QR.min_height}x${QR.min_width}px)`);
     } else {
       const { videoHeight, videoWidth, duration } = el;
       this.nodes.el.dataset.height = videoHeight;
@@ -1964,13 +1975,14 @@ class post {
       this.nodes.el.dataset.duration = duration;
       const max_height = Math.min(QR.max_height, QR.max_height_video);
       const max_width = Math.min(QR.max_width, QR.max_width_video);
-      if ((videoHeight > max_height) || (videoWidth > max_width)) this.fileError(`Video too large (video: ${videoHeight}x${videoWidth}px, max: ${max_height}x${max_width}px)`);
-      if ((videoHeight < QR.min_height) || (videoWidth < QR.min_width)) this.fileError(`Video too small (video: ${videoHeight}x${videoWidth}px, min: ${QR.min_height}x${QR.min_width}px)`);
-      if (!isFinite(duration)) {
-        this.fileError('Video lacks duration metadata (try remuxing)');
-      } else if (duration > QR.max_duration_video) {
-        this.fileError(`Video too long (video: ${duration}s, max: ${QR.max_duration_video}s)`);
-      }
+      if ((videoHeight > max_height) || (videoWidth > max_width))
+        this.fileError(`Video too large (video: ${videoHeight}x${videoWidth}px, max: ${max_height}x${max_width}px)`);
+      if ((videoHeight < QR.min_height) || (videoWidth < QR.min_width))
+        this.fileError(`Video too small (video: ${videoHeight}x${videoWidth}px, min: ${QR.min_height}x${QR.min_width}px)`);
+
+      if (!isFinite(duration)) this.fileError('Video lacks duration metadata (try remuxing)');
+      else if (duration > QR.max_duration_video) this.fileError(`Video too long (video: ${duration}s, max: ${QR.max_duration_video}s)`);
+
       if (BoardConfig.noAudio(g.BOARD.ID) && $.hasAudio(el)) this.fileError('Audio not allowed');
     }
   }
@@ -2042,16 +2054,16 @@ class post {
   }
 
   rmMetadata() {
-    for (var attr of ['type', 'height', 'width', 'duration']) {
+    for (var attr of ['type', 'height', 'width', 'duration'])
       // XXX https://bugzilla.mozilla.org/show_bug.cgi?id=1021289
       this.nodes.el.removeAttribute(`data-${attr}`);
-    }
   }
 
   saveFilename() {
     this.file.newName = (this.filename || '').replace(/[/\\]/g, '-');
     // 4chan will truncate the filename if it has no extension.
-    if (!QR.validExtension.test(this.filename)) this.file.newName += `.${$.getOwn(QR.extensionFromType, this.file.type) || 'jpg'}`;
+    if (!QR.validExtension.test(this.filename))
+      this.file.newName += `.${$.getOwn(QR.extensionFromType, this.file.type) || 'jpg'}`;
   }
 
   updateFilename() {

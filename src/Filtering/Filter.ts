@@ -59,7 +59,7 @@ var Filter = {
   filters: new Map<FilterType, FilterObj[] | Map<string, FilterObj[]>>(),
 
   init(this: typeof Filter) {
-    if ( !['index', 'thread', 'catalog'].includes(g.VIEW) || !Conf.Filter ||
+    if (!['index', 'thread', 'catalog'].includes(g.VIEW) || !Conf.Filter ||
       (g.VIEW === 'catalog' && !Conf['Filter in Native Catalog'])) return;
 
     if (!Conf['Filtered Backlinks']) $.addClass(doc, 'hide-backlinks');
@@ -387,7 +387,9 @@ var Filter = {
     email: (post) => [post.info.email],
     subject: (post) => [post.info.subject || (post.isReply ? undefined : '')],
     comment: (post) => {
-      if (post.info.comment == null) post.info.comment = g.sites[post.siteID]?.Build?.parseComment?.(post.info.commentHTML.innerHTML);
+      if (post.info.comment == null)
+        post.info.comment = g.sites[post.siteID]?.Build?.parseComment?.(post.info.commentHTML.innerHTML);
+
       return [post.info.comment];
     },
     flag: (post) => post.info.flag === undefined ? [] : [post.info.flag],

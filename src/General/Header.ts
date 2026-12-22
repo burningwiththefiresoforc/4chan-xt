@@ -340,9 +340,8 @@ var Header = {
   },
 
   applyToggle(condition, ...targets) {
-    for (const [el, ...classes] of targets) {
+    for (const [el, ...classes] of targets)
       condition ? $.addClass(el, ...classes) : $.rmClass(el, ...classes);
-    }
   },
 
   setShortcutIcons(show) {
@@ -427,7 +426,6 @@ var Header = {
     Header.footerToggler.checked = hide;
     doc.classList.toggle('hide-bottom-board-list', hide);
   },
-
 
   setCustomNav(show) {
     Header.customNavToggler.checked = show;
