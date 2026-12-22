@@ -501,9 +501,8 @@
       $.extend(r, { onloadend, timeout, responseType, withCredentials });
       $.extend(r.upload, { onprogress });
       // connection error or content blocker
-      $.on(r, 'error', function () { if (!r.status) {
-        c.warn(`${meta.name} failed to load: ${url}`);
-      } });
+      $.on(r, 'error', () => { if (!r.status)
+        c.warn(`${meta.name} failed to load: ${url}`); });
       r.send(form);
     } catch (err) {
       // XXX Some content blockers in Firefox (e.g. Adblock Plus and NoScript) throw an exception instead of simulating a connection error.
@@ -558,8 +557,8 @@
       req.callbacks = [cb];
       return reqs[url] = req;
     };
-    $.cleanCache = function (testf) {
-      for (var url in reqs) {
+    $.cleanCache = testf => {
+      for (const url in reqs) {
         if (testf(url))
           delete reqs[url];
       }
@@ -640,7 +639,7 @@
   $.after = (root, el) => root.parentNode.insertBefore($.nodes(el), root.nextSibling);
   $.before = (root, el) => root.parentNode.insertBefore($.nodes(el), root);
   $.replace = (root, el) => root.parentNode.replaceChild($.nodes(el), root);
-  $.el = function (tag, properties, properties2) {
+  $.el = (tag, properties, properties2) => {
     const el = d.createElement(tag);
     if (properties)
       $.extend(el, properties);
@@ -657,14 +656,12 @@
     return frag;
   };
   $.on = (el, events, handler) => {
-    for (var event of events.split(' ')) {
+    for (var event of events.split(' '))
       el.addEventListener(event, handler, false);
-    }
   };
   $.off = (el, events, handler) => {
-    for (var event of events.split(' ')) {
+    for (var event of events.split(' '))
       el.removeEventListener(event, handler, false);
-    }
   };
   $.one = (el, events, handler) => {
     var cb = function (e) {
@@ -674,20 +671,15 @@
     $.on(el, events, cb);
   };
   $.event = (event, detail, root = d) => {
-    if (!globalThis.chrome?.extension) {
-      if ((detail != null) && (typeof cloneInto === 'function')) {
-        detail = cloneInto(detail, d.defaultView);
-      }
-    }
+    if (!globalThis.chrome?.extension && detail != null && typeof cloneInto === 'function')
+      detail = cloneInto(detail, d.defaultView);
     root.dispatchEvent(new CustomEvent(event, { bubbles: true, cancelable: true, detail }));
   };
   $.modifiedClick = e => e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || (e.button !== 0);
   if (!globalThis.chrome?.extension) {
     $.open = (GM?.openInTab != null)
-      ? GM.openInTab
-      : (typeof GM_openInTab !== 'undefined' && GM_openInTab !== null)
-        ? GM_openInTab
-        : url => window.open(url, '_blank');
+      ? GM.openInTab : (typeof GM_openInTab !== 'undefined' && GM_openInTab !== null)
+      ? GM_openInTab : url => window.open(url, '_blank');
   } else {
     $.open = url => window.open(url, '_blank');
   }
@@ -720,29 +712,26 @@
    * @returns A promise with the data object, which might be mutated by the function. If you're not using that, you can
    * still await it to make sure the function is done.
    */
-  $.global = async function (fn, data) {
-    if (platform === 'crx' && chrome.runtime.getManifest().manifest_version === 3) {
+  $.global = async (fn, data) => {
+    if (platform === 'crx' && chrome.runtime.getManifest().manifest_version === 3)
       return $.eventPageRequest({ type: 'runInPageContext', fn, data });
-    } else {
-      if (doc) {
-        const script = $.el('script', { textContent: `(${PageContextFunctions[fn]})(document.currentScript.dataset);` });
-        if (data)
-          $.extend(script.dataset, data);
-        $.add((d.head || doc), script);
-        $.rm(script);
-        return script.dataset;
-      } else {
-        // XXX dwb
-        try {
-          PageContextFunctions[fn](data);
-        } catch (error) {
-          console.error(error);
-        }
-        return data;
-      }
+    if (doc) {
+      const script = $.el('script', { textContent: `(${PageContextFunctions[fn]})(document.currentScript.dataset);` });
+      if (data)
+        $.extend(script.dataset, data);
+      $.add((d.head || doc), script);
+      $.rm(script);
+      return script.dataset;
     }
+    // XXX dwb
+    try {
+      PageContextFunctions[fn](data);
+    } catch (error) {
+      console.error(error);
+    }
+    return data;
   };
-  $.bytesToString = function (size) {
+  $.bytesToString = size => {
     let unit = 0; // Bytes
     while (size >= 1024) {
       size /= 1024;
@@ -757,15 +746,17 @@
       : Math.round(size);
     return `${size} ${['B', 'KB', 'MB', 'GB'][unit]}`;
   };
+  $.unescape = text => {
+    if (text == null)
+      return text;
+    return text.replace(/<[^>]*>/g, '').replace(/&(amp|#039|quot|lt|gt|#44);/g, c => ({
+      '&amp;': '&', '&#039;': "'", '&quot;': '"', '&lt;': '<', '&gt;': '>', '&#44;': ','
+    }[c]));
+  };
   $.minmax = (value, min, max) => value < min ? min : value > max ? max : value;
   $.hasAudio = video => video.mozHasAudio || !!video.webkitAudioDecodedByteCount ||
     video.nextElementSibling?.tagName === 'AUDIO'; // sound posts
   $.luma = rgb => (rgb[0] * 0.299) + (rgb[1] * 0.587) + (rgb[2] * 0.114);
-  $.unescape = function (text) {
-    if (text == null)
-      return text;
-    return text.replace(/<[^>]*>/g, '').replace(/&(amp|#039|quot|lt|gt|#44);/g, c => ({ '&amp;': '&', '&#039;': "'", '&quot;': '"', '&lt;': '<', '&gt;': '>', '&#44;': ',' })[c]);
-  };
   $.isImage = url => /\.(jpe?g|jfif|png|gif|bmp|webp|avif|jxl)$/i.test(url);
   $.isVideo = url => /\.(webm|mp4|ogv)$/i.test(url);
   const ua = navigator.userAgent;
@@ -786,14 +777,12 @@
       return false;
     }
   })();
-  $.item = function (key, val) {
+  $.item = (key, val) => {
     const item = dict();
     item[key] = val;
     return item;
   };
-  $.oneItemSugar = fn => (function (key, val, cb) {
-    return typeof key === 'string' ? fn($.item(key, val), cb) : fn(key, val);
-  });
+  $.oneItemSugar = fn => ((key, val, cb) => typeof key === 'string' ? fn($.item(key, val), cb) : fn(key, val));
   $.syncing = dict();
   $.securityCheck = (data) => { if (location.protocol !== 'https:')
     delete data['Redirect to HTTPS']; };
@@ -803,7 +792,7 @@
       local: dict(),
       sync: dict()
     };
-    chrome.storage.onChanged.addListener(function (changes, area) {
+    chrome.storage.onChanged.addListener((changes, area) => {
       for (var key in changes) {
         var oldValue = $.oldValue.local[key] ?? $.oldValue.sync[key];
         $.oldValue[area][key] = dict.clone(changes[key].newValue);
@@ -814,8 +803,8 @@
       }
     });
     $.sync = (key, cb) => $.syncing[key] = cb;
-    $.forceSync = function () { };
-    $.crxWorking = function () {
+    $.forceSync = () => { };
+    $.crxWorking = () => {
       try {
         if (chrome.runtime.getManifest())
           return true;
@@ -874,7 +863,7 @@
       utf8Encoder.encode(JSON.stringify(key)).byteLength +
         utf8Encoder.encode(JSON.stringify(value)).byteLength >
         chrome.storage.sync.QUOTA_BYTES_PER_ITEM;
-      $.delete = function (keys) {
+      $.delete = (keys) => {
         if (!$.crxWorking())
           return;
         if (typeof keys === 'string')
@@ -927,7 +916,7 @@
         $.extend(items.local, data);
         return setArea('local', cb);
       });
-      $.clear = function (cb) {
+      $.clear = cb => {
         if (!$.crxWorking())
           return;
         items.local = dict();
