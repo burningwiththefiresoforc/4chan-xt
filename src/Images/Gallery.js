@@ -456,19 +456,20 @@ const Gallery = {
       return (this.checked ? $.addClass : $.rmClass)(doc, `gal-${this.name.toLowerCase().replace(/\s+/g, '-')}`);
     },
 
-    setHeight: debounce(100, function () {
-      let dim, margin, minHeight;
+    setHeight: debounce(100, () => {
       const {current, frame} = Gallery.nodes;
       const {style} = current;
 
-      if (Conf['Stretch to Fit'] && (dim = g.posts.get(current.dataset.post)?.files[+current.dataset.file].dimensions)) {
+      let dim = g.posts.get(current.dataset.post)?.files[+current.dataset.file].dimensions;
+      if (Conf['Stretch to Fit'] && dim) {
         const [width, height] = dim.split('x');
         let containerWidth = frame.clientWidth;
         let containerHeight = doc.clientHeight - 25;
-        if (((current.dataRotate || 0) % 180) === 90) {
+
+        if (((current.dataRotate || 0) % 180) === 90)
           [containerWidth, containerHeight] = [containerHeight, containerWidth];
-        }
-        minHeight = Math.min(containerHeight, (height / width) * containerWidth);
+
+        let minHeight = Math.min(containerHeight, (height / width) * containerWidth);
         style.minHeight = minHeight + 'px';
         style.minWidth = ((width / height) * minHeight) + 'px';
       } else {
@@ -478,7 +479,7 @@ const Gallery = {
       if (((current.dataRotate || 0) % 180) === 90) {
         style.maxWidth  = Conf['Fit Height'] ? `${doc.clientHeight - 25}px` : 'none';
         style.maxHeight = Conf['Fit Width']  ? `${frame.clientWidth}px`     : 'none';
-        margin = (current.clientWidth - current.clientHeight)/2;
+        let margin = (current.clientWidth - current.clientHeight)/2;
         return style.margin = `${margin}px ${-margin}px`;
       } else {
         return style.maxWidth = (style.maxHeight = (style.margin = ''));
