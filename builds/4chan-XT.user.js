@@ -200,10 +200,8 @@
    "issues": "https://github.com/burningwiththefiresoforc/4chan-xt/issues",
    "newIssue": "https://github.com/burningwiththefiresoforc/4chan-xt/issues",
    "newIssueMaxLength": 8181,
-   "alternatives": "https://www.4chan-x.net/4chan_alternatives.html",
    "appid": "lacclbnghgdicfifcamcmcnilckjamag",
    "appidGecko": "4chan-x@4chan-x.net",
-   "recaptchaKey": "6Ldp2bsSAAAAAAJ5uyx_lx34lJeEpTLVkP5k04qc",
    "min": {
     "chrome": "90",
     "firefox": "115",
@@ -1727,9 +1725,8 @@
       }
       const fail = (url, action, msg) => new Notice('warning', `Error ${action} archive data from\n${url}\n${msg}`, 20);
       const load = i => (function () {
-        if (this.status !== 200) {
+        if (this.status !== 200)
           return fail(urls[i], 'fetching', (this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'));
-        }
         let { response } = this;
         if (!(response instanceof Array))
           response = [response];
@@ -2218,9 +2215,8 @@
         const needSync = ((items[this.key].version || 0) > (this.data.version || 0));
         if (needSync) {
           this.initData(items[this.key]);
-          for (change of this.changes) {
+          for (change of this.changes)
             change();
-          }
         }
         this.changes = [];
         this.data.version = (this.data.version || 0) + 1;
@@ -2235,9 +2231,8 @@
       return $.get(this.key, { boards: dict() }, (items) => {
         if ((items[this.key].version || 0) > (this.data.version || 0)) {
           this.initData(items[this.key]);
-          for (var change of this.changes) {
+          for (var change of this.changes)
             change();
-          }
           this.sync?.();
         }
         return cb?.();
@@ -4539,9 +4534,8 @@ current-archive-text:"Archive"]
       CatalogLinks.setLinks(Header.bottomBoardList);
     },
     applyToggle(condition, ...targets) {
-      for (const [el, ...classes] of targets) {
+      for (const [el, ...classes] of targets)
         condition ? $.addClass(el, ...classes) : $.rmClass(el, ...classes);
-      }
     },
     setShortcutIcons(show) {
       Header.shortcutToggler.checked = show;
@@ -5180,9 +5174,8 @@ current-archive-text:"Archive"]
             ((!Conf['Expand spoilers'] && file.isSpoiler) ||
               (!Conf['Expand videos'] && file.isVideo) ||
               (Conf['Expand from here'] && (Header.getTopOf(file.thumb) < 0)) ||
-              (Conf['Expand thread only'] && (g.VIEW === 'index') && !threadRoot?.contains(file.thumb)))) {
+              (Conf['Expand thread only'] && (g.VIEW === 'index') && !threadRoot?.contains(file.thumb))))
             return;
-          }
           return $.queueTask(func, post);
         };
         if (ImageExpand.on = $.hasClass(ImageExpand.EAI, 'expand-all-shortcut')) {
@@ -5254,9 +5247,8 @@ current-archive-text:"Archive"]
       $.rm(file.videoControls);
       file.thumbLink.href = file.url;
       file.thumbLink.target = '_blank';
-      for (var x of ['isExpanding', 'isExpanded', 'videoControls', 'wasPlaying', 'scrollIntoView']) {
+      for (var x of ['isExpanding', 'isExpanded', 'videoControls', 'wasPlaying', 'scrollIntoView'])
         delete file[x];
-      }
       if (!el)
         return;
       if (doc.contains(el)) {
@@ -5442,9 +5434,8 @@ current-archive-text:"Archive"]
     },
     videoCB(e) {
       // dragging to the left contracts the video
-      if ((e.buttons & 1) && e.clientX <= this.getBoundingClientRect().left) {
+      if ((e.buttons & 1) && e.clientX <= this.getBoundingClientRect().left)
         ImageExpand.toggle(Get.postFromNode(this));
-      }
     },
     setupVideoCB(post) {
       $.on(post.file.fullImage, 'mouseout', ImageExpand.videoCB);
@@ -7093,7 +7084,7 @@ current-archive-text:"Archive"]
         }
         const data = PostHiding.db.get({ boardID, threadID, postID });
         if (data)
-          PostHiding.saveHiddenState(post, !(thisPost && replies), !thisPost, data.makeStub, !replies, byId);
+          PostHiding.saveHiddenState(post, !thisPost || !replies, !thisPost, data.makeStub, !replies, byId);
         $.event('CloseMenu');
       },
       hideStub() {
@@ -7755,11 +7746,10 @@ current-archive-text:"Archive"]
           ThreadWatcher.setToggler(toggler, !!data);
           $.on(toggler, 'click', ThreadWatcher.cb.toggle);
           // Add missing excerpt for threads added by Auto Watch
-          if (data && (data.excerpt == null)) {
+          if (data && (data.excerpt == null))
               $.queueTask(() => {
                   ThreadWatcher.update(siteID, boardID, threadID, { excerpt: Get.threadExcerpt(this.thread) });
               });
-          }
       },
       catalogNode() {
           if (ThreadWatcher.isWatched(this.thread))
@@ -8261,9 +8251,8 @@ current-archive-text:"Archive"]
           for (var { siteID, boardID, threadID, data } of threads) {
               // Add missing excerpt for threads added by Auto Watch
               let thread = g.threads.get(`${boardID}.${threadID}`);
-              if ((data.excerpt == null) && (siteID === g.SITE.ID) && thread && thread.OP) {
+              if ((data.excerpt == null) && (siteID === g.SITE.ID) && thread && thread.OP)
                   ThreadWatcher.db.extend({ boardID, threadID, val: { excerpt: Get.threadExcerpt(thread) } });
-              }
               nodes.push(ThreadWatcher.makeLine(siteID, boardID, threadID, data));
           }
           const { list } = ThreadWatcher;
@@ -9138,9 +9127,7 @@ current-archive-text:"Archive"]
       }
       if (data == null) {
         $.addClass(this.root, 'warning');
-        this.root.textContent = archive?.name
-          ? `Error fetching Post No.${this.postID} from ${archive.name}.`
-          : `Error fetching Post No.${this.postID} from the archive.`;
+        this.root.textContent = `Error fetching Post No.${this.postID} from ${archive?.name ?? 'the archive'}.`;
         return;
       }
       if (data.error) {
@@ -14895,12 +14882,7 @@ svg.icon {
           MD5: (post, file) => file.MD5,
           sMD5: (post, file) => file.MD5?.replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]),
           IMG: (post, file, ext) => {
-              if (['gif', 'jpg', 'jpeg', 'png'].includes(ext)) {
-                  return file.url;
-              }
-              else {
-                  return file.thumbURL;
-              }
+              return ['gif', 'jpg', 'jpeg', 'png'].includes(ext) ? file.url : file.thumbURL;
           },
           hMD5: (post, file) => {
               if (file.MD5)
@@ -14953,10 +14935,10 @@ svg.icon {
               doc.webkitRequestFullScreen?.(Element.ALLOW_KEYBOARD_INPUT);
           }
           Gallery.images = [];
-          const nodes = (Gallery.nodes = {});
+          const nodes = Gallery.nodes = {};
           Gallery.fileIDs = dict();
           Gallery.slideshow = false;
-          nodes.el = (dialog = $.el('div', { id: 'a-gallery' }));
+          nodes.el = dialog = $.el('div', { id: 'a-gallery' });
           $.extend(dialog, { innerHTML: galleryPage });
           const object = {
               buttons: '.gal-buttons',
@@ -15137,18 +15119,15 @@ svg.icon {
           Gallery.slideshow && (newID > oldID || (oldID === Gallery.images.length - 1 && newID === 0))
               ? Gallery.setupTimer() : Gallery.cb.stop();
           // Scroll to post
-          if (Conf['Scroll to Post'] && (post = g.posts.get(file.dataset.post))) {
+          if (Conf['Scroll to Post'] && (post = g.posts.get(file.dataset.post)))
               Header.scrollTo(post.nodes.root);
-          }
           // Preload next image
-          if (isNaN(oldID) || (newID === ((oldID + 1) % Gallery.images.length))) {
+          if (isNaN(oldID) || (newID === ((oldID + 1) % Gallery.images.length)))
               return Gallery.cache = Gallery.load(Gallery.images[(newID + 1) % Gallery.images.length], Gallery.cacheError);
-          }
       },
       error() {
-          if (this.error?.code === MediaError.MEDIA_ERR_DECODE) {
+          if (this.error?.code === MediaError.MEDIA_ERR_DECODE)
               return new Notice('error', 'Corrupt or unplayable video', 30);
-          }
           if (ImageCommon.isFromArchive(this))
               return;
           const post = g.posts.get(this.dataset.post);
@@ -15176,8 +15155,8 @@ svg.icon {
           if (isVideo)
               current.play();
           (isVideo ? current.readyState >= 4 : current.complete) || current.nodeName === 'IFRAME'
-              ? Gallery.startTimer()
-              : $.on(current, isVideo ? 'canplaythrough' : 'load', Gallery.startTimer);
+              ? Gallery.startTimer() : $.on(current, isVideo
+              ? 'canplaythrough' : 'load', Gallery.startTimer);
       },
       checkTimer() {
           const { current } = Gallery.nodes;
@@ -15236,12 +15215,10 @@ svg.icon {
               e.preventDefault();
               Gallery.cb.advance();
           },
-          advance() { if (!Conf.Autoplay && Gallery.nodes.current.paused) {
-              return Gallery.nodes.current.play();
-          }
-          else {
-              return Gallery.cb.next();
-          } },
+          advance() {
+              return !Conf.Autoplay && Gallery.nodes.current.paused
+                  ? Gallery.nodes.current.play() : Gallery.cb.next();
+          },
           blank(e) { if (e.target === this)
               Gallery.cb.close(); },
           toggleSlideshow: () => Gallery.cb[Gallery.slideshow ? 'stop' : 'start'](),
@@ -15305,18 +15282,17 @@ svg.icon {
           setFitness() {
               return (this.checked ? $.addClass : $.rmClass)(doc, `gal-${this.name.toLowerCase().replace(/\s+/g, '-')}`);
           },
-          setHeight: debounce(100, function () {
-              let dim, margin, minHeight;
+          setHeight: debounce(100, () => {
               const { current, frame } = Gallery.nodes;
               const { style } = current;
-              if (Conf['Stretch to Fit'] && (dim = g.posts.get(current.dataset.post)?.files[+current.dataset.file].dimensions)) {
+              let dim = g.posts.get(current.dataset.post)?.files[+current.dataset.file].dimensions;
+              if (Conf['Stretch to Fit'] && dim) {
                   const [width, height] = dim.split('x');
                   let containerWidth = frame.clientWidth;
                   let containerHeight = doc.clientHeight - 25;
-                  if (((current.dataRotate || 0) % 180) === 90) {
+                  if (((current.dataRotate || 0) % 180) === 90)
                       [containerWidth, containerHeight] = [containerHeight, containerWidth];
-                  }
-                  minHeight = Math.min(containerHeight, (height / width) * containerWidth);
+                  let minHeight = Math.min(containerHeight, (height / width) * containerWidth);
                   style.minHeight = minHeight + 'px';
                   style.minWidth = ((width / height) * minHeight) + 'px';
               }
@@ -15326,7 +15302,7 @@ svg.icon {
               if (((current.dataRotate || 0) % 180) === 90) {
                   style.maxWidth = Conf['Fit Height'] ? `${doc.clientHeight - 25}px` : 'none';
                   style.maxHeight = Conf['Fit Width'] ? `${frame.clientWidth}px` : 'none';
-                  margin = (current.clientWidth - current.clientHeight) / 2;
+                  let margin = (current.clientWidth - current.clientHeight) / 2;
                   return style.margin = `${margin}px ${-margin}px`;
               }
               else {
@@ -15598,11 +15574,7 @@ svg.icon {
         return $.hasOwn(Time.formatters, c) ? Time.formatters[c].call(date) : s;
       });
     },
-    zeroPad(n) { if (n < 10) {
-      return `0${n}`;
-    } else {
-      return n;
-    } },
+    zeroPad(n) { return n < 10 ? `0${n}` : n; },
     // Setting up the formatter takes more time than actually formatting the date,
     // So while setting up this cache is a bit more code, it's faster at runtime
     formatterCache: new Map(),
@@ -16251,7 +16223,7 @@ svg.icon {
               const KD = (path) => `https://kastden.org/_loopvid_media/${path}`;
               const WB = (url) => `https://web.archive.org/web/2/${url}`;
               // list from src/common.py at http://loopvid.appspot.com/source.html
-              const URL_BUILDERS = {
+              const BUILDERS = {
                 kd: base => [`https://kastden.org/loopvid/${base}`],
                 lv: base => [`https://lv.kastden.org/${base}`],
                 gd: base => [`https://docs.google.com/uc?export=download&id=${base}`],
@@ -16272,10 +16244,9 @@ svg.icon {
                 mm: base => [KD(`mm/${base}`), WB(`https://my.mixtape.moe/${base}`)],
                 fc: base => [`//${ImageHost.host()}/${base}.webm`],
               };
-              const urls = URL_BUILDERS[host]?.(base);
-              for (const url of urls) {
+              const urls = BUILDERS[host]?.(base);
+              for (const url of urls)
                 $.add(el, $.el('source', { src: url }));
-              }
             }
           }
           return el;
@@ -16469,11 +16440,11 @@ svg.icon {
       this.enabled = true;
       let sc;
       if (Conf['Updater and Stats in Header']) {
-        this.dialog = (sc = $.el('span', { id: 'updater' }));
+        this.dialog = sc = $.el('span', { id: 'updater' });
         $.extend(sc, { innerHTML: '<span id="update-status" class="empty"></span><span id="update-timer" class="empty" title="Update now"></span>' });
         Header.addShortcut('updater', sc, 100);
       } else {
-        this.dialog = (sc = UI.dialog('updater', { innerHTML: '<div class="move"></div><span id="update-status" class="empty"></span><span id="update-timer" class="empty" title="Update now"></span>' }));
+        this.dialog = sc = UI.dialog('updater', { innerHTML: '<div class="move"></div><span id="update-status" class="empty"></span><span id="update-timer" class="empty" title="Update now"></span>' });
         $.addClass(doc, 'float');
         $.ready(() => $.add(d.body, sc));
       }
@@ -17561,9 +17532,8 @@ svg.icon {
       for (var file of files)
         QR.handleFile(file, files.length);
       $.addClass(QR.nodes.el, 'dump');
-      if ((d.activeElement === QR.nodes.fileButton) && $.hasClass(QR.nodes.fileSubmit, 'has-file')) {
+      if ((d.activeElement === QR.nodes.fileButton) && $.hasClass(QR.nodes.fileSubmit, 'has-file'))
         QR.nodes.filename.focus();
-      }
     },
     handleFile(file, nfiles) {
       let post = QR.selected;
@@ -18193,9 +18163,8 @@ svg.icon {
               var maxDelay = cooldown.threadID !== cooldown.postID
                 ? QR.cooldown.maxDelay : QR.cooldown.delays[scope === 'global'
                 ? 'thread_global' : 'thread'];
-              if (QR.cooldown.customCooldown) {
+              if (QR.cooldown.customCooldown)
                 maxDelay = Math.max(maxDelay, parseInt(Conf.customCooldown, 10));
-              }
               if (maxDelay <= elapsed) {
                 QR.cooldown.set(scope, start, null);
                 save = true;
@@ -18327,9 +18296,8 @@ svg.icon {
       init() {
         if (!Conf['Quick Reply'] && (!Conf.Menu || !Conf['Delete Link']))
           return;
-        for (var item of Conf['QR.personas'].split('\n')) {
+        for (var item of Conf['QR.personas'].split('\n'))
           QR.persona.parseItem(item.trim());
-        }
       },
       parseItem(item) {
         if (item[0] === '#')
@@ -18423,9 +18391,8 @@ svg.icon {
       for (var label of $$('label', el))
         $.on(label, 'click', e => e.stopPropagation());
       $.add(QR.nodes.dumpList, el);
-      for (var event of ['dragStart', 'dragEnter', 'dragLeave', 'dragOver', 'dragEnd', 'drop']) {
+      for (var event of ['dragStart', 'dragEnter', 'dragLeave', 'dragOver', 'dragEnd', 'drop'])
         $.on(el, event.toLowerCase(), this[event]);
-      }
       this.thread = g.VIEW === 'thread' ? g.THREADID : 'new';
       const prev = QR.posts[QR.posts.length - 1];
       QR.posts.push(this);
@@ -18440,11 +18407,10 @@ svg.icon {
         this.sub = 'sub' in QR.persona.always
           ? QR.persona.always.sub : '';
         if (QR.nodes.flag) {
-          if (prev) {
+          if (prev)
             this.flag = prev.flag;
-          } else if (persona.flag && persona.flag in g.BOARD.config.board_flags) {
+          else if (persona.flag && persona.flag in g.BOARD.config.board_flags)
             this.flag = persona.flag;
-          }
         }
         if (QR.selected === this)
           this.load();
@@ -18763,11 +18729,10 @@ svg.icon {
           this.fileError(`Video too large (video: ${videoHeight}x${videoWidth}px, max: ${max_height}x${max_width}px)`);
         if ((videoHeight < QR.min_height) || (videoWidth < QR.min_width))
           this.fileError(`Video too small (video: ${videoHeight}x${videoWidth}px, min: ${QR.min_height}x${QR.min_width}px)`);
-        if (!isFinite(duration)) {
+        if (!isFinite(duration))
           this.fileError('Video lacks duration metadata (try remuxing)');
-        } else if (duration > QR.max_duration_video) {
+        else if (duration > QR.max_duration_video)
           this.fileError(`Video too long (video: ${duration}s, max: ${QR.max_duration_video}s)`);
-        }
         if (BoardConfig.noAudio(g.BOARD.ID) && $.hasAudio(el))
           this.fileError('Audio not allowed');
       }
@@ -18836,10 +18801,9 @@ svg.icon {
       this.preventAutoPost();
     }
     rmMetadata() {
-      for (var attr of ['type', 'height', 'width', 'duration']) {
+      for (var attr of ['type', 'height', 'width', 'duration'])
         // XXX https://bugzilla.mozilla.org/show_bug.cgi?id=1021289
         this.nodes.el.removeAttribute(`data-${attr}`);
-      }
     }
     saveFilename() {
       this.file.newName = (this.filename || '').replace(/[/\\]/g, '-');
@@ -19368,12 +19332,11 @@ svg.icon {
       add('Keybinds', this.keybinds);
       $.on(d, 'AddSettingsSection', Settings.addSection);
       $.on(d, 'OpenSettings', e => Settings.open(e.detail));
-      if ((g.SITE.software === 'yotsuba') && Conf['Disable Native Extension']) {
+      if ((g.SITE.software === 'yotsuba') && Conf['Disable Native Extension'])
         // Run in page context to handle case where 4chan X has localStorage access but not the page.
         // (e.g. Pale Moon 26.2.2, GM 3.8, cookies disabled for 4chan only)
         $.hasStorage ? $.global('disableNativeExtension')
           : $.global('disableNativeExtensionNoStorage');
-      }
     },
     open(openSection) {
       let dialog, sectionToOpen;
@@ -19508,9 +19471,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         var obj = Config.main[keyFS];
         var fs = $.el('fieldset', { innerHTML: `<legend>${keyFS}</legend>` });
         addCheckboxes(fs, obj);
-        if (keyFS === 'Posting and Captchas') {
+        if (keyFS === 'Posting and Captchas')
           $.add(fs, $.el('p', { innerHTML: 'For more info on captcha options and issues, see the <a href="' + meta.captchaFAQ + '" target="_blank">captcha FAQ</a>.' }));
-        }
         $.add(section, fs);
       }
       addCheckboxes($('div[data-name="JSON Index"] > .suboption-list', section), Config.Index);
@@ -19795,9 +19757,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         }
       });
       const listImageHost = $.id('list-fourchanImageHost');
-      for (var textContent of ImageHost.suggestions) {
+      for (var textContent of ImageHost.suggestions)
         $.add(listImageHost, $.el('option', { textContent }));
-      }
       const interval = inputs.Interval;
       const customCSS = inputs['Custom CSS'];
       const applyCSS = $('#apply-css', section);
@@ -20147,8 +20108,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       return function () {
         if (ImageCommon.decodeError(this, file))
           return;
-        return ImageCommon.error(this, post, file, 3 * SECOND, URL => URL ? (this.src = URL + (this.src === URL ? '?' + Date.now() : ''))
-          : $.rm(this));
+        return ImageCommon.error(this, post, file, 3 * SECOND, URL => URL ? (this.src = URL + (this.src === URL
+          ? '?' + Date.now() : '')) : $.rm(this));
       };
     }
   };
@@ -20933,9 +20894,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           });
       },
       node() {
-          if (this.nodes.uniqueID && (this.thread === IDPostCount.thread)) {
+          if (this.nodes.uniqueID && (this.thread === IDPostCount.thread))
               $.on(this.nodes.uniqueID, 'mouseover', IDPostCount.count);
-          }
       },
       count() {
           const { uniqueID } = Get.postFromNode(this).info;
@@ -21014,9 +20974,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       },
       node() {
           if (this.isClone) {
-              for (const buttons of $$('.postJumper', this.nodes.info)) {
+              for (const buttons of $$('.postJumper', this.nodes.info))
                   PostJumper.addListeners(buttons);
-              }
               return;
           }
           if (this.nodes.uniqueIDRoot)
@@ -21874,18 +21833,17 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           $.addStyle(CSS$1.report);
           if (Conf['Archive Report'])
               Report.archive();
-          new MutationObserver(function () {
-              Report.fit('body');
-          }).observe(d.body, {
+          const fitBody = () => Report.fit('body');
+          new MutationObserver(fitBody).observe(d.body, {
               childList: true,
               attributes: true,
               subtree: true
           });
-          Report.fit('body');
+          fitBody();
       },
       fit(selector) {
           let el = $(selector, doc);
-          if (!(el && (getComputedStyle(el).visibility !== 'hidden')))
+          if (!el || getComputedStyle(el).visibility === 'hidden')
               return;
           const dy = (el.getBoundingClientRect().bottom - doc.clientHeight) + 8;
           if (dy > 0)
@@ -22353,13 +22311,12 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       },
       sameThread: (boardID, threadID) => (g.VIEW === 'thread') && (g.BOARD.ID === boardID) && (g.THREADID === +threadID),
       threadURL(boardID, threadID) {
-        if (boardID !== g.BOARD.ID) {
+        if (boardID !== g.BOARD.ID)
           return `//boards.4chan.org/${boardID}/thread/${threadID}`;
-        } else if ((g.VIEW !== 'thread') || (+threadID !== g.THREADID)) {
+        else if ((g.VIEW !== 'thread') || (+threadID !== g.THREADID))
           return `/${boardID}/thread/${threadID}`;
-        } else {
+        else
           return '';
-        }
       },
       postURL(boardID, threadID, postID) {
         return `${this.threadURL(boardID, threadID)}#p${postID}`;
@@ -22502,9 +22459,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         postContent.push(h("blockquote", { class: "postMessage", id: `m${ID}` }, commentHTML));
         // I wonder if there's a better way to skip this in the catalog without breaking hovers.
         // Currently, this is just hidden by css.
-        if (!o.isReply && o.threadReplies != null) {
+        if (!o.isReply && o.threadReplies != null)
           postContent.push(h("span", { class: "summary preview-summary" }, this.summaryText('', o.threadReplies, o.threadImages, true)));
-        }
         const wholePost = h(hFragment, null,
           (o.isReply ? h("div", { class: "sideArrows", id: `sa${ID}` }, ">>") : ''),
           h("div", { id: `p${ID}`, class: `post ${postClass}${o.capcodeHighlight ? ' highlightPost' : ''}` }, ...postContent));
@@ -22521,9 +22477,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               quote.href = this.threadURL(boardID, threadID) + href;
           } else {
             let match = quote.href.match(SWYotsuba.regexp.quotelink);
-            if (match && (this.sameThread(match[1], match[2]))) {
+            if (match && (this.sameThread(match[1], match[2])))
               quote.href = href.match(/(#[^#]*)?$/)[0] || '#';
-            }
           }
         }
         return container;
@@ -23018,9 +22973,8 @@ $\
               }
           };
           // XXX Remove document-breaking ad
-          if (location.hostname === 'boards.4chan.org') {
+          if (location.hostname === 'boards.4chan.org')
               $.asap(docSet, () => $.onExists(doc, 'iframe[srcdoc]', $.rm));
-          }
           flatten(null, Config);
           for (var db of DataBoard.keys) {
               Conf[db] = dict();
@@ -23264,9 +23218,8 @@ $\
               setStyle();
           });
           if (!mainStyleSheet) {
-              for (var styleSheet of $$('link[rel="stylesheet"]', d.head)) {
+              for (var styleSheet of $$('link[rel="stylesheet"]', d.head))
                   $.on(styleSheet, 'load', setStyle);
-              }
               setStyle();
           }
       },
@@ -23569,9 +23522,8 @@ $\
               title += ` (+${errors.length - 1} other errors)`;
           let details = '';
           const addDetails = (text) => {
-              if (encodeURIComponent(title + details + text + '\n').length <= meta.newIssueMaxLength - meta.newIssue.replace(/%(title|details)/, '').length) {
+              if (encodeURIComponent(title + details + text + '\n').length <= meta.newIssueMaxLength - meta.newIssue.replace(/%(title|details)/, '').length)
                   return details += text + '\n';
-              }
           };
           addDetails(`\
 [Please describe the steps needed to reproduce this error.]
