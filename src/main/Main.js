@@ -165,9 +165,8 @@ var Main = {
     };
 
     // XXX Remove document-breaking ad
-    if (location.hostname === 'boards.4chan.org') {
+    if (location.hostname === 'boards.4chan.org')
       $.asap(docSet, () => $.onExists(doc, 'iframe[srcdoc]', $.rm));
-    }
 
     flatten(null, Config);
 
@@ -422,9 +421,10 @@ var Main = {
       setStyle();
     });
     if (!mainStyleSheet) {
-      for (var styleSheet of $$('link[rel="stylesheet"]', d.head)) {
+
+      for (var styleSheet of $$('link[rel="stylesheet"]', d.head))
         $.on(styleSheet, 'load', setStyle);
-      }
+
       setStyle();
     }
   },
@@ -736,9 +736,8 @@ var Main = {
     if (errors.length > 1) title += ` (+${errors.length - 1} other errors)`;
     let details = '';
     const addDetails = (text) => {
-      if (encodeURIComponent(title + details + text + '\n').length <= meta.newIssueMaxLength - meta.newIssue.replace(/%(title|details)/, '').length) {
+      if (encodeURIComponent(title + details + text + '\n').length <= meta.newIssueMaxLength - meta.newIssue.replace(/%(title|details)/, '').length)
         return details += text + '\n';
-      }
     };
     addDetails(`\
 [Please describe the steps needed to reproduce this error.]

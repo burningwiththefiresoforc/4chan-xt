@@ -233,7 +233,7 @@ var PostHiding = {
       }
 
       const data = PostHiding.db.get({ boardID, threadID, postID })
-      if (data) PostHiding.saveHiddenState(post, !(thisPost && replies), !thisPost, data.makeStub, !replies, byId);
+      if (data) PostHiding.saveHiddenState(post, !thisPost || !replies, !thisPost, data.makeStub, !replies, byId);
       $.event('CloseMenu');
     },
 

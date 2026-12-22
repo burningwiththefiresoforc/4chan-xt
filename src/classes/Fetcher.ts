@@ -193,9 +193,7 @@ export default class Fetcher {
 
     if (data == null) {
       $.addClass(this.root, 'warning');
-      this.root.textContent = archive?.name
-        ? `Error fetching Post No.${this.postID} from ${archive.name}.`
-        : `Error fetching Post No.${this.postID} from the archive.`;
+      this.root.textContent = `Error fetching Post No.${this.postID} from ${archive?.name ?? 'the archive'}.`;
       return;
     }
 

@@ -150,7 +150,7 @@ const Sauce = {
     MD5: (post, file) => file.MD5,
     sMD5: (post, file) => file.MD5?.replace(/[+/=]/g, c => ({'+': '-', '/': '_', '=': ''})[c]),
     IMG: (post, file, ext) => {
-      if (['gif', 'jpg', 'jpeg', 'png'].includes(ext)) { return file.url; } else { return file.thumbURL; }
+      return ['gif', 'jpg', 'jpeg', 'png'].includes(ext) ? file.url : file.thumbURL;
     },
     hMD5: (post, file) => {
       if (file.MD5) return Array.from(atob(file.MD5), c => c.charCodeAt(0).toString(16).padStart(2,'0')).join('');

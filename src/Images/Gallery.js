@@ -73,11 +73,11 @@ const Gallery = {
     }
 
     Gallery.images  = [];
-    const nodes = (Gallery.nodes = {});
+    const nodes = Gallery.nodes = {};
     Gallery.fileIDs = dict();
     Gallery.slideshow = false;
 
-    nodes.el = (dialog = $.el('div', {id: 'a-gallery'}));
+    nodes.el = dialog = $.el('div', {id: 'a-gallery'});
     $.extend(dialog, {innerHTML: galleryPage });
 
     const object = {
@@ -279,20 +279,18 @@ const Gallery = {
       ? Gallery.setupTimer() : Gallery.cb.stop();
 
     // Scroll to post
-    if (Conf['Scroll to Post'] && (post = g.posts.get(file.dataset.post))) {
+    if (Conf['Scroll to Post'] && (post = g.posts.get(file.dataset.post)))
       Header.scrollTo(post.nodes.root);
-    }
 
     // Preload next image
-    if (isNaN(oldID) || (newID === ((oldID + 1) % Gallery.images.length))) {
+    if (isNaN(oldID) || (newID === ((oldID + 1) % Gallery.images.length)))
       return Gallery.cache = Gallery.load(Gallery.images[(newID + 1) % Gallery.images.length], Gallery.cacheError);
-    }
   },
 
   error() {
-    if (this.error?.code === MediaError.MEDIA_ERR_DECODE) {
+    if (this.error?.code === MediaError.MEDIA_ERR_DECODE)
       return new Notice('error', 'Corrupt or unplayable video', 30);
-    }
+
     if (ImageCommon.isFromArchive(this)) return;
     const post = g.posts.get(this.dataset.post);
     const file = post.files[+this.dataset.file];
@@ -320,8 +318,8 @@ const Gallery = {
     const isVideo = current.nodeName === 'VIDEO';
     if (isVideo) current.play();
     (isVideo ? current.readyState >= 4 : current.complete) || current.nodeName === 'IFRAME'
-      ? Gallery.startTimer()
-      : $.on(current, isVideo ? 'canplaythrough' : 'load', Gallery.startTimer);
+      ? Gallery.startTimer() : $.on(current, isVideo
+        ? 'canplaythrough' : 'load', Gallery.startTimer);
   },
 
   checkTimer() {
@@ -385,7 +383,11 @@ const Gallery = {
       Gallery.cb.advance();
     },
 
-    advance() { if (!Conf.Autoplay && Gallery.nodes.current.paused) { return Gallery.nodes.current.play(); } else { return Gallery.cb.next(); } },
+    advance() {
+      return !Conf.Autoplay && Gallery.nodes.current.paused
+        ? Gallery.nodes.current.play() : Gallery.cb.next();
+    },
+
     blank(e) { if (e.target === this) Gallery.cb.close(); },
     toggleSlideshow: () => Gallery.cb[Gallery.slideshow ? 'stop' : 'start'](),
     toggle: () => (Gallery.nodes ? Gallery.cb.close : Gallery.build)(),

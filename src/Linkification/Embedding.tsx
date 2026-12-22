@@ -424,7 +424,7 @@ const Embedding = {
             const WB = (url) => `https://web.archive.org/web/2/${url}`;
 
             // list from src/common.py at http://loopvid.appspot.com/source.html
-            const URL_BUILDERS = {
+            const BUILDERS = {
               kd: base => [`https://kastden.org/loopvid/${base}`],
               lv: base => [`https://lv.kastden.org/${base}`],
               gd: base => [`https://docs.google.com/uc?export=download&id=${base}`],
@@ -446,11 +446,9 @@ const Embedding = {
               fc: base => [`//${ImageHost.host()}/${base}.webm`],
             };
 
-            const urls = URL_BUILDERS[host]?.(base);
+            const urls = BUILDERS[host]?.(base);
 
-            for (const url of urls) {
-              $.add(el, $.el('source', {src: url}));
-            }
+            for (const url of urls) $.add(el, $.el('source', {src: url}));
           }
         }
         return el;

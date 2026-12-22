@@ -18,7 +18,7 @@ var PSAHiding = {
   },
 
   setup(psa) {
-    let  hr = $(g.SITE.selectors.psaTop)?.previousElementSibling;
+    let hr = $(g.SITE.selectors.psaTop)?.previousElementSibling;
     PSAHiding.psa = psa;
     PSAHiding.text = psa.dataset.utc ?? psa.innerHTML;
     if (g.SITE.selectors.psaTop && hr && (hr.nodeName === 'HR')) PSAHiding.hr = hr;

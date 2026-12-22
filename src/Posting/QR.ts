@@ -650,9 +650,8 @@ var QR = {
     QR.cleanNotifications();
     for (var file of files) QR.handleFile(file, files.length);
     $.addClass(QR.nodes.el, 'dump');
-    if ((d.activeElement === QR.nodes.fileButton) && $.hasClass(QR.nodes.fileSubmit, 'has-file')) {
+    if ((d.activeElement === QR.nodes.fileButton) && $.hasClass(QR.nodes.fileSubmit, 'has-file'))
       QR.nodes.filename.focus();
-    }
   },
 
   handleFile(file: File, nfiles: number) {
@@ -1344,9 +1343,10 @@ var QR = {
             var maxDelay = cooldown.threadID !== cooldown.postID
               ? QR.cooldown.maxDelay : QR.cooldown.delays[scope === 'global'
               ? 'thread_global' : 'thread'];
-            if (QR.cooldown.customCooldown) {
+
+            if (QR.cooldown.customCooldown)
               maxDelay = Math.max(maxDelay, parseInt(Conf.customCooldown, 10));
-            }
+
             if (maxDelay <= elapsed) {
               QR.cooldown.set(scope, start, null);
               save = true;
@@ -1361,7 +1361,8 @@ var QR = {
               seconds = Math.max(seconds, QR.cooldown.delays[type + suffix] - elapsed);
 
               // If additional cooldown is enabled, add the configured seconds to the count.
-              if (QR.cooldown.customCooldown) seconds = Math.max(seconds, parseInt(Conf.customCooldown, 10) - elapsed);
+              if (QR.cooldown.customCooldown)
+                seconds = Math.max(seconds, parseInt(Conf.customCooldown, 10) - elapsed);
             }
           }
 
@@ -1491,9 +1492,10 @@ var QR = {
 
     init() {
       if (!Conf['Quick Reply'] && (!Conf.Menu || !Conf['Delete Link'])) return;
-      for (var item of Conf['QR.personas'].split('\n')) {
+
+      for (var item of Conf['QR.personas'].split('\n'))
         QR.persona.parseItem(item.trim());
-      }
+
     },
 
     parseItem(item: string) {
@@ -1613,9 +1615,8 @@ class post {
     for (var label of $$('label', el)) $.on(label, 'click', e => e.stopPropagation());
     $.add(QR.nodes.dumpList, el);
 
-    for (var event of ['dragStart', 'dragEnter', 'dragLeave', 'dragOver', 'dragEnd', 'drop']) {
+    for (var event of ['dragStart', 'dragEnter', 'dragLeave', 'dragOver', 'dragEnd', 'drop'])
       $.on(el, event.toLowerCase(), this[event]);
-    }
 
     this.thread = g.VIEW === 'thread' ? g.THREADID : 'new';
 
@@ -1635,11 +1636,9 @@ class post {
         ? QR.persona.always.sub : '';
 
       if (QR.nodes.flag) {
-        if (prev) {
-          this.flag = prev.flag;
-        } else if (persona.flag && persona.flag in g.BOARD.config.board_flags) {
+        if (prev) this.flag = prev.flag;
+        else if (persona.flag && persona.flag in g.BOARD.config.board_flags)
           this.flag = persona.flag;
-        }
       }
       if (QR.selected === this) this.load();
     }); // load persona
@@ -1883,7 +1882,7 @@ class post {
 
       this.file = await this.validateFile(file);
       this.originalName = file.name;
-      if (Conf['Randomize Filename']  && !this.file.name.toLowerCase().includes('[sound=')) {
+      if (Conf['Randomize Filename'] && !this.file.name.toLowerCase().includes('[sound=')) {
         this.randomizeName(false);
       } else {
         this.filename = this.file.name;
@@ -1955,8 +1954,10 @@ class post {
       ({ height, width } = el);
       this.nodes.el.dataset.height = height;
       this.nodes.el.dataset.width = width;
-      if ((height > QR.max_height) || (width > QR.max_width)) this.fileError(`Image too large (image: ${height}x${width}px, max: ${QR.max_height}x${QR.max_width}px)`);
-      if ((height < QR.min_height) || (width < QR.min_width)) this.fileError(`Image too small (image: ${height}x${width}px, min: ${QR.min_height}x${QR.min_width}px)`);
+      if ((height > QR.max_height) || (width > QR.max_width))
+        this.fileError(`Image too large (image: ${height}x${width}px, max: ${QR.max_height}x${QR.max_width}px)`);
+      if ((height < QR.min_height) || (width < QR.min_width))
+        this.fileError(`Image too small (image: ${height}x${width}px, min: ${QR.min_height}x${QR.min_width}px)`);
     } else {
       const { videoHeight, videoWidth, duration } = el;
       this.nodes.el.dataset.height = videoHeight;
@@ -1964,13 +1965,14 @@ class post {
       this.nodes.el.dataset.duration = duration;
       const max_height = Math.min(QR.max_height, QR.max_height_video);
       const max_width = Math.min(QR.max_width, QR.max_width_video);
-      if ((videoHeight > max_height) || (videoWidth > max_width)) this.fileError(`Video too large (video: ${videoHeight}x${videoWidth}px, max: ${max_height}x${max_width}px)`);
-      if ((videoHeight < QR.min_height) || (videoWidth < QR.min_width)) this.fileError(`Video too small (video: ${videoHeight}x${videoWidth}px, min: ${QR.min_height}x${QR.min_width}px)`);
-      if (!isFinite(duration)) {
-        this.fileError('Video lacks duration metadata (try remuxing)');
-      } else if (duration > QR.max_duration_video) {
-        this.fileError(`Video too long (video: ${duration}s, max: ${QR.max_duration_video}s)`);
-      }
+      if ((videoHeight > max_height) || (videoWidth > max_width))
+        this.fileError(`Video too large (video: ${videoHeight}x${videoWidth}px, max: ${max_height}x${max_width}px)`);
+      if ((videoHeight < QR.min_height) || (videoWidth < QR.min_width))
+        this.fileError(`Video too small (video: ${videoHeight}x${videoWidth}px, min: ${QR.min_height}x${QR.min_width}px)`);
+
+      if (!isFinite(duration)) this.fileError('Video lacks duration metadata (try remuxing)');
+      else if (duration > QR.max_duration_video) this.fileError(`Video too long (video: ${duration}s, max: ${QR.max_duration_video}s)`);
+
       if (BoardConfig.noAudio(g.BOARD.ID) && $.hasAudio(el)) this.fileError('Audio not allowed');
     }
   }
@@ -2042,10 +2044,9 @@ class post {
   }
 
   rmMetadata() {
-    for (var attr of ['type', 'height', 'width', 'duration']) {
+    for (var attr of ['type', 'height', 'width', 'duration'])
       // XXX https://bugzilla.mozilla.org/show_bug.cgi?id=1021289
       this.nodes.el.removeAttribute(`data-${attr}`);
-    }
   }
 
   saveFilename() {

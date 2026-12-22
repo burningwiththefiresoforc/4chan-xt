@@ -86,7 +86,7 @@ export default class DataBoard {
       const needSync = ((items[this.key].version || 0) > (this.data.version || 0));
       if (needSync) {
         this.initData(items[this.key]);
-        for (change of this.changes) { change(); }
+        for (change of this.changes) change();
       }
       this.changes = [];
       this.data.version = (this.data.version || 0) + 1;
@@ -101,7 +101,7 @@ export default class DataBoard {
     return $.get(this.key, { boards: dict() }, (items: DataBoardData) => {
       if ((items[this.key].version || 0) > (this.data.version || 0)) {
         this.initData(items[this.key]);
-        for (var change of this.changes) { change(); }
+        for (var change of this.changes) change();
         this.sync?.();
       }
       return cb?.();

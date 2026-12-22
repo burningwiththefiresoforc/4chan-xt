@@ -86,13 +86,11 @@ var Settings = {
     $.on(d, 'AddSettingsSection',   Settings.addSection);
     $.on(d, 'OpenSettings', e => Settings.open(e.detail));
 
-    if ((g.SITE.software === 'yotsuba') && Conf['Disable Native Extension']) {
-
+    if ((g.SITE.software === 'yotsuba') && Conf['Disable Native Extension'])
      // Run in page context to handle case where 4chan X has localStorage access but not the page.
      // (e.g. Pale Moon 26.2.2, GM 3.8, cookies disabled for 4chan only)
      $.hasStorage ? $.global('disableNativeExtension')
        : $.global('disableNativeExtensionNoStorage');
-    }
   },
 
   open(openSection) {
@@ -236,11 +234,12 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       var obj = Config.main[keyFS];
       var fs = $.el('fieldset', { innerHTML: `<legend>${keyFS}</legend>` });
       addCheckboxes(fs, obj);
-      if (keyFS === 'Posting and Captchas') {
+
+      if (keyFS === 'Posting and Captchas')
         $.add(fs, $.el('p',
           {innerHTML: 'For more info on captcha options and issues, see the <a href="' + meta.captchaFAQ + '" target="_blank">captcha FAQ</a>.'})
         );
-      }
+
       $.add(section, fs);
     }
     addCheckboxes($('div[data-name="JSON Index"] > .suboption-list', section), Config.Index);
@@ -543,9 +542,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     });
 
     const listImageHost = $.id('list-fourchanImageHost');
-    for (var textContent of ImageHost.suggestions) {
+    for (var textContent of ImageHost.suggestions)
       $.add(listImageHost, $.el('option', {textContent}));
-    }
 
     const interval  : HTMLInputElement  = inputs.Interval;
     const customCSS : HTMLInputElement  = inputs['Custom CSS'];

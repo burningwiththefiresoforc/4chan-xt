@@ -24,19 +24,18 @@ const Report = {
 
     if (Conf['Archive Report']) Report.archive();
 
-    new MutationObserver(function() {
-      Report.fit('body');
-    }).observe(d.body, {
+    const fitBody = () => Report.fit('body');
+    new MutationObserver(fitBody).observe(d.body, {
       childList:  true,
       attributes: true,
       subtree:    true
     });
-    Report.fit('body');
+    fitBody();
   },
 
   fit(selector) {
     let el = $(selector, doc);
-    if (!(el && (getComputedStyle(el).visibility !== 'hidden'))) return;
+    if (!el || getComputedStyle(el).visibility === 'hidden') return;
     const dy = (el.getBoundingClientRect().bottom - doc.clientHeight) + 8;
     if (dy > 0) window.resizeBy(0, dy);
   },

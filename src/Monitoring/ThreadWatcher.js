@@ -144,12 +144,13 @@ var ThreadWatcher = {
     const data = ThreadWatcher.db.get({siteID, boardID, threadID});
     ThreadWatcher.setToggler(toggler, !!data);
     $.on(toggler, 'click', ThreadWatcher.cb.toggle);
+
     // Add missing excerpt for threads added by Auto Watch
-    if (data && (data.excerpt == null)) {
+    if (data && (data.excerpt == null))
       $.queueTask(() => {
         ThreadWatcher.update(siteID, boardID, threadID, {excerpt: Get.threadExcerpt(this.thread)});
       });
-    }
+
   },
 
   catalogNode() {
@@ -625,11 +626,12 @@ var ThreadWatcher = {
     const threads = ThreadWatcher.getAll();
     ThreadWatcher.setPrefixes(threads);
     for (var {siteID, boardID, threadID, data} of threads) {
+
       // Add missing excerpt for threads added by Auto Watch
       let thread = g.threads.get(`${boardID}.${threadID}`);
-      if ((data.excerpt == null) && (siteID === g.SITE.ID) && thread && thread.OP) {
+      if ((data.excerpt == null) && (siteID === g.SITE.ID) && thread && thread.OP)
         ThreadWatcher.db.extend({boardID, threadID, val: {excerpt: Get.threadExcerpt(thread)}});
-      }
+
       nodes.push(ThreadWatcher.makeLine(siteID, boardID, threadID, data));
     }
     const {list} = ThreadWatcher;

@@ -24,7 +24,7 @@ var Time = {
     });
   },
 
-  zeroPad(n) { if (n < 10) { return `0${n}`; } else { return n; } },
+  zeroPad(n) { return n < 10 ? `0${n}` : n; },
 
   // Setting up the formatter takes more time than actually formatting the date,
   // So while setting up this cache is a bit more code, it's faster at runtime
