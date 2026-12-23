@@ -529,9 +529,8 @@
     $.on(d, 'DOMContentLoaded', cb);
   };
   $.formData = (form) => {
-    if (form instanceof HTMLFormElement) {
+    if (form instanceof HTMLFormElement)
       return new FormData(form);
-    }
     const fd = new FormData();
     for (var key in form) {
       var val = form[key];
@@ -622,9 +621,8 @@
       const onloadend = function () {
         if (!this.status)
           delete reqs[url];
-        for (const callback of this.callbacks) {
+        for (const callback of this.callbacks)
           (fn => $.queueTask(() => fn.call(this, { isCached: false })))(callback);
-        }
         delete this.callbacks;
       };
       req = (ajax || $.ajax)(url, { onloadend });
@@ -750,13 +748,12 @@
     root.dispatchEvent(new CustomEvent(event, { bubbles: true, cancelable: true, detail }));
   };
   $.modifiedClick = e => e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || (e.button !== 0);
-  if (!globalThis.chrome?.extension) {
+  if (!globalThis.chrome?.extension)
     $.open = (GM?.openInTab != null)
       ? GM.openInTab : (typeof GM_openInTab !== 'undefined' && GM_openInTab !== null)
       ? GM_openInTab : url => window.open(url, '_blank');
-  } else {
+  else
     $.open = url => window.open(url, '_blank');
-  }
   $.queueTask = (function () {
     const taskQueue = [];
     const execTask = function () {
@@ -1426,8 +1423,8 @@
             }
             return cb(data, xhr.responseHeaders);
           },
-          onerror() { return cb(null); },
-          onabort() { return cb(null); }
+          onerror: () => cb(null),
+          onabort: () => cb(null)
         };
         try {
           return (GM?.xmlHttpRequest || GM_xmlhttpRequest)(gmOptions);
@@ -1536,9 +1533,9 @@
             } catch (error) { }
             return req.onloadend();
           },
-          onerror() { return req.onloadend(); },
-          onabort() { return req.onloadend(); },
-          ontimeout() { return req.onloadend(); }
+          onerror: () => req.onloadend(),
+          onabort: () => req.onloadend(),
+          ontimeout: () => req.onloadend()
         };
         let gmReq;
         try {
@@ -1547,7 +1544,7 @@
           return $.ajax(url, options);
         }
         if (gmReq && (typeof gmReq.abort === 'function')) {
-          req.abort = function () {
+          req.abort = () => {
             try {
               return gmReq.abort();
             } catch (error1) { }
@@ -10455,12 +10452,11 @@ current-archive-text:"Archive"]
               numReplies += +summary.textContent.match(/\d+/);
           const a = ThreadHiding.makeButton(thread, 'show');
           const { nameBlock, subject } = thread.OP.info;
-          if (subject) {
+          if (subject)
               $.add(a, $.el('span', {
                   className: 'stub-subject',
                   textContent: subject
               }));
-          }
           $.add(a, $.el('span', {
               className: 'stub-name',
               textContent: nameBlock
@@ -17339,17 +17335,15 @@ svg.icon {
             $.prepend(frag, $.tn('[code]'));
             $.add(frag, $.tn('[/code]'));
           }
-          for (node of $$((insideCode ? 'br' : '.prettyprint br'), frag)) {
+          for (node of $$((insideCode ? 'br' : '.prettyprint br'), frag))
             $.replace(node, $.tn('\n'));
-          }
           for (node of $$('br', frag)) {
             if (node !== frag.lastChild)
               $.replace(node, $.tn('\n>'));
           }
           g.SITE.insertTags?.(frag);
-          for (node of $$('.linkify[data-original]', frag)) {
+          for (node of $$('.linkify[data-original]', frag))
             $.replace(node, $.tn(node.dataset.original));
-          }
           for (node of $$('.embedder', frag)) {
             if (node.previousSibling?.nodeValue === ' ')
               $.rm(node.previousSibling);
@@ -17545,12 +17539,11 @@ svg.icon {
         return;
       const list = QR.nodes.thread;
       const options = [list.firstElementChild];
-      for (var thread of g.BOARD.threads.keys) {
+      for (var thread of g.BOARD.threads.keys)
         options.push($.el('option', {
           value: thread,
           textContent: `Thread ${thread}`
         }));
-      }
       const val = list.value;
       $.rmAll(list);
       $.add(list, options);
@@ -17563,9 +17556,9 @@ svg.icon {
     },
     dialog() {
       let dialog, nodes;
-      QR.nodes = (nodes = {
+      QR.nodes = nodes = {
         el: (dialog = UI.dialog('qr', { innerHTML: QuickReplyPage }))
-      });
+      };
       for (const [name, query] of Object.entries(SELECTORS))
         nodes[name] = $(query, dialog);
       const { config } = g.BOARD;
@@ -18267,13 +18260,9 @@ svg.icon {
         }
       },
       draw: () => $.global('qrTegakiDraw'),
-      button() {
-        QR.selected.file ? QR.oekaki.edit() : QR.oekaki.toggle();
-      },
+      button() { QR.selected.file ? QR.oekaki.edit() : QR.oekaki.toggle(); },
       edit() { QR.oekaki.load(() => $.global('qrTegakiLoad')); },
-      toggle() {
-        QR.oekaki.load(() => QR.nodes.oekaki.hidden = !QR.nodes.oekaki.hidden);
-      }
+      toggle() { QR.oekaki.load(() => QR.nodes.oekaki.hidden = !QR.nodes.oekaki.hidden); }
     },
     persona: {
       always: {},
@@ -18901,8 +18890,9 @@ svg.icon {
       },
       sync(key, hotkey) { Conf[hotkey] = key; },
       keydown(e) {
-          let key, thread, threadRoot, catalog, notifications;
-          if (!(key = Keybinds.keyCode(e)))
+          let thread, threadRoot, catalog, post;
+          const key = Keybinds.keyCode(e);
+          if (!key)
               return;
           const tag = {
               [Conf['Spoiler tags']]: 'spoiler',
@@ -18931,166 +18921,89 @@ svg.icon {
               thread = Get.threadFromRoot(threadRoot);
           }
           let hasAction = false;
+          // Runs fn if key is bound to name. Returns true on a match, so || acts as else-if.
+          const on = (name, fn) => {
+              if (key !== Conf[name])
+                  return false;
+              fn();
+              return hasAction = true;
+          };
           // QR & Options
           if (QR.postingIsEnabled) {
-              if (key === Conf['Open empty QR']) {
-                  Keybinds.qr();
-                  hasAction = true;
-              }
-              else if (key === Conf['Post from URL']) {
-                  QR.handleUrl('');
-                  hasAction = true;
-              }
-              else if (key === Conf['Add new post']) {
-                  QR.addPost();
-                  hasAction = true;
-              }
-              else if (key === Conf['Open QR'] && threadRoot) {
-                  Keybinds.qr(threadRoot);
-                  hasAction = true;
-              }
+              on('Open empty QR', () => Keybinds.qr()) ||
+                  on('Post from URL', () => QR.handleUrl('')) ||
+                  on('Add new post', () => QR.addPost()) ||
+                  (threadRoot && on('Open QR', () => Keybinds.qr(threadRoot)));
           }
-          if (key === Conf['Toggle board list'] && Conf['Custom Board Navigation']) {
-              Header.toggleBoardList();
-              hasAction = true;
-          }
-          if (key === Conf['Toggle header']) {
-              Header.toggleBarVisibility();
-              hasAction = true;
-          }
-          if (key === Conf['Open settings']) {
-              Settings.open();
-              hasAction = true;
-          }
-          if (key === Conf.Close) {
-              if (Settings.dialog) {
-                  Settings.close();
-              }
-              else if ((notifications = $$('.notification')).length) {
-                  for (var notification of notifications)
-                      $('.close', notification).click();
-              }
-              else if (QR.nodes?.preview) {
-                  QR.closePreview();
-              }
-              else if (QR.nodes && !(QR.nodes.el.hidden || (window.getComputedStyle(QR.nodes.form).display === 'none'))) {
-                  Conf['Persistent QR'] ? QR.hide() : QR.close();
-              }
-              else if (Embedding.lastEmbed) {
-                  Embedding.closeFloat();
-              }
-              hasAction = true;
-          }
+          if (Conf['Custom Board Navigation'])
+              on('Toggle board list', () => Header.toggleBoardList());
+          on('Toggle header', () => Header.toggleBarVisibility());
+          on('Open settings', () => Settings.open());
+          on('Close', () => Keybinds.close());
           if (target.nodeName === 'TEXTAREA' && tag) {
               Keybinds.tags(tag, target);
               hasAction = true;
           }
           if (QR.nodes && !QR.nodes.el.hidden) {
-              if (key === Conf['Toggle sage']) {
-                  Keybinds.sage();
-                  hasAction = true;
-              }
+              on('Toggle sage', () => Keybinds.sage());
               if (key === Conf['Toggle Cooldown'] && $.hasClass(QR.nodes.fileSubmit, 'custom-cooldown')) {
-                  QR.toggleCustomCooldown();
-                  hasAction = true;
+                  on('Toggle Cooldown', () => QR.toggleCustomCooldown());
               }
-              if (key === Conf['Submit QR'] && !QR.status()) {
-                  QR.submit();
-                  hasAction = true;
-              }
+              if (key === Conf['Submit QR'] && !QR.status())
+                  on('Submit QR', () => QR.submit());
           }
           // Index/Thread related
-          if (key === Conf.Update) {
-              switch (g.VIEW) {
-                  case 'thread':
+          if (['index', 'thread'].includes(g.VIEW)) {
+              on('Update', () => {
+                  if (g.VIEW === 'thread') {
                       if (ThreadUpdater.enabled)
                           ThreadUpdater.update();
-                      hasAction = true;
-                      break;
-                  case 'index':
-                      if (indexEnabled)
-                          Index.update();
-                      hasAction = true;
-              }
+                  }
+                  else if (indexEnabled)
+                      Index.update();
+              });
           }
           if (ThreadWatcher.enabled) {
-              if (key === Conf.Watch && thread) {
-                  ThreadWatcher.toggle(thread);
-                  hasAction = true;
-              }
-              if (key === Conf['Update thread watcher']) {
-                  ThreadWatcher.buttonFetchAll();
-                  hasAction = true;
-              }
-              if (key === Conf['Toggle thread watcher']) {
-                  ThreadWatcher.toggleWatcher();
-                  hasAction = true;
-              }
+              if (thread)
+                  on('Watch', () => ThreadWatcher.toggle(thread));
+              on('Update thread watcher', () => ThreadWatcher.buttonFetchAll());
+              on('Toggle thread watcher', () => ThreadWatcher.toggleWatcher());
           }
-          if (key === Conf['Toggle threading'] && QuoteThreading.ready) {
-              QuoteThreading.toggleThreading();
-              hasAction = true;
-          }
+          if (QuoteThreading.ready)
+              on('Toggle threading', () => QuoteThreading.toggleThreading());
           // Images
           if (ImageExpand.enabled) {
               if (key === Conf['Expand image'] && threadRoot) {
-                  var post = Get.postFromNode(Keybinds.post(threadRoot));
-                  if (post.file) {
-                      ImageExpand.toggle(post);
-                      hasAction = true;
-                  }
+                  post = Get.postFromNode(Keybinds.post(threadRoot));
+                  if (post.file)
+                      on('Expand image', () => ImageExpand.toggle(post));
               }
-              if (key === Conf['Expand images']) {
-                  ImageExpand.cb.toggleAll();
-                  hasAction = true;
-              }
+              on('Expand images', () => ImageExpand.cb.toggleAll());
           }
-          if (key === Conf['Open Gallery'] && Gallery.enabled) {
-              Gallery.cb.toggle();
-              hasAction = true;
-          }
-          if (key === Conf.fappeTyme && FappeTyme.nodes?.fappe) {
-              FappeTyme.toggle('fappe');
-              hasAction = true;
-          }
-          if (key === Conf.werkTyme && FappeTyme.nodes?.werk) {
-              FappeTyme.toggle('werk');
-              hasAction = true;
-          }
+          if (Gallery.enabled)
+              on('Open Gallery', () => Gallery.cb.toggle());
+          if (FappeTyme.nodes?.fappe)
+              on('fappeTyme', () => FappeTyme.toggle('fappe'));
+          if (FappeTyme.nodes?.werk)
+              on('werkTyme', () => FappeTyme.toggle('werk'));
           // Board Navigation
-          if (key === Conf['Front page']) {
-              indexEnabled ? Index.userPageNav(1) : (location.href = `/${g.BOARD}/`);
-              hasAction = true;
-          }
-          if (key === Conf['Open front page']) {
-              $.open(`${location.origin}/${g.BOARD}/`);
-              hasAction = true;
-          }
+          on('Front page', () => indexEnabled ? Index.userPageNav(1) : (location.href = `/${g.BOARD}/`));
+          on('Open front page', () => $.open(`${location.origin}/${g.BOARD}/`));
           if (g.VIEW === 'index') {
-              if (key === Conf['Next page']) {
+              const page = key === Conf['Next page'] ? 'next' : key === Conf['Previous page'] ? 'prev' : null;
+              if (page) {
                   if (indexEnabled) {
                       if (!['paged', 'infinite'].includes(Conf['Index Mode']))
                           return;
-                      $('.next button', Index.pagelist).click();
+                      $(`.${page} button`, Index.pagelist).click();
                   }
                   else {
-                      $(g.SITE.selectors.nav.next)?.click();
-                  }
-                  hasAction = true;
-              }
-              if (key === Conf['Previous page']) {
-                  if (indexEnabled) {
-                      if (!['paged', 'infinite'].includes(Conf['Index Mode']))
-                          return;
-                      $('.prev button', Index.pagelist).click();
-                  }
-                  else {
-                      $(g.SITE.selectors.nav.prev)?.click();
+                      $(g.SITE.selectors.nav[page])?.click();
                   }
                   hasAction = true;
               }
               if (key === Conf['Search form']) {
-                  var searchInput = indexEnabled
+                  const searchInput = indexEnabled
                       ? Index.searchInput : g.SITE.selectors.searchBox
                       ? $(g.SITE.selectors.searchBox) : undefined;
                   if (searchInput) {
@@ -19099,77 +19012,72 @@ svg.icon {
                       hasAction = true;
                   }
               }
-              if (key === Conf['Mark thread read'] && thread && UnreadIndex.enabled) {
-                  UnreadIndex.markRead.call(threadRoot);
-                  hasAction = true;
-              }
+              if (thread && UnreadIndex.enabled)
+                  on('Mark thread read', () => UnreadIndex.markRead.call(threadRoot));
           }
           if (mode && indexEnabledOn(g.BOARD)) {
               location.href = g.VIEW === 'index' ? `#${mode}` : `/${g.BOARD}/#${mode}`;
           }
-          if (key === Conf['Open catalog'] && (catalog = CatalogLinks.catalog())) {
+          if (key === Conf['Open catalog'] && (catalog = CatalogLinks.catalog()))
               location.href = catalog;
-          }
-          if (key === Conf['Cycle sort type'] && indexEnabled) {
-              Index.cycleSortType();
-              hasAction = true;
-          }
+          if (indexEnabled)
+              on('Cycle sort type', () => Index.cycleSortType());
           // Thread Navigation
           if (threadRoot) {
               if (g.VIEW === 'index') {
-                  if (key === Conf['Next thread']) {
-                      Nav.scroll(1);
-                      hasAction = true;
-                  }
-                  else if (key === Conf['Previous thread']) {
-                      Nav.scroll(-1);
-                      hasAction = true;
-                  }
-                  else if (key === Conf['Expand thread']) {
-                      ExpandThread.toggle(thread);
-                      // Keep thread from moving off screen when contracted.
-                      Header.scrollTo(threadRoot);
-                      hasAction = true;
-                  }
-                  else if (key === Conf['Open thread']) {
-                      Keybinds.open(thread);
-                      hasAction = true;
-                  }
-                  else if (key === Conf['Open thread tab']) {
-                      Keybinds.open(thread, true);
-                      hasAction = true;
-                  }
+                  on('Next thread', () => Nav.scroll(1)) ||
+                      on('Previous thread', () => Nav.scroll(-1)) ||
+                      on('Expand thread', () => {
+                          ExpandThread.toggle(thread);
+                          // Keep thread from moving off screen when contracted.
+                          Header.scrollTo(threadRoot);
+                      }) ||
+                      on('Open thread', () => Keybinds.open(thread)) ||
+                      on('Open thread tab', () => Keybinds.open(thread, true));
               }
               // Reply Navigation
               if (dir !== undefined) {
                   Keybinds.hl(dir, threadRoot);
                   hasAction = true;
               }
-              if (key === Conf['Quick Filter MD5']) {
+              on('Quick Filter MD5', () => {
                   post = Keybinds.post(threadRoot);
                   Keybinds.hl(1, threadRoot);
                   Filter.quickFilterMD5.call(post, e);
-                  hasAction = true;
-              }
+              });
               if (QuoteYou.db) {
-                  if (key === Conf['Previous Post Quoting You']) {
-                      QuoteYou.cb.seek('preceding');
-                      hasAction = true;
-                  }
-                  if (key === Conf['Next Post Quoting You']) {
-                      QuoteYou.cb.seek('following');
-                      hasAction = true;
-                  }
+                  on('Previous Post Quoting You', () => QuoteYou.cb.seek('preceding'));
+                  on('Next Post Quoting You', () => QuoteYou.cb.seek('following'));
               }
           }
-          if (key === Conf.Hide && thread && ThreadHiding.db) {
-              Header.scrollTo(threadRoot);
-              ThreadHiding.toggle(thread);
-              hasAction = true;
+          if (thread && ThreadHiding.db) {
+              on('Hide', () => {
+                  Header.scrollTo(threadRoot);
+                  ThreadHiding.toggle(thread);
+              });
           }
           if (hasAction) {
               e.preventDefault();
               e.stopPropagation();
+          }
+      },
+      close() {
+          const notifications = $$('.notification');
+          if (Settings.dialog) {
+              Settings.close();
+          }
+          else if (notifications.length) {
+              for (const notification of notifications)
+                  $('.close', notification).click();
+          }
+          else if (QR.nodes?.preview) {
+              QR.closePreview();
+          }
+          else if (QR.nodes && !(QR.nodes.el.hidden || window.getComputedStyle(QR.nodes.form).display === 'none')) {
+              Conf['Persistent QR'] ? QR.hide() : QR.close();
+          }
+          else if (Embedding.lastEmbed) {
+              Embedding.closeFloat();
           }
       },
       keyCode(e) {
@@ -22965,9 +22873,8 @@ $\
           if (location.hostname === 'boards.4chan.org')
               $.asap(docSet, () => $.onExists(doc, 'iframe[srcdoc]', $.rm));
           flatten(null, Config);
-          for (var db of DataBoard.keys) {
+          for (var db of DataBoard.keys)
               Conf[db] = dict();
-          }
           Conf['customTitles'] = dict.clone({ '4chan.org': { boards: {} } });
           Conf.boardConfig = { boards: dict() };
           Conf.archives = Redirect.archives;
@@ -23096,7 +23003,6 @@ $\
           for (var [name, feature] of Main.features) {
               if (g.SITE.disabledFeatures && g.SITE.disabledFeatures.includes(name))
                   continue;
-              // c.time "#{name} initialization"
               try {
                   feature.init();
               }
@@ -23107,9 +23013,6 @@ $\
                   });
               }
           }
-          // finally
-          //   c.timeEnd "#{name} initialization"
-          // c.timeEnd 'All initializations'
           $.ready(Main.initReady);
       },
       initStyle() {
