@@ -69,8 +69,8 @@ var CrossOrigin = {
           }
           return cb(data, xhr.responseHeaders);
         },
-        onerror() { return cb(null); },
-        onabort() { return cb(null); }
+        onerror: () => cb(null),
+        onabort: () => cb(null)
       };
       try {
         return (GM?.xmlHttpRequest || GM_xmlhttpRequest)(gmOptions);
@@ -183,9 +183,9 @@ var CrossOrigin = {
           } catch (error) {}
           return req.onloadend();
         },
-        onerror() { return req.onloadend(); },
-        onabort() { return req.onloadend(); },
-        ontimeout() { return req.onloadend(); }
+        onerror: () => req.onloadend(),
+        onabort: () => req.onloadend(),
+        ontimeout: () => req.onloadend()
       };
       let gmReq;
       try {
@@ -195,7 +195,7 @@ var CrossOrigin = {
       }
 
       if (gmReq && (typeof gmReq.abort === 'function')) {
-        req.abort = function() {
+        req.abort = () => {
           try { return gmReq.abort(); } catch (error1) {}
         };
       }
