@@ -186,8 +186,9 @@ const Linkify = {
       const dnMatch = text.match(/[?&]dn=([^&]+)/i);
       if (dnMatch) {
         // Clean linebreaks and extra spaces from the raw match
-        let rawDn = dnMatch[1].replace(/[\r\n]+/g, ' ').trim();
-        rawDn = rawDn.replace(/\+/g, ' ');
+        const rawDn = dnMatch[1]
+          .replace(/[\r\n]+/g, ' ').trim()
+          .replace(/\+/g, ' ');
 
         try { dnText = decodeURIComponent(rawDn); } catch { dnText = rawDn; }
         // Encode dn for href so spaces/newlines don't break the browser link

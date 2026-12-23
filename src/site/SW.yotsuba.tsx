@@ -165,7 +165,7 @@ const SWYotsuba = {
           if (/\bmode=report\b/.test(location.search)) {
             Report.init();
           } else if (match = location.search.match(/\bres=(\d+)/)) {
-            $.ready(function() {
+            $.ready(() => {
               if (Conf['404 Redirect'] && ($.id('errmsg')?.textContent === 'Error: Specified thread does not exist.')) {
                 return Redirect.navigate('thread', {
                   boardID: g.BOARD.ID,

@@ -309,9 +309,9 @@ const Embedding = {
         });
         $.on(el, 'loadedmetadata', () => {
           if ((el.videoHeight === 0) && el.parentNode) {
-            return $.replace(el, Embedding.types.audio.el(a));
+            $.replace(el, Embedding.types.audio.el(a));
           } else {
-            return el.hidden = false;
+            el.hidden = false;
           }
         });
         return el;
@@ -525,7 +525,7 @@ const Embedding = {
         if (Conf.XEmbedder === 'tf') {
           const el = $.el('iframe');
           $.on(el, 'load', function() {
-            return this.contentWindow.postMessage({element: 't', query: 'height'}, 'https://tf.rita.moe');
+            this.contentWindow.postMessage({element: 't', query: 'height'}, 'https://tf.rita.moe');
           });
           const onMessage = (e) => {
             if ((e.source === el.contentWindow) && (e.origin === 'https://tf.rita.moe')) {

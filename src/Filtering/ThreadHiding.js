@@ -186,12 +186,12 @@ var ThreadHiding = {
     const a = ThreadHiding.makeButton(thread, 'show');
     const { nameBlock, subject } = thread.OP.info;
 
-    if (subject) {
+    if (subject)
       $.add(a, $.el('span', {
         className: 'stub-subject',
         textContent: subject
       }))
-    }
+
     $.add(a, $.el('span', {
       className: 'stub-name',
       textContent: nameBlock

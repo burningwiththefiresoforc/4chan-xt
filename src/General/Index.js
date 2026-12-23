@@ -571,9 +571,9 @@ var Index = {
   },
 
   setupMode() {
-    for (var mode of ['paged', 'infinite', 'all pages', 'catalog']) {
+    for (var mode of ['paged', 'infinite', 'all pages', 'catalog'])
       $[mode === Conf['Index Mode'] ? 'addClass' : 'rmClass'](doc, `${mode.replace(/\ /g, '-')}-mode`);
-    }
+
     Index.selectMode.value = Conf['Index Mode'];
     Index.cb.size();
     Index.showHiddenThreads = false;
@@ -812,7 +812,7 @@ var Index = {
         if (!isCatalog || !thread.nodes.root) g.SITE.Build.thread(thread, threadData, withReplies);
       } catch (err) {
         // Skip posts that we failed to parse.
-        if (!errors) errors = [];
+        errors ??= [];
         errors.push({
           message: `Parsing of Thread No.${ID} failed. Thread will be skipped.`,
           error: err,

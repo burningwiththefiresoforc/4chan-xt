@@ -80,7 +80,7 @@ const Redirect = {
     const fail = (url, action, msg) => new Notice('warning', `Error ${action} archive data from\n${url}\n${msg}`, 20);
 
     const load = i => (function() {
-      if (this.status !== 200)  return fail(urls[i], 'fetching', (this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'));
+      if (this.status !== 200) return fail(urls[i], 'fetching', (this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'));
       let {response} = this;
       if (!(response instanceof Array)) response = [response];
       responses[i] = response;
@@ -142,7 +142,9 @@ const Redirect = {
 
   protocol(archive) {
     let {protocol} = location;
-    if (!$.getOwn(archive, protocol.slice(0, -1))) protocol = protocol === 'https:' ? 'http:' : 'https:';
+    if (!$.getOwn(archive, protocol.slice(0, -1)))
+      protocol = protocol === 'https:' ? 'http:' : 'https:';
+
     return `${protocol}//`;
   },
 
@@ -150,7 +152,10 @@ const Redirect = {
     // Keep the post number only if the location.hash was sent f.e.
     let path = threadID ? `${boardID}/thread/${threadID}` : `${boardID}/post/${postID}`;
     if (archive.software === 'foolfuuka') path += '/';
-    if (threadID && postID) path += archive.software === 'foolfuuka' ? `#${postID}` : `#p${postID}`;
+
+    if (threadID && postID)
+      path += archive.software === 'foolfuuka' ? `#${postID}` : `#p${postID}`;
+
     return `${Redirect.protocol(archive)}${archive.domain}/${path}`;
   },
 

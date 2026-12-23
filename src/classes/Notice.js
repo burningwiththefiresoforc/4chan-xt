@@ -2,7 +2,7 @@ import { d } from "../globals/globals";
 import { ready, SECOND } from "../platform/helpers";
 import Icon from '../Icons/icon';
 
-export const noticesRoot = document.createElement('div');
+export const noticesRoot = d.createElement('div');
 noticesRoot.id = 'notifications';
 
 export default class Notice {
@@ -12,14 +12,14 @@ export default class Notice {
     this.timeout = timeout;
     this.onclose = onclose;
 
-    this.el = document.createElement('div');
+    this.el = d.createElement('div');
     this.el.innerHTML = `<a href="javascript:;" class="close" title="Close">${Icon.get('xmark')}</a><div class="message"></div>`;
     this.el.style.opacity = 0;
     this.setType(type);
 
     this.el.firstElementChild.addEventListener('click', this.close);
 
-    if (typeof content === 'string') content = document.createTextNode(content);
+    if (typeof content === 'string') content = d.createTextNode(content);
     this.el.lastElementChild.appendChild(content);
 
     ready(this.add);

@@ -17,10 +17,9 @@ var QuotePreview = {
     if (!Conf['Quote Previewing']) return;
 
     if (g.VIEW === 'archive') {
-      $.on(d, 'mouseover', function(e) {
-        if ((e.target.nodeName === 'A') && $.hasClass(e.target, 'quotelink')) {
+      $.on(d, 'mouseover', e => {
+        if ((e.target.nodeName === 'A') && $.hasClass(e.target, 'quotelink'))
           QuotePreview.mouseover.call(e.target, e);
-        }
       });
     }
 
@@ -32,9 +31,8 @@ var QuotePreview = {
   },
 
   node() {
-    for (var link of this.nodes.quotelinks.concat([...this.nodes.backlinks], this.nodes.archivelinks)) {
+    for (var link of this.nodes.quotelinks.concat([...this.nodes.backlinks], this.nodes.archivelinks))
       $.on(link, 'mouseover', QuotePreview.mouseover);
-    }
   },
 
   mouseover(e) {

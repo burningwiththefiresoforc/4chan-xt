@@ -15,7 +15,7 @@ import meta from '../../package.json';
 import PageContextFunctions from "../PageContext/pageContext";
 
 // not chainable
-const $ = (selector, root = document.body) => root.querySelector(selector);
+const $ = (selector, root = d.body) => root.querySelector(selector);
 
 const storageKey = key => g.NAMESPACE + key;
 const noop = () => {};

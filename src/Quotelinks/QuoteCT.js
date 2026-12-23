@@ -29,9 +29,8 @@ var QuoteCT = {
       var {boardID, threadID} = Get.postDataFromLink(quotelink);
       if (!threadID) continue; // deadlink
       if (this.isClone) $.rm($('.qmark-ct', quotelink));
-      if ((boardID === board.ID) && (threadID !== thread.ID)) {
+      if ((boardID === board.ID) && (threadID !== thread.ID))
         $.add(quotelink, QuoteCT.mark.cloneNode(true));
-      }
     }
   }
 };

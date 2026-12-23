@@ -36,14 +36,8 @@ const RestoreDeletedFromArchive = {
           if (RestoreDeletedFromArchive.insert(raw)[1]) ++nrRestored;
         }
 
-        let msg: string;
-        if (nrRestored === 0) {
-          msg = 'No removed posts found';
-        } else if (nrRestored === 1) {
-          msg = '1 post restored';
-        } else {
-          msg = `${nrRestored} posts restored`;
-        }
+        const msg = nrRestored === 0
+          ? 'No removed posts found' : `${nrRestored} post(s) restored`;
 
         new Notice('info', msg, 3);
       }});
@@ -91,9 +85,10 @@ const RestoreDeletedFromArchive = {
 
       QuoteThreading.insert(post);
       inserted = true;
-      for (const quotelink of Get.allQuotelinksLinkingTo(post) as HTMLAnchorElement[]) {
+
+      for (const quotelink of Get.allQuotelinksLinkingTo(post) as HTMLAnchorElement[])
         quotelink.href = `#p${post.ID}`;
-      }
+
     }
     return [post, inserted];
   },
