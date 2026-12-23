@@ -71,7 +71,8 @@ export default class Thread {
     }
     icon.title       = `This thread is on page ${pageNum} in the original index.`;
     icon.textContent = `[${pageNum}]`;
-    if (this.catalogView) return this.catalogView.nodes.pageCount.textContent = pageNum;
+    if (this.catalogView)
+      return this.catalogView.nodes.pageCount.textContent = pageNum;
   }
 
   setCount(type, count, reachedLimit) {
@@ -99,7 +100,10 @@ export default class Thread {
     if (!status) {
       $.rm(icon.previousSibling);
       $.rm(icon);
-      if (this.catalogView) $.rm($(`.${typeLC}Icon`, this.catalogView.nodes.icons));
+
+      if (this.catalogView)
+        $.rm($(`.${typeLC}Icon`, this.catalogView.nodes.icons));
+
       return;
     }
     icon = $.el('img', {

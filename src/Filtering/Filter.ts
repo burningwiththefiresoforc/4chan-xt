@@ -289,9 +289,10 @@ var Filter = {
     if (hide) {
       if (this.isReply) {
         PostHiding.hide(this, stub);
-        if (replies) {
+
+        if (replies)
           Recursive.applyAndAdd(PostHiding.hide, this, stub, undefined, `Hidden recursively from ${this.ID}`);
-        }
+
         if (poster && this.info.uniqueID) {
           g.posts.forEach((p) => {
             if (p.info.uniqueID === this.info.uniqueID && p !== this) {
@@ -323,9 +324,10 @@ var Filter = {
         }
       }
     }
-    if (noti && Unread.posts && (this.ID > Unread.lastReadPost) && !QuoteYou.isYou(this)) {
+
+    if (noti && Unread.posts && (this.ID > Unread.lastReadPost) && !QuoteYou.isYou(this))
       Unread.openNotification(this, ' triggered a notification filter');
-    }
+
     if (this.file?.thumbLink) {
       $.on(this.file.thumbLink, 'click', (e: MouseEvent) => {
         if (!e.shiftKey || !Conf['MD5 Quick Filter in Threads']) return;

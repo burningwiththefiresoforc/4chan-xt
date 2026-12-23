@@ -287,9 +287,8 @@ export default class Post {
 
   parseQuotes() {
     this.quotes = [];
-    for (var quotelink of $$(g.SITE.selectors.quotelink, this.nodes.comment)) {
+    for (var quotelink of $$(g.SITE.selectors.quotelink, this.nodes.comment))
       this.parseQuote(quotelink);
-    }
   }
 
   parseQuote(quotelink) {
@@ -402,10 +401,12 @@ export default class Post {
     $.addClass(this.nodes.root, 'from-archive');
 
     if (this.isClone) return;
+
     for (var clone of this.clones) clone.markAsFromArchive();
-    for (var quotelink of Get.allQuotelinksLinkingTo(this) as HTMLAnchorElement[]) {
+
+    for (var quotelink of Get.allQuotelinksLinkingTo(this) as HTMLAnchorElement[])
       $.addClass(quotelink, 'from-archive-link');
-    }
+
   }
 
   // XXX Workaround for 4chan's racing condition
@@ -445,9 +446,8 @@ export default class Post {
 
   rmClone(index) {
     this.clones.splice(index, 1);
-    for (var clone of this.clones.slice(index)) {
+    for (var clone of this.clones.slice(index))
       clone.nodes.root.dataset.clone = index++;
-    }
   }
 
   setCatalogOP(isCatalogOP) {
@@ -455,7 +455,7 @@ export default class Post {
     this.nodes.root.classList.toggle('opContainer', !isCatalogOP);
     this.nodes.post.classList.toggle('catalog-post', isCatalogOP);
     this.nodes.post.classList.toggle('op', !isCatalogOP);
-    this.nodes.post.style.left = (this.nodes.post.style.right = null);
+    this.nodes.post.style.left = this.nodes.post.style.right = null;
   }
 };
 
@@ -475,9 +475,12 @@ export class PostClone extends Post {
       // Copy or point to the origin's key value.
       this[key] = this.origin[key];
 
-    const { nodes } = this.origin;
+    const {nodes} = this.origin;
     const root = contractThumb ? this.cloneWithoutVideo(nodes.root) : nodes.root.cloneNode(true);
-    for (var node of [root, ...$$('[id]', root)]) node.id += `_${PostClone.suffix}`;
+
+    for (var node of [root, ...$$('[id]', root)])
+      node.id += `_${PostClone.suffix}`;
+
     PostClone.suffix++;
 
     // Remove inlined posts inside of this post.

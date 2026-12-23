@@ -121,9 +121,10 @@ var Keybinds = {
     }
     if (QR.nodes && !QR.nodes.el.hidden) {
       on('Toggle sage', () => Keybinds.sage());
-      if (key === Conf['Toggle Cooldown'] && $.hasClass(QR.nodes.fileSubmit, 'custom-cooldown')) {
+
+      if (key === Conf['Toggle Cooldown'] && $.hasClass(QR.nodes.fileSubmit, 'custom-cooldown'))
         on('Toggle Cooldown', () => QR.toggleCustomCooldown());
-      }
+
       if (key === Conf['Submit QR'] && !QR.status()) on('Submit QR', () => QR.submit());
     }
 
@@ -180,9 +181,10 @@ var Keybinds = {
       }
       if (thread && UnreadIndex.enabled) on('Mark thread read', () => UnreadIndex.markRead.call(threadRoot));
     }
-    if (mode && indexEnabledOn(g.BOARD)) {
+
+    if (mode && indexEnabledOn(g.BOARD))
       location.href = g.VIEW === 'index' ? `#${mode}` : `/${g.BOARD}/#${mode}`;
-    }
+
     if (key === Conf['Open catalog'] && (catalog = CatalogLinks.catalog())) location.href = catalog;
     if (indexEnabled) on('Cycle sort type', () => Index.cycleSortType());
 
