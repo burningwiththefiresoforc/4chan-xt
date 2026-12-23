@@ -35,9 +35,9 @@ $.ready = (fc) => {
 };
 
 $.formData = (form) => {
-  if (form instanceof HTMLFormElement) {
+  if (form instanceof HTMLFormElement)
     return new FormData(form);
-  }
+
   const fd = new FormData();
   for (var key in form) {
     var val = form[key];
@@ -132,9 +132,10 @@ $.whenModified = function(url, bucket, cb, options={}) {
 
     const onloadend = function() {
       if (!this.status) delete reqs[url];
-      for (const callback of this.callbacks) {
+
+      for (const callback of this.callbacks)
         (fn => $.queueTask(() => fn.call(this, {isCached: false})))(callback);
-      }
+
       delete this.callbacks;
     };
 
@@ -287,13 +288,11 @@ $.event = (event, detail, root: EventTarget = d) => {
 
 $.modifiedClick = e => e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || (e.button !== 0);
 
-if (!globalThis.chrome?.extension) {
+if (!globalThis.chrome?.extension)
   $.open = (GM?.openInTab != null)
     ? GM.openInTab : (typeof GM_openInTab !== 'undefined' && GM_openInTab !== null)
     ? GM_openInTab : url => window.open(url, '_blank');
-} else {
-  $.open = url => window.open(url, '_blank');
-}
+else $.open = url => window.open(url, '_blank');
 
 $.queueTask = (function() {
   const taskQueue = [];

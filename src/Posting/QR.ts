@@ -168,7 +168,8 @@ var QR = {
     Header.addShortcut('qr', sc, 540);
 
     window.addEventListener('message', event => {
-      if (event.data?.twister?.error) QR.error($.el('div', { innerHTML: event.data.twister.error }));
+      if (event.data?.twister?.error)
+        QR.error($.el('div', { innerHTML: event.data.twister.error }));
     });
   },
 
@@ -460,16 +461,19 @@ var QR = {
           $.prepend(frag, $.tn('[code]'));
           $.add(frag, $.tn('[/code]'));
         }
-        for (node of $$((insideCode ? 'br' : '.prettyprint br'), frag)) {
+
+        for (node of $$((insideCode ? 'br' : '.prettyprint br'), frag))
           $.replace(node, $.tn('\n'));
-        }
+
         for (node of $$('br', frag)) {
           if (node !== frag.lastChild) $.replace(node, $.tn('\n>'));
         }
+
         g.SITE.insertTags?.(frag);
-        for (node of $$('.linkify[data-original]', frag)) {
+
+        for (node of $$('.linkify[data-original]', frag))
           $.replace(node, $.tn(node.dataset.original));
-        }
+
         for (node of $$('.embedder', frag)) {
           if (node.previousSibling?.nodeValue === ' ') $.rm(node.previousSibling);
           $.rm(node);
@@ -674,12 +678,13 @@ var QR = {
     if (!QR.nodes) return;
     const list    = QR.nodes.thread;
     const options = [list.firstElementChild];
-    for (var thread of g.BOARD.threads.keys) {
+
+    for (var thread of g.BOARD.threads.keys)
       options.push($.el('option', {
         value: thread,
         textContent: `Thread ${thread}`
       }));
-    }
+
     const val = list.value;
     $.rmAll(list);
     $.add(list, options);
@@ -692,13 +697,14 @@ var QR = {
 
   dialog() {
     let dialog, nodes: typeof QR.nodes;
-    QR.nodes = (nodes = {
+    QR.nodes = nodes = {
       el: (dialog = UI.dialog('qr', { innerHTML: QuickReplyPage }))
-    } as typeof QR.nodes);
+    } as typeof QR.nodes;
 
     const setNode = (name, query) => nodes[name] = $(query, dialog);
 
-    for (const [name, query] of Object.entries(SELECTORS)) nodes[name] = $(query, dialog);
+    for (const [name, query] of Object.entries(SELECTORS))
+      nodes[name] = $(query, dialog);
 
     const {config} = g.BOARD;
     const {classList} = QR.nodes.el;
@@ -781,7 +787,8 @@ var QR = {
     // Use it to extend the QR's functionalities, or for XTRM RICE.
     $.event('QRDialogCreation', null, dialog);
 
-    for (const [name, icon] of Object.entries(NODE_ICONS)) Icon.set(nodes[name], icon);
+    for (const [name, icon] of Object.entries(NODE_ICONS))
+      Icon.set(nodes[name], icon);
   },
 
   flags() {
@@ -860,7 +867,8 @@ var QR = {
       err = 'Max limit of image replies has been reached.';
     }
 
-    if ((g.BOARD.ID === 'r9k') && !post.com?.match(/[a-z-]/i)) err ||= 'Original comment required.';
+    if ((g.BOARD.ID === 'r9k') && !post.com?.match(/[a-z-]/i))
+      err ||= 'Original comment required.';
 
     if (QR.captcha.isEnabled && !(err && !force)) {
       captcha = QR.captcha.getOne(!!threadID);
@@ -1003,10 +1011,14 @@ var QR = {
         }
       } else if (err.textContent && (m = err.textContent.match(/\d+\s+(?:minute|second)/gi)) && !/duplicate|hour/i.test(err.textContent)) {
         QR.cooldown.auto = !/have\s+been\s+muted/i.test(err.textContent);
+
         let seconds = 0;
-        for (var mi of m) seconds += (/minute/i.test(mi) ? 60 : 1) * (+mi.match(/\d+/)[0]);
+        for (var mi of m)
+          seconds += (/minute/i.test(mi) ? 60 : 1) * (+mi.match(/\d+/)[0]);
+
         /muted/i.test(err.textContent)
           ? QR.cooldown.addMute(seconds) : QR.cooldown.addDelay(post, seconds);
+
       } else { // stop auto-posting
         QR.cooldown.auto = false;
       }
@@ -1049,7 +1061,9 @@ var QR = {
     }
 
     QR.cleanNotifications();
-    if (Conf['Posting Success Notifications']) QR.notifications.push(new Notice('success', h1.textContent, 5));
+
+    if (Conf['Posting Success Notifications'])
+      QR.notifications.push(new Notice('success', h1.textContent, 5));
 
     QR.cooldown.add(threadID, postID);
 
@@ -1471,15 +1485,11 @@ var QR = {
 
     draw: () => $.global('qrTegakiDraw'),
 
-    button() {
-      QR.selected.file ? QR.oekaki.edit() : QR.oekaki.toggle();
-    },
+    button() { QR.selected.file ? QR.oekaki.edit() : QR.oekaki.toggle(); },
 
     edit() { QR.oekaki.load(() => $.global('qrTegakiLoad')); },
 
-    toggle() {
-      QR.oekaki.load(() => QR.nodes.oekaki.hidden = !QR.nodes.oekaki.hidden);
-    }
+    toggle() { QR.oekaki.load(() => QR.nodes.oekaki.hidden = !QR.nodes.oekaki.hidden); }
   },
 
   persona: {
@@ -2052,7 +2062,8 @@ class post {
   saveFilename() {
     this.file.newName = (this.filename || '').replace(/[/\\]/g, '-');
     // 4chan will truncate the filename if it has no extension.
-    if (!QR.validExtension.test(this.filename)) this.file.newName += `.${$.getOwn(QR.extensionFromType, this.file.type) || 'jpg'}`;
+    if (!QR.validExtension.test(this.filename))
+      this.file.newName += `.${$.getOwn(QR.extensionFromType, this.file.type) || 'jpg'}`;
   }
 
   updateFilename() {

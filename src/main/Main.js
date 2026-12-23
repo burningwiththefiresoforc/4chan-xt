@@ -170,7 +170,7 @@ var Main = {
 
     flatten(null, Config);
 
-    for (var db of DataBoard.keys) { Conf[db] = dict(); }
+    for (var db of DataBoard.keys) Conf[db] = dict();
     Conf['customTitles'] = dict.clone({'4chan.org': {boards: {}}});
     Conf.boardConfig = {boards: dict()};
     Conf.archives = Redirect.archives;
@@ -308,7 +308,6 @@ var Main = {
     // c.time 'All initializations'
     for (var [name, feature] of Main.features) {
       if (g.SITE.disabledFeatures && g.SITE.disabledFeatures.includes(name)) continue;
-      // c.time "#{name} initialization"
       try {
         feature.init();
       } catch (err) {
@@ -318,10 +317,6 @@ var Main = {
         });
       }
     }
-      // finally
-      //   c.timeEnd "#{name} initialization"
-
-    // c.timeEnd 'All initializations'
 
     $.ready(Main.initReady);
   },
