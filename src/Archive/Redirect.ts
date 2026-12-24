@@ -80,7 +80,7 @@ const Redirect = {
     const fail = (url, action, msg) => new Notice('warning', `Error ${action} archive data from\n${url}\n${msg}`, 20);
 
     const load = i => (function() {
-      if (this.status !== 200)  return fail(urls[i], 'fetching', (this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'));
+      if (this.status !== 200) return fail(urls[i], 'fetching', (this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'));
       let {response} = this;
       if (!(response instanceof Array)) response = [response];
       responses[i] = response;

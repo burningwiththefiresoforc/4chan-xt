@@ -98,7 +98,7 @@ var Settings = {
     if (Settings.dialog) return;
     $.event('CloseMenu');
 
-    Settings.dialog = (dialog = $.el('div', { id: 'overlay' } , SettingsPage));
+    Settings.dialog = dialog = $.el('div', { id: 'overlay' } , SettingsPage);
 
     $.on($('.export', dialog), 'click',  Settings.export);
     $.on($('.import', dialog), 'click',  Settings.import);
