@@ -19219,7 +19219,7 @@ svg.icon {
       if (Settings.dialog)
         return;
       $.event('CloseMenu');
-      Settings.dialog = (dialog = $.el('div', { id: 'overlay' }, settingsHtml));
+      Settings.dialog = dialog = $.el('div', { id: 'overlay' }, settingsHtml);
       $.on($('.export', dialog), 'click', Settings.export);
       $.on($('.import', dialog), 'click', Settings.import);
       $.on($('.reset', dialog), 'click', Settings.reset);
