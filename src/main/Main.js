@@ -108,7 +108,7 @@ var Main = {
     // XXX dwb userscripts extension reloads scripts run at document-start when replaceState/pushState is called.
     // XXX Firefox reinjects WebExtension content scripts when extension is updated / reloaded.
     try {
-      let w = platform === 'crx' ? (window.wrappedJSObject || window) : window;
+      let w = platform === 'crx' ? window.wrappedJSObject || window : window;
       if (`${meta.name} antidup` in w) return;
       w[`${meta.name} antidup`] = true;
     } catch (error) {}
@@ -204,7 +204,7 @@ var Main = {
         if ($.cantSet) { // pass
 
         // Fresh install
-        } else if ((items.previousversion == null)) {
+        } else if (items.previousversion == null) {
           Main.isFirstRun = true;
           PageReady.ready(() => {
             $.set('previousversion', g.VERSION);
@@ -227,7 +227,7 @@ var Main = {
   upgrade(items) {
     const {previousversion} = items;
     const changes = Settings.upgrade(items, previousversion);
-    items.previousversion = (changes.previousversion = g.VERSION);
+    items.previousversion = changes.previousversion = g.VERSION;
     $.set(changes, () => {
       if (items['Show Updated Notifications'] ?? true) {
         const el = $.el('span',
@@ -253,10 +253,10 @@ var Main = {
       // pass
     } else if (['thread', 'res'].includes(pathname[2])) {
       r.VIEW = 'thread';
-      r.threadID = (r.THREADID = +pathname[3].replace(/\.\w+$/, ''));
+      r.threadID = r.THREADID = +pathname[3].replace(/\.\w+$/, '');
     } else if ((pathname[2] === 'archive') && (pathname[3] === 'res')) {
       r.VIEW = 'thread';
-      r.threadID = (r.THREADID = +pathname[4].replace(/\.\w+$/, ''));
+      r.threadID = r.THREADID = +pathname[4].replace(/\.\w+$/, '');
       r.threadArchived = true;
     } else if (/^(?:catalog|archive)(?:\.\w+)?$/.test(pathname[2])) {
       r.VIEW = pathname[2].replace(/\.\w+$/, '');
@@ -279,7 +279,7 @@ var Main = {
     }
 
     if (g.VIEW === 'file') {
-      $.asap((() => d.readyState !== 'loading'), () => {
+      $.asap(() => d.readyState !== 'loading', () => {
         let video = $('video');
         if ((g.SITE.software === 'yotsuba') && Conf['404 Redirect'] && g.SITE.is404?.()) {
           const pathname = location.pathname.split(/\/+/);
@@ -462,7 +462,7 @@ var Main = {
 
   initThread() {
     const s = g.SITE.selectors;
-    let board = $((s.boardFor?.[g.VIEW] || s.board));
+    let board = $(s.boardFor?.[g.VIEW] || s.board);
     if (board) {
       const threads = [];
       const posts   = [];
@@ -716,7 +716,7 @@ var Main = {
   parseError(data, reportLink) {
     c.error(data.message, data.error.stack);
     const message = $.el('div',
-      { innerHTML: E(data.message) + ((reportLink) ? (reportLink).innerHTML : "") });
+      { innerHTML: E(data.message) + (reportLink ? reportLink.innerHTML : "") });
     const error = $.el('div',
       {textContent: `${data.error.name || 'Error'}: ${data.error.message || 'see console for details'}`});
     const lines = data.error.stack?.match(/\d+(?=:\d+\)?$)/mg)?.join().replace(/^/, ' at ') || '';

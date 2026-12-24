@@ -59,7 +59,7 @@ var PSAHiding = {
   toggle() {
     const hide = $.hasClass(this, 'hide-announcement-button');
     const set = (hiddenPSAList) => {
-      hide ? (hiddenPSAList[g.SITE.ID] = PSAHiding.text)
+      hide ? hiddenPSAList[g.SITE.ID] = PSAHiding.text
         : delete hiddenPSAList[g.SITE.ID];
     };
     set(Conf.hiddenPSAList);
@@ -72,7 +72,7 @@ var PSAHiding = {
 
   sync(hiddenPSAList) {
     const {psa, content} = PSAHiding;
-    psa.hidden = (hiddenPSAList[g.SITE.ID] === PSAHiding.text);
+    psa.hidden = hiddenPSAList[g.SITE.ID] === PSAHiding.text;
     // Remove content to prevent autoplaying sounds from hidden announcements
     psa.hidden ? $.add(content, [...psa.childNodes])
       : $.add(psa, [...content.childNodes]);

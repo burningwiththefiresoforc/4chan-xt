@@ -66,7 +66,7 @@ class Menu {
   }
 
   open(button, data) {
-    const menu = (this.menu = this.makeMenu());
+    const menu = this.menu = this.makeMenu();
     currentMenu       = this;
     lastToggledButton = button;
 
@@ -145,7 +145,7 @@ class Menu {
   keybinds = (e) => {
     let subEntry, next, submenu;
     let entry = $('.focused', this.menu);
-    while ((subEntry = $('.focused', entry))) { entry = subEntry; }
+    while (subEntry = $('.focused', entry)) { entry = subEntry; }
 
     switch (e.keyCode) {
       case 27: // Esc
@@ -164,7 +164,7 @@ class Menu {
       case 39: // Right
         if ((submenu = $('.submenu', entry)) && (next = submenu.firstElementChild)) {
           let nextPrev;
-          while ((nextPrev = this.findNextEntry(next, -1))) {
+          while (nextPrev = this.findNextEntry(next, -1)) {
             next = nextPrev;
           }
           this.focus(next);
@@ -187,7 +187,7 @@ class Menu {
 
   focus(entry) {
     let focused, submenu;
-    while ((focused = $.x('parent::*/child::*[contains(@class,"focused")]', entry))) {
+    while (focused = $.x('parent::*/child::*[contains(@class,"focused")]', entry)) {
       $.rmClass(focused, 'focused');
     }
     for (focused of $$('.focused', entry)) $.rmClass(focused, 'focused');
@@ -368,7 +368,7 @@ hoverstart.padding = 25;
 export var hover = function (e) {
   this.latestEvent = e;
   const height = (this.height || this.el.offsetHeight) + hoverstart.padding;
-  const width  = (this.width  || this.el.offsetWidth);
+  const width  = this.width  || this.el.offsetWidth;
   const {clientX, clientY} = Conf['Follow Cursor'] ? e : this;
 
   const top = this.isImage

@@ -77,13 +77,13 @@ const Test = {
     for (el of $$('pre.prettyprinted', root2)) {
       var nodes = $.X('.//br|.//wbr|.//text()', el);
       i = 0;
-      nodes = ((() => {
+      nodes = (() => {
         const result = [];
         while (node = nodes.snapshotItem(i++)) {
           result.push(node);
         }
         return result;
-      })());
+      })();
       $.rmAll(el);
       $.add(el, nodes);
       el.normalize();
@@ -195,7 +195,7 @@ const Test = {
     } else {
       new Notice('success', `All correct (${Test.time} ms)`, 5);
     }
-    return Test.postsFailed = (Test.time = 0);
+    return Test.postsFailed = Test.time = 0;
   },
 
   cb: {
@@ -211,18 +211,18 @@ const Test = {
 
     testOrder() {
       let x;
-      const list1 = ((() => {
+      const list1 = (() => {
         const result = [];
         for (x of Unread.order.order()) {           result.push(x.ID);
         }
         return result;
-      })());
-      const list2 = ((() => {
+      })();
+      const list2 = (() => {
         const result1 = [];
-        for (x of ($$((g.SITE.isOPContainerThread ? `${g.SITE.selectors.thread}, ` : '') + g.SITE.selectors.postContainer))) {           result1.push(+x.id.match(/\d*$/)[0]);
+        for (x of $$((g.SITE.isOPContainerThread ? `${g.SITE.selectors.thread}, ` : '') + g.SITE.selectors.postContainer)) {           result1.push(+x.id.match(/\d*$/)[0]);
         }
         return result1;
-      })());
+      })();
       const pass = (function() {
         if (list1.length !== list2.length) { return false; }
         for (let i = 0, end = list1.length; i < end; i++) {

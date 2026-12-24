@@ -156,7 +156,7 @@ var Keybinds = {
     if (FappeTyme.nodes?.werk) on('werkTyme', () => FappeTyme.toggle('werk'));
 
     // Board Navigation
-    on('Front page', () => indexEnabled ? Index.userPageNav(1) : (location.href = `/${g.BOARD}/`));
+    on('Front page', () => indexEnabled ? Index.userPageNav(1) : location.href = `/${g.BOARD}/`);
     on('Open front page', () => $.open(`${location.origin}/${g.BOARD}/`));
     if (g.VIEW === 'index') {
       const page = key === Conf['Next page'] ? 'next' : key === Conf['Previous page'] ? 'prev' : null;
@@ -297,7 +297,7 @@ var Keybinds = {
       value.slice(selEnd);
 
     // Move the caret to the end of the selection.
-    const range = (`[${tag}]`).length + selEnd;
+    const range = `[${tag}]`.length + selEnd;
     ta.setSelectionRange(range, range);
 
     // Fire the 'input' event
@@ -309,7 +309,7 @@ var Keybinds = {
   open(thread, tab) {
     if (g.VIEW !== 'index') return;
     const url = Get.url('thread', thread);
-    tab ? $.open(url) : (location.href = url);
+    tab ? $.open(url) : location.href = url;
   },
 
   hl(delta, thread) {

@@ -49,11 +49,11 @@ const Linkify = {
     const snapshot = $.X('.//br|.//text()', node);
     let i = 0;
     const links = [];
-    while ((node = snapshot.snapshotItem(i++))) {
+    while (node = snapshot.snapshotItem(i++)) {
       let result;
       let {data} = node;
       if (!data || (node.parentElement.nodeName === "A")) continue;
-        while ((result = test.exec(data))) {
+        while (result = test.exec(data)) {
           const { index } = result;
           let endNode = node;
           let word = result[0];
@@ -93,7 +93,7 @@ const Linkify = {
                   }
                 }
                 // Set our snapshot and regex to start on this node at this position when the loop resumes
-                test.lastIndex = (length = end.index);
+                test.lastIndex = length = end.index;
                 i--;
                 break;
               } else {
@@ -152,7 +152,7 @@ const Linkify = {
     // Clean end of range
     i = 0;
     while (/[)\]}>.,]/.test(t = text.charAt(text.length - (1 + i)))) {
-      if (!/[.,]/.test(t) && !((text.match(/[()\[\]{}<>]/g)).length % 2)) break;
+      if (!/[.,]/.test(t) && !(text.match(/[()\[\]{}<>]/g).length % 2)) break;
       i++;
     }
 

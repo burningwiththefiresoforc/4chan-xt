@@ -24,9 +24,9 @@ const RevealSpoilers = {
         // Remove old width and height.
         thumb.removeAttribute('style');
         // Enforce thumbnail size if thumbnail is replaced.
-        thumb.style.maxHeight = (thumb.style.maxWidth = this.isReply ? '125px' : '250px');
-        thumb.src ? (thumb.src = file.thumbURL)
-          : (thumb.dataset.src = file.thumbURL);
+        thumb.style.maxHeight = thumb.style.maxWidth = this.isReply ? '125px' : '250px';
+        thumb.src ? thumb.src = file.thumbURL
+          : thumb.dataset.src = file.thumbURL;
       }
     }
   }

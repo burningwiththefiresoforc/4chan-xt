@@ -22,7 +22,7 @@ export default class RandomAccessList {
     };
     this[ID] = item;
     item.prev = last;
-    this.last = last ? (last.next = item) : (this.first = item);
+    this.last = last ? last.next = item : this.first = item;
     return this.length++;
   }
 
@@ -35,7 +35,7 @@ export default class RandomAccessList {
     root.prev = item;
     item.next = root;
     item.prev = prev;
-    return prev ? (prev.next = item) : (this.first = item);
+    return prev ? prev.next = item : this.first = item;
   }
 
   after(root, item) {
@@ -47,7 +47,7 @@ export default class RandomAccessList {
     root.next = item;
     item.prev = root;
     item.next = next;
-    return next ? (next.prev = item) : (this.last = item);
+    return next ? next.prev = item : this.last = item;
   }
 
   prepend(item) {
@@ -55,7 +55,7 @@ export default class RandomAccessList {
     if ((item === first) || !this[item.ID]) return;
     this.rmi(item);
     item.next = first;
-    first ? (first.prev = item) : (this.last = item);
+    first ? first.prev = item : this.last = item;
     this.first = item;
     delete item.prev;
   }
@@ -65,7 +65,7 @@ export default class RandomAccessList {
   order() {
     let item = this.first;
     const order = [item];
-    while ((item = item.next)) { order.push(item); }
+    while (item = item.next) { order.push(item); }
     return order;
   }
 
@@ -81,7 +81,7 @@ export default class RandomAccessList {
 
   rmi(item) {
     const {prev, next} = item;
-    prev ? (prev.next = next) : (this.first = next);
-    next ? (next.prev = prev) : (this.last = prev);
+    prev ? prev.next = next : this.first = next;
+    next ? next.prev = prev : this.last = prev;
   }
 }

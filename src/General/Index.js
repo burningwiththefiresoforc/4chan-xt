@@ -89,7 +89,7 @@ var Index = {
 
     // Header "Index Navigation" submenu
     const entries = [];
-    this.inputs = (inputs = dict());
+    this.inputs = inputs = dict();
     for (name in Config.Index) {
       var arr = Config.Index[name];
       if (arr instanceof Array) {
@@ -114,7 +114,7 @@ var Index = {
     };
     $.on(d, 'OpenSettings', () => $.on($.id('fourchanx-settings'), 'change', watchSettings));
 
-    const sortEntry = UI.checkbox('Per-Board Sort Type', 'Per-board sort type', (typeof Conf['Index Sort'] === 'object'));
+    const sortEntry = UI.checkbox('Per-Board Sort Type', 'Per-board sort type', typeof Conf['Index Sort'] === 'object');
     sortEntry.title = 'Set the sorting order of each board independently.';
     $.on(sortEntry.firstChild, 'change', this.cb.perBoardSort);
     entries.splice(3, 0, {el: sortEntry});
@@ -162,13 +162,13 @@ var Index = {
     this.lastLongOptions = $('#lastlong-options', this.navLinks);
     this.lastLongInputs = $$('input', this.lastLongOptions);
     this.lastLongThresholds = [0, 0];
-    this.lastLongOptions.hidden = (this.selectSort.value !== 'lastlong');
+    this.lastLongOptions.hidden = this.selectSort.value !== 'lastlong';
     for (let i = 0; i < this.lastLongInputs.length; i++) {
       input = this.lastLongInputs[i];
       $.on(input, 'change', this.cb.lastLongThresholds);
       var tRaw = Conf[`Last Long Reply Thresholds ${i}`];
-      input.value = (this.lastLongThresholds[i] =
-        typeof tRaw === 'object' ? (tRaw[g.BOARD.ID] ?? 100) : tRaw);
+      input.value = this.lastLongThresholds[i] =
+        typeof tRaw === 'object' ? tRaw[g.BOARD.ID] ?? 100 : tRaw;
     }
 
     // Thread container
@@ -433,7 +433,7 @@ var Index = {
         const {style} = this.post;
         style.left = `${x}px`;
         style.right = `${-x}px`;
-        $.one(this.root, 'mouseleave', () => style.left = (style.right = null));
+        $.one(this.root, 'mouseleave', () => style.left = style.right = null);
       }
     }
   },
@@ -500,7 +500,7 @@ var Index = {
     let {search, hash, replace} = state;
     let pageBeforeSearch = history.state?.oldpage;
     if ((search != null) && (search !== Index.search)) {
-      state.page = search ? 1 : (pageBeforeSearch || 1);
+      state.page = search ? 1 : pageBeforeSearch || 1;
       if (!search) pageBeforeSearch = undefined;
       else if (!Index.search) pageBeforeSearch = Index.currentPage;
     }
@@ -544,7 +544,7 @@ var Index = {
 
   savePerBoard(key, value) {
     typeof Conf[key] === 'object'
-      ? (Conf[key][g.BOARD.ID] = value) : (Conf[key] = value);
+      ? Conf[key][g.BOARD.ID] = value : Conf[key] = value;
     $.set(key, Conf[key]);
   },
 
@@ -583,7 +583,7 @@ var Index = {
   setupSort() {
     Index.selectRev.checked = /-rev$/.test(Index.currentSort);
     Index.selectSort.value  = Index.currentSort.replace(/-rev$/, '');
-    Index.lastLongOptions.hidden = (Index.selectSort.value !== 'lastlong');
+    Index.lastLongOptions.hidden = Index.selectSort.value !== 'lastlong';
   },
 
   getPagesNum: () => Index.search ? Math.ceil(Index.sortedThreadIDs.length / Index.threadsNumPerPage) : Index.pagesNum,
@@ -665,7 +665,7 @@ var Index = {
 
     // Either way, warn if the refresh is taking too long
     Index.nTimeout ||= setTimeout(() => {
-    Index.notice ? Index.notice.appendMessage(hint) : (Index.notice = new Notice('info', msg + hint));
+    Index.notice ? Index.notice.appendMessage(hint) : Index.notice = new Notice('info', msg + hint);
     }, 3 * SECOND);
 
     // Hard refresh in case of incomplete page load.
@@ -726,7 +726,7 @@ var Index = {
   parseThreadList(pages) {
     Index.pagesNum          = pages.length;
     Index.threadsNumPerPage = pages[0]?.threads.length || 1;
-    Index.liveThreadData    = pages.reduce(((arr, next) => arr.concat(next.threads)), []);
+    Index.liveThreadData    = pages.reduce((arr, next) => arr.concat(next.threads), []);
     Index.liveThreadIDs     = Index.liveThreadData.map(data => data.no);
     Index.liveThreadDict    = dict();
     Index.threadPosition    = dict();
@@ -737,7 +737,7 @@ var Index = {
       var data = Index.liveThreadData[i];
       Index.liveThreadDict[data.no] = data;
       Index.threadPosition[data.no] = i;
-      Index.parsedThreads[data.no] = (obj = g.SITE.Build.parseJSON(data, g.BOARD));
+      Index.parsedThreads[data.no] = obj = g.SITE.Build.parseJSON(data, g.BOARD);
       results = Filter.test(obj);
       obj.isOnTop  = results.top;
       obj.isHidden = results.hide || ThreadHiding.isHidden(obj.boardID, obj.threadID);
@@ -827,7 +827,7 @@ var Index = {
     Main.callbackNodes('Thread', newThreads);
     Main.callbackNodes('Post',   newPosts);
     Index.updateHideLabel();
-    $.event('IndexRefreshInternal', {threadIDs: (threads.map((t) => t.fullID)), isCatalog});
+    $.event('IndexRefreshInternal', {threadIDs: threads.map((t) => t.fullID), isCatalog});
 
     return threads;
   },
@@ -1040,7 +1040,7 @@ var Index = {
   setupSearch() {
     Index.searchInput.value = Index.search;
     Index.search
-      ? (Index.searchInput.dataset.searching = 1)
+      ? Index.searchInput.dataset.searching = 1
       // XXX https://bugzilla.mozilla.org/show_bug.cgi?id=1021289
       : Index.searchInput.removeAttribute('data-searching');
   },

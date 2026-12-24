@@ -65,7 +65,7 @@ var Metadata = {
       let n = data[i++];
       let len = 0;
       while (n < (0x80 >> len)) { len++; }
-      n ^= (0x80 >> len);
+      n ^= 0x80 >> len;
       while (len-- && (i < data.length)) {
         n = (n << 8) ^ data[i++];
       }

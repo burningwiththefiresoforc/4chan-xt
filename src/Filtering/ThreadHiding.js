@@ -265,7 +265,7 @@ var ThreadHiding = {
       delete thread.stub;
     }
     const threadRoot = thread.nodes.root;
-    threadRoot.hidden = (thread.isHidden = false);
+    threadRoot.hidden = thread.isHidden = false;
     Index.updateHideLabel();
     if (thread.catalogView && Conf['Index Mode'] === 'catalog') {
       const { root } = thread.catalogView.nodes;

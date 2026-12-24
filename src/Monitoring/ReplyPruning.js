@@ -69,10 +69,10 @@ var ReplyPruning = {
     ReplyPruning.thread = this;
 
     if (this.isSticky) {
-      ReplyPruning.active = (ReplyPruning.inputs.enabled.checked = true);
+      ReplyPruning.active = ReplyPruning.inputs.enabled.checked = true;
       if (QuoteThreading.input)
         // Disable Quote Threading for this thread but don't save the setting.
-        Conf['Thread Quotes'] = (QuoteThreading.input.checked = false);
+        Conf['Thread Quotes'] = QuoteThreading.input.checked = false;
     }
 
     this.posts.forEach((post) => {
@@ -86,7 +86,7 @@ var ReplyPruning = {
     let middle = this.posts.keys.indexOf(location.hash.slice(2));
     if (ReplyPruning.active && /^#p\d+$/.test(location.hash) &&
       (1 <= middle && middle < 1 + Math.max(ReplyPruning.total - +Conf["Max Replies"], 0)))
-        ReplyPruning.active = (ReplyPruning.inputs.enabled.checked = false);
+        ReplyPruning.active = ReplyPruning.inputs.enabled.checked = false;
 
     $.after(this.OP.nodes.root, ReplyPruning.summary);
 
@@ -146,7 +146,7 @@ var ReplyPruning = {
     ReplyPruning.summary.textContent = ReplyPruning.active
       ? g.SITE.Build.summaryText('+', ReplyPruning.hidden, ReplyPruning.hiddenFiles)
       : g.SITE.Build.summaryText('-', ReplyPruning.total, ReplyPruning.totalFiles);
-    ReplyPruning.summary.hidden = (ReplyPruning.total <= +Conf["Max Replies"]);
+    ReplyPruning.summary.hidden = ReplyPruning.total <= +Conf["Max Replies"];
 
     // Maintain position in thread when posts are added/removed above
     if ((hidden1 !== hidden2) && ((boardTop = Header.getTopOf($('.board'))) < 0))

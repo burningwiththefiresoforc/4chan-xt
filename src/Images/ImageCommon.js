@@ -72,7 +72,7 @@ var ImageCommon = {
     if ((post.isDead || fileObj.isDead) && !ImageCommon.isFromArchive(file)) return cb(url);
 
     let timeoutID;
-    if (delay) timeoutID = setTimeout((() => cb(url)), delay);
+    if (delay) timeoutID = setTimeout(() => cb(url), delay);
     if (post.isDead || fileObj.isDead) return;
     const redirect = () => {
       if (!ImageCommon.isFromArchive(file)) {
@@ -98,7 +98,7 @@ var ImageCommon = {
       if (postObj.no !== post.ID) {
         post.kill();
         return redirect();
-      } else if ((needle = fileObj.docIndex, g.SITE.Build.parseJSON(postObj, post.board).filesDeleted.includes(needle))) {
+      } else if (needle = fileObj.docIndex, g.SITE.Build.parseJSON(postObj, post.board).filesDeleted.includes(needle)) {
         post.kill(true);
         return redirect();
       } else {

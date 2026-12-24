@@ -73,7 +73,7 @@ const FappeTyme = {
   },
 
   set(type, enabled) {
-    this.enabled[type] = (this.nodes[type].checked = enabled);
+    this.enabled[type] = this.nodes[type].checked = enabled;
     return $[`${enabled ? 'add' : 'rm'}Class`](doc, `${type}Tyme`);
   },
 

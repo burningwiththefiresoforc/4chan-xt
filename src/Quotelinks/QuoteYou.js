@@ -84,7 +84,7 @@ var QuoteYou = {
         el: label,
         order: 80,
         open(post) {
-          QuoteYou.menu.post = (post.origin || post);
+          QuoteYou.menu.post = post.origin || post;
           input.checked = QuoteYou.isYou(post);
           return true;
         }
@@ -121,7 +121,7 @@ var QuoteYou = {
       if (highlighted = $(`.${highlight}`)) $.rmClass(highlighted, highlight);
 
       if (!QuoteYou.lastRead || !doc.contains(QuoteYou.lastRead) || !$.hasClass(QuoteYou.lastRead, 'quotesYou')) {
-        if (!(post = (QuoteYou.lastRead = $('.quotesYou')))) {
+        if (!(post = QuoteYou.lastRead = $('.quotesYou'))) {
           new Notice('warning', 'No posts are currently quoting you, loser.', 20);
           return;
         }

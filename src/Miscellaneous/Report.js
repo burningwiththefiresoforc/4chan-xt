@@ -64,7 +64,7 @@ const Report = {
     if (form && types) {
       fieldset.hidden = !$('[value="31"]', types).checked;
       $.on(types, 'change', (e) => {
-        fieldset.hidden = (e.target.value !== '31');
+        fieldset.hidden = e.target.value !== '31';
         Report.fit('body');
       });
       $.after(types, fieldset);

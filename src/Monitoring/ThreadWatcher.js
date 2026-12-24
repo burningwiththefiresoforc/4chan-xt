@@ -238,7 +238,7 @@ var ThreadWatcher = {
         if (Conf['Auto Watch']) ThreadWatcher.addRaw(boardID, threadID, {}, cb, true);
       } else if (Conf['Auto Watch Reply']) {
         ThreadWatcher.add(
-          (g.threads.get(boardID + '.' + threadID) || new Thread(threadID, g.boards[boardID] || new Board(boardID))),
+          g.threads.get(boardID + '.' + threadID) || new Thread(threadID, g.boards[boardID] || new Board(boardID)),
           cb, true);
       }
     },
@@ -284,7 +284,7 @@ var ThreadWatcher = {
       ThreadWatcher.fetched++;
       ThreadWatcher.fetched === ThreadWatcher.requests.length
         ? ThreadWatcher.clearRequests()
-        : (ThreadWatcher.status.textContent = `${Math.round((ThreadWatcher.fetched / ThreadWatcher.requests.length) * 100)}%`);
+        : ThreadWatcher.status.textContent = `${Math.round((ThreadWatcher.fetched / ThreadWatcher.requests.length) * 100)}%`;
       cb.apply(this, args);
     };
     const ajax = siteID === g.SITE.ID ? $.ajax : CrossOrigin.ajax;
@@ -312,7 +312,7 @@ var ThreadWatcher = {
   },
 
   initLastModified() {
-    const lm = ($.lastModified.ThreadWatcher || ($.lastModified.ThreadWatcher = dict()));
+    const lm = $.lastModified.ThreadWatcher || ($.lastModified.ThreadWatcher = dict());
     for (var siteID in ThreadWatcher.dbLM.data) {
       var boards = ThreadWatcher.dbLM.data[siteID];
       for (var boardID in boards.boards) {
@@ -353,7 +353,7 @@ var ThreadWatcher = {
     let n = 0;
     dbs.map((dbi) =>
       dbi.forceSync(function() {
-        if ((++n) === dbs.length) {
+        if (++n === dbs.length) {
           if (!ThreadWatcher.syncing) return; // aborted
           delete ThreadWatcher.syncing;
           let middle = Date.now() - (ThreadWatcher.db.data.lastChecked || 0);
@@ -381,7 +381,7 @@ var ThreadWatcher = {
       var {data} = thread;
       if (!data.isDead && (data.last !== -1)) {
         if (Conf['Show Page'] && (data.page == null)) force = true;
-        if ((data.modified == null)) force = (thread.force = true);
+        if (data.modified == null) force = thread.force = true;
       }
     }
     const {siteID, boardID} = board[0];
@@ -527,7 +527,7 @@ var ThreadWatcher = {
         var threads = boards.boards[boardID];
         if (Conf['Current Board'] && ((siteID !== g.SITE.ID) || (boardID !== g.BOARD.ID))) continue;
         var cont;
-        if (groupByBoard) all.push((cont = []));
+        if (groupByBoard) all.push(cont = []);
         for (var threadID in threads) {
           var data = threads[threadID];
           if (data && (typeof data === 'object'))
@@ -752,7 +752,7 @@ var ThreadWatcher = {
   menu: {
     init() {
       if (!Conf['Thread Watcher']) return;
-      const menu = (this.menu = new UI.Menu('thread watcher'));
+      const menu = this.menu = new UI.Menu('thread watcher');
       $.on($('.menu-button', ThreadWatcher.dialog), 'click', function(e) {
         menu.toggle(e, this, ThreadWatcher);
       });

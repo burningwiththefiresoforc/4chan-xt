@@ -28,7 +28,7 @@ var Site = {
         if (changes) {
           changes.software = software;
           hostname = location.hostname.replace(/^www\./, '');
-          var properties = (Conf.siteProperties[hostname] || (Conf.siteProperties[hostname] = dict()));
+          var properties = Conf.siteProperties[hostname] || (Conf.siteProperties[hostname] = dict());
           var changed = 0;
           for (var key in changes) {
             if (properties[key] !== changes[key]) {

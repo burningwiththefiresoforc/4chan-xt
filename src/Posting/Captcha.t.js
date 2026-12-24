@@ -19,7 +19,7 @@ const CaptchaT = {
   getThread() {
     return {
       boardID: g.BOARD.ID,
-      threadID: QR.posts[0].thread === 'new' ? '0' : ('' + QR.posts[0].thread),
+      threadID: QR.posts[0].thread === 'new' ? '0' : '' + QR.posts[0].thread,
     };
   },
 
@@ -46,7 +46,7 @@ const CaptchaT = {
 
   updateThread() {
     if (!this.isEnabled) return;
-    const {boardID, threadID} = (CaptchaT.currentThread || {});
+    const {boardID, threadID} = CaptchaT.currentThread || {};
     const newThread = CaptchaT.getThread();
     if ((newThread.boardID !== boardID) || (newThread.threadID !== threadID)) {
       CaptchaT.destroy();
