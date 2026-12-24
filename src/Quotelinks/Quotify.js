@@ -50,12 +50,11 @@ var Quotify = {
 
   parseDeadlink(deadlink) {
     let a, m, post, postID;
-    if ($.hasClass(deadlink.parentNode, 'prettyprint')) {
+    if ($.hasClass(deadlink.parentNode, 'prettyprint'))
       // Don't quotify deadlinks inside code tags, un-`span` them.
       // This won't be necessary once 4chan stops quotifying inside code tags:
       // https://github.com/4chan/4chan-JS/issues/77
       Quotify.fixDeadlink(deadlink);
-    }
 
     const quote = deadlink.textContent;
     if (!(postID = quote.match(/\d+$/)?.[0])) return;

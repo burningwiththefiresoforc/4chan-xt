@@ -72,8 +72,8 @@ var QuoteThreading = {
 
   setThread() {
     QuoteThreading.thread = this;
-    $.asap((() => !Conf['Thread Updater'] || $('.navLinksBot > .updatelink')), function() {
-      let navLinksBot = $('.navLinksBot');
+    $.asap(() => !Conf['Thread Updater'] || $('.navLinksBot > .updatelink'), () => {
+      const navLinksBot = $('.navLinksBot');
       if (navLinksBot) $.add(navLinksBot, [$.tn(' '), QuoteThreading.threadNewLink]);
     });
   },
@@ -107,7 +107,8 @@ var QuoteThreading = {
     let posts = [post];
     let children = QuoteThreading.children[post.fullID];
     if (children) {
-      for (var child of children) posts = posts.concat(QuoteThreading.descendants(child));
+      for (var child of children)
+        posts = posts.concat(QuoteThreading.descendants(child));
     }
     return posts;
   },
@@ -134,7 +135,11 @@ var QuoteThreading = {
     if (post.nodes.threadContainer) nodes.push(post.nodes.threadContainer);
 
     let i = children.length;
-    for (let j = children.length - 1; j >= 0; j--) { var child = children[j]; if (child.ID >= post.ID) { i--; } }
+    for (let j = children.length - 1; j >= 0; j--) {
+      var child = children[j];
+      if (child.ID >= post.ID) i--;
+    }
+
     if (i !== children.length) {
       const next = children[i];
       for (x of descendants) order.before(order[next.ID], order[x.ID]);
@@ -146,7 +151,10 @@ var QuoteThreading = {
       while ((prev2 = QuoteThreading.children[prev.fullID]) && prev2.length) {
         prev = prev2[prev2.length-1];
       }
-      for (let k = descendants.length - 1; k >= 0; k--) x = descendants[k]; order.after(order[prev.ID], order[x.ID]);
+
+      for (let k = descendants.length - 1; k >= 0; k--)
+        x = descendants[k]; order.after(order[prev.ID], order[x.ID]);
+
       children.push(post);
       $.add(threadContainer, nodes);
     }
@@ -175,7 +183,7 @@ var QuoteThreading = {
       const nodes = [];
       Unread.order = new RandomAccessList();
       QuoteThreading.inserted = dict();
-      posts.forEach(function(post) {
+      posts.forEach(post => {
         if (post.isFetchedQuote) return;
         Unread.order.push(post);
         if (post.isReply) nodes.push(post.nodes.root);

@@ -17,9 +17,9 @@ var QuoteYou = {
 
     this.db = new DataBoard('yourPosts');
     $.sync('Remember Your Posts', enabled => Conf['Remember Your Posts'] = enabled);
-    $.on(d, 'QRPostSuccessful', function(e) {
+    $.on(d, 'QRPostSuccessful', e => {
       const cb = PostRedirect.delay();
-      $.get('Remember Your Posts', Conf['Remember Your Posts'], function(items) {
+      $.get('Remember Your Posts', Conf['Remember Your Posts'], items => {
         if (!items['Remember Your Posts']) return;
         const {boardID, threadID, postID} = e.detail;
         QuoteYou.db.set({boardID, threadID, postID, val: true}, cb);

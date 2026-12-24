@@ -29,9 +29,8 @@ var QuoteBacklink = {
 
     // Add a class to differentiate when backlinks are at
     // the top (default) or bottom of a post
-    if (this.bottomBacklinks = Conf['Bottom Backlinks']) {
+    if (this.bottomBacklinks = Conf['Bottom Backlinks'])
       $.addClass(doc, 'bottom-backlinks');
-    }
 
     Callbacks.Post.push({
       name: 'Quote Backlinking Part 1',
