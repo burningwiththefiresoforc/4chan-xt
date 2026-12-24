@@ -16,7 +16,7 @@ var Get = {
 
   threadExcerpt(thread) {
     const {OP} = thread;
-    const excerpt = (`/${decodeURIComponent(thread.board.ID)}/ - `) + (
+    const excerpt = `/${decodeURIComponent(thread.board.ID)}/ - ` + (
       OP.info.subject?.trim() ||
       OP.commentDisplay().replace(/\n+/g, ' // ') ||
       OP.file?.name ||
@@ -65,8 +65,8 @@ var Get = {
     const {posts} = g;
     const {fullID} = post;
     const handleQuotes = (qPost, type) => {
-      quotelinks.push(...(qPost.nodes[type] || []));
-      for (var clone of qPost.clones) quotelinks.push(...(clone.nodes[type] || []));
+      quotelinks.push(...qPost.nodes[type] || []);
+      for (var clone of qPost.clones) quotelinks.push(...clone.nodes[type] || []);
     };
     // First: In every posts, if it did quote this post, get all their backlinks.
     posts.forEach((qPost) => {

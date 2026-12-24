@@ -93,6 +93,6 @@ const Captcha = {
 
     updateCount() { $.event('CaptchaCount', this.captchas.length); }
   },
-  t: CaptchaT,
+  t: CaptchaT
 };
 export default Captcha;

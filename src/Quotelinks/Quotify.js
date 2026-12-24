@@ -12,9 +12,8 @@ var Quotify = {
 
     $.addClass(doc, 'resurrect-quotes');
 
-    if (Conf['Comment Expansion']) {
+    if (Conf['Comment Expansion'])
       ExpandComment.callbacks.push(this.node);
-    }
 
     Callbacks.Post.push({
       name: 'Resurrect Quotes',

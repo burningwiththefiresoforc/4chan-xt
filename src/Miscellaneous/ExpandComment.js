@@ -85,7 +85,7 @@ const ExpandComment = {
 
     post.nodes.shortComment = comment;
     $.replace(comment, clone);
-    post.nodes.comment = (post.nodes.longComment = clone);
+    post.nodes.comment = post.nodes.longComment = clone;
     post.parseComment();
     post.parseQuotes();
 

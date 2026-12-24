@@ -15,9 +15,9 @@ var ThreadStats = {
     if (Conf['Page Count in Stats']) this.showPage = true;
 
     const statsHTML = {innerHTML: "<span id=\"post-count\">?</span> / <span id=\"file-count\">?</span>"
-      + ((Conf["IP Count in Stats"] && g.SITE.hasIPCount)
+      + (Conf["IP Count in Stats"] && g.SITE.hasIPCount
         ? " / <span id=\"ip-count\">?</span>" : "")
-      + ((Conf["Page Count in Stats"])
+      + (Conf["Page Count in Stats"]
         ? " / <span id=\"page-count\">?</span>" : "")};
     let statsTitle = 'Posts / Files';
     if (Conf['IP Count in Stats'] && g.SITE.hasIPCount) statsTitle += ' / IPs';
@@ -32,15 +32,15 @@ var ThreadStats = {
 
     let sc;
     if (Conf['Updater and Stats in Header']) {
-      this.dialog = (sc = $.el('span', {
+      this.dialog = sc = $.el('span', {
         id:    'thread-stats',
         title: statsTitle
-      }));
+      });
       $.extend(sc, statsHTML);
       Header.addShortcut('stats', sc, 200);
     } else {
-      this.dialog = (sc = UI.dialog('thread-stats',
-        {innerHTML: "<div class=\"move\" title=\"" + E(statsTitle) + "\">" + (statsHTML).innerHTML + "</div>"}));
+      this.dialog = sc = UI.dialog('thread-stats',
+        {innerHTML: "<div class=\"move\" title=\"" + E(statsTitle) + "\">" + statsHTML.innerHTML + "</div>"});
       $.addClass(doc, 'float');
       $.ready(() => $.add(d.body, sc));
     }
@@ -111,8 +111,8 @@ var ThreadStats = {
         ipCountEl.textContent = '?';
       }
     }
-    postCountEl.classList.toggle('warning', (thread.postLimit && !thread.isSticky));
-    fileCountEl.classList.toggle('warning', (thread.fileLimit && !thread.isSticky));
+    postCountEl.classList.toggle('warning', thread.postLimit && !thread.isSticky);
+    fileCountEl.classList.toggle('warning', thread.fileLimit && !thread.isSticky);
   },
 
   fetchPage() {
@@ -125,7 +125,7 @@ var ThreadStats = {
     }
     ThreadStats.timeout = setTimeout(
       ThreadStats.fetchPage,
-      Conf['Purge Position'] && ThreadStats.pageCountEl.classList.contains('warning') ? (5 * SECOND) : (2 * MINUTE)
+      Conf['Purge Position'] && ThreadStats.pageCountEl.classList.contains('warning') ? 5 * SECOND : 2 * MINUTE
     );
     $.whenModified(
       g.SITE.urls.threadsListJSON(ThreadStats.thread),
@@ -145,7 +145,7 @@ var ThreadStats = {
           }
         }
         ThreadStats.pageCountEl.textContent = purgePos;
-        ThreadStats.pageCountEl.classList.toggle('warning', (purgePos === 1));
+        ThreadStats.pageCountEl.classList.toggle('warning', purgePos === 1);
       } else {
         let nThreads = 0;
         let i = nThreads;
@@ -155,7 +155,7 @@ var ThreadStats = {
           for (thread of page.threads) {
             if (thread.no === ThreadStats.thread.ID) {
               ThreadStats.pageCountEl.textContent = pageNum + 1;
-              const hasWarning = (i >= (nThreads - this.response[0].threads.length));
+              const hasWarning = i >= (nThreads - this.response[0].threads.length);
               ThreadStats.pageCountEl.classList.toggle('warning', hasWarning);
               if (hasWarning && Conf['Purge Position']) ThreadStats.pageCountEl.textContent += ` (${nThreads - i - 1})`;
               ThreadStats.lastPageUpdate = new Date(thread.last_modified * SECOND);

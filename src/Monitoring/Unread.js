@@ -158,15 +158,15 @@ var Unread = {
     if (this.isFetchedQuote || this.isClone) return;
     Unread.order.push(this);
     if ((this.ID <= Unread.lastReadPost) || this.isHidden || QuoteYou.isYou(this)) return;
-    Unread.posts.add((Unread.posts.last = this.ID));
+    Unread.posts.add(Unread.posts.last = this.ID);
     Unread.addPostQuotingYou(this);
-    Unread.position != null ? Unread.position : (Unread.position = Unread.order[this.ID]);
+    Unread.position != null ? Unread.position : Unread.position = Unread.order[this.ID];
   },
 
   addPostQuotingYou(post) {
     for (var quotelink of post.nodes.quotelinks) {
       if (QuoteYou.db?.get(Get.postDataFromLink(quotelink))) {
-        Unread.postsQuotingYou.add((Unread.postsQuotingYou.last = post.ID));
+        Unread.postsQuotingYou.add(Unread.postsQuotingYou.last = post.ID);
         Unread.openNotification(post);
         return;
       }
@@ -279,8 +279,8 @@ var Unread = {
       const titleQuotingYou = Conf['Quoted Title'] && countQuotingYou ? '(!) ' : '';
       const titleCount = count || !Conf['Hide Unread Count at (0)'] ? `(${count}) ` : '';
       const titleDead = Unread.thread.isDead
-        ? Unread.title.replace('-', (Unread.thread.isArchived
-          ? '- Archived -' : '- 404 -')) : Unread.title;
+        ? Unread.title.replace('-', Unread.thread.isArchived
+          ? '- Archived -' : '- 404 -') : Unread.title;
       d.title = `${titleQuotingYou}${titleCount}${titleDead}`;
     }
 
@@ -288,10 +288,10 @@ var Unread = {
 
     if (Conf['Unread Favicon'] && (g.SITE.software === 'yotsuba')) {
       const {isDead} = Unread.thread;
-      Favicon.set((
-        countQuotingYou ? (isDead ? 'unreadDeadY' : 'unreadY') : count
-          ? (isDead ? 'unreadDead' : 'unread') : (isDead ? 'dead' : 'default')
-      ));
+      Favicon.set(
+        countQuotingYou ? isDead ? 'unreadDeadY' : 'unreadY' : count
+          ? isDead ? 'unreadDead' : 'unread' : isDead ? 'dead' : 'default'
+      );
     }
   },
 
@@ -317,7 +317,7 @@ var Unread = {
         isDead: Unread.thread.isDead,
         isArchived: Unread.thread.isArchived,
         unread: Unread.posts.size,
-        quotingYou: (quotingYou.last || 0)
+        quotingYou: quotingYou.last || 0
       });
     }
   })

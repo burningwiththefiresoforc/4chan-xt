@@ -32,7 +32,7 @@ var QuoteOP = {
     // rm (OP) from cross-thread quotes.
     if (this.isClone && quotes.includes(this.thread.fullID)) {
       i = 0;
-      while ((quotelink = quotelinks[i++])) {
+      while (quotelink = quotelinks[i++]) {
         $.rm($('.qmark-op', quotelink));
       }
     }
@@ -42,7 +42,7 @@ var QuoteOP = {
 
     if (!quotes.includes(fullID)) return;
     i = 0;
-    while ((quotelink = quotelinks[i++])) {
+    while (quotelink = quotelinks[i++]) {
       var {boardID, postID} = Get.postDataFromLink(quotelink);
       if (`${boardID}.${postID}` === fullID)
         $.add(quotelink, QuoteOP.mark.cloneNode(true));

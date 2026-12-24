@@ -127,7 +127,7 @@ var QuoteInline = {
       }
 
     // Repeat.
-    while ((inlined = $('.inlined', el))) {
+    while (inlined = $('.inlined', el)) {
       ({boardID, threadID, postID} = Get.postDataFromLink(inlined));
       QuoteInline.rm(inlined, boardID, threadID, postID, context);
       $.rmClass(inlined, 'inlined');

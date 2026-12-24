@@ -63,7 +63,7 @@ var ExpandThread = {
     $.rm(this); // remove before fixing bottom of thread position
     const {bottom} = thread.nodes.root.getBoundingClientRect();
     ExpandThread.toggle(thread);
-    window.scrollBy(0, (thread.nodes.root.getBoundingClientRect().bottom - bottom));
+    window.scrollBy(0, thread.nodes.root.getBoundingClientRect().bottom - bottom);
   },
 
   toggle(thread) {
@@ -98,14 +98,14 @@ var ExpandThread = {
     }
 
     let replies = $$('.thread > .replyContainer', threadRoot);
-    if (status.numReplies) replies = replies.slice(0, (-status.numReplies));
+    if (status.numReplies) replies = replies.slice(0, -status.numReplies);
     let postsCount = 0;
     let filesCount = 0;
     for (var reply of replies) {
       // rm clones
       if (Conf['Quote Inlining']) {
       var inlined;
-      while ((inlined = $('.inlined', reply))) { inlined.click(); } }
+      while (inlined = $('.inlined', reply)) { inlined.click(); } }
       postsCount++;
       if ('file' in Get.postFromRoot(reply)) filesCount++;
       $.rm(reply);

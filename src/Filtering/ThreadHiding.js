@@ -166,7 +166,7 @@ var ThreadHiding = {
   },
 
   makeButton(thread, type) {
-    const span = $.el('span', {className: 'stub-icon',});
+    const span = $.el('span', {className: 'stub-icon'});
     const a = $.el('a', {
       className: `${type}-post-button ${type}-thread-button`,
       href:      'javascript:;'
@@ -265,7 +265,7 @@ var ThreadHiding = {
       delete thread.stub;
     }
     const threadRoot = thread.nodes.root;
-    threadRoot.hidden = (thread.isHidden = false);
+    threadRoot.hidden = thread.isHidden = false;
     Index.updateHideLabel();
     if (thread.catalogView && Conf['Index Mode'] === 'catalog') {
       const { root } = thread.catalogView.nodes;

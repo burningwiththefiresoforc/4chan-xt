@@ -140,7 +140,7 @@ const Config = {
         true,
         'Mark your posts and replies to them on the scroll bar. Relies on the "Highlight Posts Quoting You" and ' +
           '"Highlight Own Posts" settings'
-      ],
+      ]
     },
 
     'Linkification': {
@@ -183,7 +183,7 @@ const Config = {
         false,
         'Embed content in a frame that remains in place when the page is scrolled.',
         2
-      ],
+      ]
     },
 
     'Filtering': {
@@ -243,7 +243,7 @@ const Config = {
       'Filter Reason': [
         true,
         'Show the reason the post was hidden in the stub. If disabled, you can hover over the stub to see the reason.'
-      ],
+      ]
     },
 
     'Images and Videos': {
@@ -354,7 +354,7 @@ const Config = {
       'Enable sound posts': [
         true,
         'Enable loading audio from [sound=] file names. This audio is fetched from third parties.'
-      ],
+      ]
     },
 
     'Menu': {
@@ -565,7 +565,7 @@ const Config = {
         false,
         'Submit the post immediately when the captcha is completed.',
         1
-      ],
+      ]
     },
 
     'Quote Links': {
@@ -1216,6 +1216,6 @@ current-archive-text:"Archive"]
   fxtMaxReplies: 5,
 
   beepSource: '',
-  beepVolume: 1,
+  beepVolume: 1
 };
 export default Config;

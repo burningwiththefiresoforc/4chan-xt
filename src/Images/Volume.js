@@ -89,7 +89,7 @@ const Volume = {
     for (const file of this.files) {
       if (file.isVideo) {
         if (file.thumb) $.on(file.thumb, 'wheel', Volume.wheel.bind(Header.hover));
-        $.on(($('.file-info', file.text) || file.link), 'wheel', Volume.wheel.bind(file.thumbLink));
+        $.on($('.file-info', file.text) || file.link, 'wheel', Volume.wheel.bind(file.thumbLink));
       }
     }
   },

@@ -31,7 +31,7 @@ const ImageLoader = {
     const el = $.el('a', {
       href: 'javascript:;',
       title: 'Prefetch Images',
-      className: 'disabled',
+      className: 'disabled'
     });
     Icon.set(el, 'bolt', 'Prefetch')
 

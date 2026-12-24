@@ -29,7 +29,7 @@ const Gallery = {
 
     const el = $.el('a', {
       href: 'javascript:;',
-      title: 'Gallery',
+      title: 'Gallery'
     });
     Icon.set(el, 'image', 'Gallery');
 
@@ -53,7 +53,7 @@ const Gallery = {
         }
         result.push(
           !Conf['Image Expansion'] && (g.SITE.software !== 'tinyboard' || !Main.jsEnabled)
-            ? $.on(file.thumbLink, 'click', Gallery.cb.image) : undefined,
+            ? $.on(file.thumbLink, 'click', Gallery.cb.image) : undefined
         );
       }
     }
@@ -241,7 +241,7 @@ const Gallery = {
     doc.classList.toggle('gal-pdf', file.nodeName === 'IFRAME');
     Gallery.cb.setHeight();
     nodes.count.textContent = +thumb.dataset.id + 1;
-    nodes.name.download     = (nodes.name.textContent = thumb.title);
+    nodes.name.download     = nodes.name.textContent = thumb.title;
     nodes.name.href         = thumb.href;
     nodes.frame.scrollTop   = 0;
     nodes.next.focus();
@@ -346,7 +346,7 @@ const Gallery = {
         [Conf.Slideshow, Gallery.cb.toggleSlideshow],
         [Conf['Rotate image anticlockwise'], Gallery.cb.rotateLeft],
         [Conf['Rotate image clockwise'], Gallery.cb.rotateRight],
-        [Conf['Download Gallery Image'], Gallery.cb.download],
+        [Conf['Download Gallery Image'], Gallery.cb.download]
       ]);
       const cb = HANDLERS.get(key);
       if (!cb) return;
@@ -473,7 +473,7 @@ const Gallery = {
         style.minHeight = minHeight + 'px';
         style.minWidth = ((width / height) * minHeight) + 'px';
       } else {
-        style.minHeight = (style.minWidth = '');
+        style.minHeight = style.minWidth = '';
       }
 
       if (((current.dataRotate || 0) % 180) === 90) {
@@ -482,7 +482,7 @@ const Gallery = {
         let margin = (current.clientWidth - current.clientHeight)/2;
         return style.margin = `${margin}px ${-margin}px`;
       } else {
-        return style.maxWidth = (style.maxHeight = (style.margin = ''));
+        return style.maxWidth = style.maxHeight = style.margin = '';
       }
     }),
 
@@ -516,7 +516,7 @@ const Gallery = {
     },
 
     createSubEntries() {
-      const subEntries = (['Hide Thumbnails', 'Fit Width', 'Fit Height', 'Stretch to Fit', 'Scroll to Post'].map((item) => Gallery.menu.createSubEntry(item)));
+      const subEntries = ['Hide Thumbnails', 'Fit Width', 'Fit Height', 'Stretch to Fit', 'Scroll to Post'].map((item) => Gallery.menu.createSubEntry(item));
 
       const delayLabel = $.el('label', {innerHTML: 'Slide Delay: <input type="number" name="Slide Delay" min="0" step="any" class="field">'});
       const delayInput = delayLabel.firstElementChild;

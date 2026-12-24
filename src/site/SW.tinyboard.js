@@ -65,7 +65,7 @@ const SWTinyboard = {
   awaitBoard(cb) {
     let reactUI = $.id('react-ui');
     if (reactUI) {
-      const s = (this.selectors = Object.create(this.selectors));
+      const s = this.selectors = Object.create(this.selectors);
       s.boardFor = {index: '.page-container'};
       s.thread = 'div[id^="thread_"]';
       Main.mounted(cb);
@@ -98,7 +98,7 @@ const SWTinyboard = {
     catalogJSON({siteID, boardID}) {
       const root = rootOrEmptyFor({siteID});
       return root && `${root}${boardID}/catalog.json`;
-    },
+    }
   },
 
   selectors: {
@@ -265,7 +265,7 @@ $\
     if (!infoNode || !info) return false;
     const nameNode = $('.postfilename', text);
     $.extend(file, {
-      name:       nameNode ? (nameNode.title || nameNode.textContent) : link.pathname.match(/[^/]*$/)[0],
+      name:       nameNode ? nameNode.title || nameNode.textContent : link.pathname.match(/[^/]*$/)[0],
       size:       info[2],
       dimensions: info[0].match(/\d+x\d+/)?.[0]
     });
@@ -283,6 +283,6 @@ $\
 
   isLinkified: (link) => /\bnofollow\b/.test(link.rel),
 
-  catalogPin: (threadRoot) => threadRoot.dataset.sticky = 'true',
+  catalogPin: (threadRoot) => threadRoot.dataset.sticky = 'true'
 };
 export default SWTinyboard;
