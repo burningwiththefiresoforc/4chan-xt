@@ -62,7 +62,7 @@ var Unread = {
     for (var ID of this.posts.keys) { if (+ID <= Unread.lastReadPost) Unread.readCount++; }
     $.one(d, '4chanXInitFinished', Unread.ready);
     $.on(d, 'PostsInserted',      Unread.onUpdate);
-    $.on(d, 'ThreadUpdate',       (e) => { if (e.detail[404]) { Unread.update(); } });
+    $.on(d, 'ThreadUpdate',    (e) => { if (e.detail[404]) Unread.update(); });
     const resetLink = $.el('a', {
       href: 'javascript:;',
       className: 'unread-reset',

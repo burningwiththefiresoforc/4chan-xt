@@ -513,7 +513,7 @@
   // loosely follows the jquery api:
   // http://api.jquery.com/
   // not chainable
-  const $ = (selector, root = document.body) => root.querySelector(selector);
+  const $ = (selector, root = d.body) => root.querySelector(selector);
   const storageKey = key => g.NAMESPACE + key;
   const noop = () => { };
   $.id = id => d.getElementById(id);
@@ -1319,7 +1319,7 @@
     raw: (name) => ({ innerHTML: icons[name], [isEscaped]: true }),
   };
 
-  const noticesRoot = document.createElement('div');
+  const noticesRoot = d.createElement('div');
   noticesRoot.id = 'notifications';
   class Notice {
       constructor(type, content, timeout, onclose) {
@@ -1327,13 +1327,13 @@
           this.close = this.close.bind(this);
           this.timeout = timeout;
           this.onclose = onclose;
-          this.el = document.createElement('div');
+          this.el = d.createElement('div');
           this.el.innerHTML = `<a href="javascript:;" class="close" title="Close">${Icon.get('xmark')}</a><div class="message"></div>`;
           this.el.style.opacity = 0;
           this.setType(type);
           this.el.firstElementChild.addEventListener('click', this.close);
           if (typeof content === 'string')
-              content = document.createTextNode(content);
+              content = d.createTextNode(content);
           this.el.lastElementChild.appendChild(content);
           ready(this.add);
       }
@@ -2151,7 +2151,7 @@
           this.siteID = g.SITE.ID;
           this.boardID = this.nodes.thumb.parentNode.pathname.split(/\/+/)[1];
           this.board = g.boards[this.boardID] || new Board(this.boardID);
-          this.ID = (this.threadID = +(root.dataset.id || root.id).match(/\d*$/)[0]);
+          this.ID = this.threadID = +(root.dataset.id || root.id).match(/\d*$/)[0];
           this.thread = this.board.threads.get(this.ID) || new Thread(this.ID, this.board);
       }
   }
@@ -2771,10 +2771,6 @@ div.boardTitle {
                   true,
                   'Add sauce links to images.'
               ],
-              // 'WEBM Metadata': [
-              //   true,
-              //   'Add link to fetch title metadata from webm videos.'
-              // ],
               'Reveal Spoiler Thumbnails': [
                   false,
                   'Replace spoiler thumbnails with the original image.'
@@ -5412,7 +5408,7 @@ current-archive-text:"Archive"]
         return;
       }
       fullImage.controls = false;
-      $.asap((() => doc.contains(fullImage)), function () {
+      $.asap(() => doc.contains(fullImage), () => {
         !d.hidden && Header.isNodeVisible(fullImage)
           ? fullImage.play() : (post.file.wasPlaying = true);
       });
@@ -5645,9 +5641,8 @@ current-archive-text:"Archive"]
     }
     parseQuotes() {
       this.quotes = [];
-      for (var quotelink of $$(g.SITE.selectors.quotelink, this.nodes.comment)) {
+      for (var quotelink of $$(g.SITE.selectors.quotelink, this.nodes.comment))
         this.parseQuote(quotelink);
-      }
     }
     parseQuote(quotelink) {
       // Only add quotes that link to posts on an imageboard.
@@ -5761,9 +5756,8 @@ current-archive-text:"Archive"]
         return;
       for (var clone of this.clones)
         clone.markAsFromArchive();
-      for (var quotelink of Get.allQuotelinksLinkingTo(this)) {
+      for (var quotelink of Get.allQuotelinksLinkingTo(this))
         $.addClass(quotelink, 'from-archive-link');
-      }
     }
     // XXX Workaround for 4chan's racing condition
     // giving us false-positive dead posts.
@@ -5800,16 +5794,15 @@ current-archive-text:"Archive"]
     }
     rmClone(index) {
       this.clones.splice(index, 1);
-      for (var clone of this.clones.slice(index)) {
+      for (var clone of this.clones.slice(index))
         clone.nodes.root.dataset.clone = index++;
-      }
     }
     setCatalogOP(isCatalogOP) {
       this.nodes.root.classList.toggle('catalog-container', isCatalogOP);
       this.nodes.root.classList.toggle('opContainer', !isCatalogOP);
       this.nodes.post.classList.toggle('catalog-post', isCatalogOP);
       this.nodes.post.classList.toggle('op', !isCatalogOP);
-      this.nodes.post.style.left = (this.nodes.post.style.right = null);
+      this.nodes.post.style.left = this.nodes.post.style.right = null;
     }
   }
   // because of a circular dependency $ might not be initialized, so we can't use $.el
@@ -6560,9 +6553,8 @@ current-archive-text:"Archive"]
           }
           $.one(d, '4chanXInitFinished', Unread.ready);
           $.on(d, 'PostsInserted', Unread.onUpdate);
-          $.on(d, 'ThreadUpdate', (e) => { if (e.detail[404]) {
-              Unread.update();
-          } });
+          $.on(d, 'ThreadUpdate', (e) => { if (e.detail[404])
+              Unread.update(); });
           const resetLink = $.el('a', {
               href: 'javascript:;',
               className: 'unread-reset',
@@ -8916,14 +8908,8 @@ current-archive-text:"Archive"]
               if (RestoreDeletedFromArchive.insert(raw)[1])
                 ++nrRestored;
             }
-            let msg;
-            if (nrRestored === 0) {
-              msg = 'No removed posts found';
-            } else if (nrRestored === 1) {
-              msg = '1 post restored';
-            } else {
-              msg = `${nrRestored} posts restored`;
-            }
+            const msg = nrRestored === 0
+              ? 'No removed posts found' : `${nrRestored} post(s) restored`;
             new Notice('info', msg, 3);
           } });
       }
@@ -8963,9 +8949,8 @@ current-archive-text:"Archive"]
           : g.posts.get(g.posts.keys[newPostIndex - 1]).root.insertAdjacentElement('afterend', post.root);
         QuoteThreading.insert(post);
         inserted = true;
-        for (const quotelink of Get.allQuotelinksLinkingTo(post)) {
+        for (const quotelink of Get.allQuotelinksLinkingTo(post))
           quotelink.href = `#p${post.ID}`;
-        }
       }
       return [post, inserted];
     },
@@ -9782,9 +9767,8 @@ current-archive-text:"Archive"]
           Index.changed = {};
       },
       setupMode() {
-          for (var mode of ['paged', 'infinite', 'all pages', 'catalog']) {
+          for (var mode of ['paged', 'infinite', 'all pages', 'catalog'])
               $[mode === Conf['Index Mode'] ? 'addClass' : 'rmClass'](doc, `${mode.replace(/\ /g, '-')}-mode`);
-          }
           Index.selectMode.value = Conf['Index Mode'];
           Index.cb.size();
           Index.showHiddenThreads = false;
@@ -10003,8 +9987,7 @@ current-archive-text:"Archive"]
               }
               catch (err) {
                   // Skip posts that we failed to parse.
-                  if (!errors)
-                      errors = [];
+                  errors ?? (errors = []);
                   errors.push({
                       message: `Parsing of Thread No.${ID} failed. Thread will be skipped.`,
                       error: err,
@@ -10766,9 +10749,8 @@ current-archive-text:"Archive"]
       if (hide) {
         if (this.isReply) {
           PostHiding.hide(this, stub);
-          if (replies) {
+          if (replies)
             Recursive.applyAndAdd(PostHiding.hide, this, stub, undefined, `Hidden recursively from ${this.ID}`);
-          }
           if (poster && this.info.uniqueID) {
             g.posts.forEach((p) => {
               if (p.info.uniqueID === this.info.uniqueID && p !== this) {
@@ -10801,9 +10783,8 @@ current-archive-text:"Archive"]
           }
         }
       }
-      if (noti && Unread.posts && (this.ID > Unread.lastReadPost) && !QuoteYou.isYou(this)) {
+      if (noti && Unread.posts && (this.ID > Unread.lastReadPost) && !QuoteYou.isYou(this))
         Unread.openNotification(this, ' triggered a notification filter');
-      }
       if (this.file?.thumbLink) {
         $.on(this.file.thumbLink, 'click', (e) => {
           if (!e.shiftKey || !Conf['MD5 Quick Filter in Threads'])
@@ -15510,8 +15491,9 @@ svg.icon {
               const dnMatch = text.match(/[?&]dn=([^&]+)/i);
               if (dnMatch) {
                   // Clean linebreaks and extra spaces from the raw match
-                  let rawDn = dnMatch[1].replace(/[\r\n]+/g, ' ').trim();
-                  rawDn = rawDn.replace(/\+/g, ' ');
+                  const rawDn = dnMatch[1]
+                      .replace(/[\r\n]+/g, ' ').trim()
+                      .replace(/\+/g, ' ');
                   try {
                       dnText = decodeURIComponent(rawDn);
                   }
@@ -16093,9 +16075,9 @@ svg.icon {
           });
           $.on(el, 'loadedmetadata', () => {
             if ((el.videoHeight === 0) && el.parentNode) {
-              return $.replace(el, Embedding.types.audio.el(a));
+              $.replace(el, Embedding.types.audio.el(a));
             } else {
-              return el.hidden = false;
+              el.hidden = false;
             }
           });
           return el;
@@ -16309,7 +16291,7 @@ svg.icon {
           if (Conf.XEmbedder === 'tf') {
             const el = $.el('iframe');
             $.on(el, 'load', function () {
-              return this.contentWindow.postMessage({ element: 't', query: 'height' }, 'https://tf.rita.moe');
+              this.contentWindow.postMessage({ element: 't', query: 'height' }, 'https://tf.rita.moe');
             });
             const onMessage = (e) => {
               if ((e.source === el.contentWindow) && (e.origin === 'https://tf.rita.moe')) {
@@ -17217,8 +17199,7 @@ svg.icon {
     texPreviewHide() { $.rmClass(QR.nodes.el, 'tex-preview'); },
     addPost() {
       QR.open();
-      const wasOpen = (QR.nodes && !QR.nodes.el.hidden);
-      if (wasOpen) {
+      if (QR.nodes && !QR.nodes.el.hidden) {
         $.addClass(QR.nodes.el, 'dump');
         new QR.post(true);
       }
@@ -17424,7 +17405,7 @@ svg.icon {
       $.on(el, (isVideo ? 'loadeddata' : 'load'), () => {
         e.target.getContext('2d').drawImage(el, 0, 0);
         URL.revokeObjectURL(el.src);
-        return $.event('QRImageDrawn', null, e.target);
+        $.event('QRImageDrawn', null, e.target);
       });
       return el.src = URL.createObjectURL(file);
     },
@@ -18946,9 +18927,8 @@ svg.icon {
           }
           if (QR.nodes && !QR.nodes.el.hidden) {
               on('Toggle sage', () => Keybinds.sage());
-              if (key === Conf['Toggle Cooldown'] && $.hasClass(QR.nodes.fileSubmit, 'custom-cooldown')) {
+              if (key === Conf['Toggle Cooldown'] && $.hasClass(QR.nodes.fileSubmit, 'custom-cooldown'))
                   on('Toggle Cooldown', () => QR.toggleCustomCooldown());
-              }
               if (key === Conf['Submit QR'] && !QR.status())
                   on('Submit QR', () => QR.submit());
           }
@@ -19015,9 +18995,8 @@ svg.icon {
               if (thread && UnreadIndex.enabled)
                   on('Mark thread read', () => UnreadIndex.markRead.call(threadRoot));
           }
-          if (mode && indexEnabledOn(g.BOARD)) {
+          if (mode && indexEnabledOn(g.BOARD))
               location.href = g.VIEW === 'index' ? `#${mode}` : `/${g.BOARD}/#${mode}`;
-          }
           if (key === Conf['Open catalog'] && (catalog = CatalogLinks.catalog()))
               location.href = catalog;
           if (indexEnabled)
@@ -19731,9 +19710,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           selected: boardID === g.BOARD.ID
         }));
         o = archBoards[boardID];
-        for (var item of ['thread', 'threadJSON', 'post', 'file']) {
+        for (var item of ['thread', 'threadJSON', 'post', 'file'])
           $.add(row, Settings.addArchiveCell(boardID, o, item));
-        }
         rows.push(row);
       }
       if (rows.length === 0) {
@@ -22074,7 +22052,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
             if (/\bmode=report\b/.test(location.search)) {
               Report.init();
             } else if (match = location.search.match(/\bres=(\d+)/)) {
-              $.ready(function () {
+              $.ready(() => {
                 if (Conf['404 Redirect'] && ($.id('errmsg')?.textContent === 'Error: Specified thread does not exist.')) {
                   return Redirect.navigate('thread', {
                     boardID: g.BOARD.ID,
