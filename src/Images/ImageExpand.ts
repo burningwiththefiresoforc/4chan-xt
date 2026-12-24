@@ -344,7 +344,8 @@ var ImageExpand = {
     delete file.isExpanding;
 
     // Scroll to keep our place in the thread when images are expanded above us.
-    if (doc.contains(post.nodes.root) && (bottom <= 0)) window.scrollBy(0, ((scrollY - window.scrollY) + d.body.clientHeight) - oldHeight);
+    if (doc.contains(post.nodes.root) && (bottom <= 0))
+      window.scrollBy(0, ((scrollY - window.scrollY) + d.body.clientHeight) - oldHeight);
 
     // Scroll to display full image.
     if (file.scrollIntoView) {
@@ -364,7 +365,7 @@ var ImageExpand = {
       return;
     }
     fullImage.controls = false;
-    $.asap((() => doc.contains(fullImage)), function() {
+    $.asap(() => doc.contains(fullImage), () => {
       !d.hidden && Header.isNodeVisible(fullImage)
         ? fullImage.play() : (post.file.wasPlaying = true);
     });

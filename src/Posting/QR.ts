@@ -334,8 +334,7 @@ var QR = {
 
   addPost() {
     QR.open();
-    const wasOpen = (QR.nodes && !QR.nodes.el.hidden);
-    if (wasOpen) {
+    if (QR.nodes && !QR.nodes.el.hidden) {
       $.addClass(QR.nodes.el, 'dump');
       new QR.post(true);
     }
@@ -445,8 +444,10 @@ var QR = {
         var insideCode, node;
         range = sel.getRangeAt(i);
         // Trim range to be fully inside post
-        if (range.compareBoundaryPoints(Range.START_TO_START, postRange) < 0) range.setStartBefore(root);
-        if (range.compareBoundaryPoints(Range.END_TO_END, postRange) > 0) range.setEndAfter(root);
+        if (range.compareBoundaryPoints(Range.START_TO_START, postRange) < 0)
+          range.setStartBefore(root);
+        if (range.compareBoundaryPoints(Range.END_TO_END, postRange) > 0)
+          range.setEndAfter(root);
 
         if (!range.toString().trim()) continue;
 
@@ -561,7 +562,7 @@ var QR = {
     $.on(el, (isVideo ? 'loadeddata' : 'load'), () => {
       e.target.getContext('2d').drawImage(el, 0, 0);
       URL.revokeObjectURL(el.src);
-      return $.event('QRImageDrawn', null, e.target);
+      $.event('QRImageDrawn', null, e.target);
     });
     return el.src = URL.createObjectURL(file);
   },

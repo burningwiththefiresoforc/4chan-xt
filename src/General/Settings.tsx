@@ -630,9 +630,9 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       }));
 
       o = archBoards[boardID];
-      for (var item of ['thread', 'threadJSON', 'post', 'file']) {
+      for (var item of ['thread', 'threadJSON', 'post', 'file'])
         $.add(row, Settings.addArchiveCell(boardID, o, item));
-      }
+
       rows.push(row);
     }
 
