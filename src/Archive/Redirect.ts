@@ -7,9 +7,86 @@ import archives from './archives.json';
 
 type Archive = (typeof archives)[number];
 
+function base(archive) {
+  let {protocol} = location;
+  if (!$.getOwn(archive, protocol.slice(0, -1)))
+    protocol = protocol === 'https:' ? 'http:' : 'https:';
+  return `${protocol}//${archive.domain}/`;
+}
+
+const urlBuilders = {
+  thread(archive, {boardID, threadID, postID}) {
+    const foolfuuka = archive.software === 'foolfuuka';
+    // Keep the post number only if the location.hash was sent f.e.
+    let path = threadID ? `${boardID}/thread/${threadID}` : `${boardID}/post/${postID}`;
+    if (foolfuuka) path += '/';
+    if (threadID && postID) path += foolfuuka ? `#${postID}` : `#p${postID}`;
+    return base(archive) + path;
+  },
+
+  threadJSON: (archive, {boardID, threadID}) => `${base(archive)}_/api/chan/thread/?board=${boardID}&num=${threadID}`,
+
+  post(archive, {boardID, postID}) {
+    // For fuuka-based archives:
+    // https://github.com/eksopl/fuuka/issues/27
+    const url = `${base(archive)}_/api/chan/post/?board=${boardID}&num=${postID}`;
+    return Redirect.securityCheck(url) ? url : '';
+  },
+
+  file(archive, {boardID, filename}) {
+    if (!filename || /[sm]\.jpg$/.test(filename)) return '';
+    if (/(arch\.b4k\.co|Desuarchive|palanq\.win)$/.test(archive.name)) {
+      const [timeStamp, ext] = filename.split('.');
+      // remove last 3 digits
+      if (timeStamp.length > 13) filename = `${timeStamp.slice(0,-3)}.${ext}`;
+    }
+    return `${base(archive)}${boardID}/full_image/${filename}`;
+  },
+
+  board: (archive, {boardID}) => `${base(archive)}${boardID}/`,
+
+  search(archive, {boardID, type, value}) {
+    type = type === 'name' ? 'username' : type === 'MD5' ? 'image' : type;
+    if (type === 'capcode') {
+      // https://github.com/pleebe/FoolFuuka/blob/bf4224eed04637a4d0bd4411c2bf5f9945dfec0b/src/Model/Search.php#L363
+      value = $.getOwn({
+        'Developer': 'dev',
+        'Verified':  'ver'
+      }, value) || value.toLowerCase();
+    } else if (type === 'image') {
+      value = value.replace(/[+/=]/g, c => ({'+': '-', '/': '_', '=': ''})[c]);
+    }
+    value = encodeURIComponent(value);
+    const path = archive.software === 'foolfuuka'
+      ? `${boardID}/search/${type}/${value}/` : type === 'image'
+      ? `${boardID}/image/${value}` : `${boardID}/?task=search2&search_${type}=${value}`;
+    return base(archive) + path;
+  },
+};
+
+function parse(responses, cb) {
+  const archives = [];
+  const archiveUIDs = dict();
+  for (const response of responses) {
+    for (const data of response) {
+      const uid = JSON.stringify(data.uid ?? data.name);
+      if (uid in archiveUIDs) {
+        $.extend(archiveUIDs[uid], data);
+      } else {
+        archiveUIDs[uid] = dict.clone(data);
+        archives.push(data);
+      }
+    }
+  }
+  const items = {archives, lastarchivecheck: Date.now()};
+  $.set(items);
+  $.extend(Conf, items);
+  Redirect.selectArchives();
+  return cb?.();
+}
+
 const Redirect = {
   archives,
-  /** List of archives by compatible functions. */
   data: null as {
     thread: Map<string, Archive>,
     threadJSON: Map<string, Archive>,
@@ -85,7 +162,7 @@ const Redirect = {
       if (!(response instanceof Array)) response = [response];
       responses[i] = response;
       nloaded++;
-      if (nloaded === urls.length) return Redirect.parse(responses, cb);
+      if (nloaded === urls.length) return parse(responses, cb);
     });
 
     if (urls.length) {
@@ -105,29 +182,8 @@ const Redirect = {
         }
       }
     } else {
-      Redirect.parse([], cb);
+      parse([], cb);
     }
-  },
-
-  parse(responses, cb) {
-    const archives = [];
-    const archiveUIDs = dict();
-    for (const response of responses) {
-      for (const data of response) {
-        const uid = JSON.stringify(data.uid ?? data.name);
-        if (uid in archiveUIDs) {
-          $.extend(archiveUIDs[uid], data);
-        } else {
-          archiveUIDs[uid] = dict.clone(data);
-          archives.push(data);
-        }
-      }
-    }
-    const items = {archives, lastarchivecheck: Date.now()};
-    $.set(items);
-    $.extend(Conf, items);
-    Redirect.selectArchives();
-    return cb?.();
   },
 
   to(
@@ -137,68 +193,7 @@ const Redirect = {
     const archive = (['search', 'board'].includes(dest)
       ? Redirect.data.thread : Redirect.data[dest]).get(data.boardID);
     if (!archive) return '';
-    return Redirect[dest](archive, data);
-  },
-
-  protocol(archive) {
-    let {protocol} = location;
-    if (!$.getOwn(archive, protocol.slice(0, -1)))
-      protocol = protocol === 'https:' ? 'http:' : 'https:';
-
-    return `${protocol}//`;
-  },
-
-  thread(archive, {boardID, threadID, postID}) {
-    // Keep the post number only if the location.hash was sent f.e.
-    let path = threadID ? `${boardID}/thread/${threadID}` : `${boardID}/post/${postID}`;
-    if (archive.software === 'foolfuuka') path += '/';
-
-    if (threadID && postID)
-      path += archive.software === 'foolfuuka' ? `#${postID}` : `#p${postID}`;
-
-    return `${Redirect.protocol(archive)}${archive.domain}/${path}`;
-  },
-
-  threadJSON: (archive, { boardID, threadID }) => `${Redirect.protocol(archive)}${archive.domain}/_/api/chan/thread/?board=${boardID}&num=${threadID}`,
-
-  post(archive, {boardID, postID}) {
-    // For fuuka-based archives:
-    // https://github.com/eksopl/fuuka/issues/27
-    const protocol = Redirect.protocol(archive);
-    const url = `${protocol}${archive.domain}/_/api/chan/post/?board=${boardID}&num=${postID}`;
-    if (!Redirect.securityCheck(url)) return '';
-
-    return url;
-  },
-
-  file(archive, {boardID, filename}) {
-    if (!filename || /[sm]\.jpg$/.test(filename)) return '';
-    if (archive.name.endsWith('arch.b4k.co') || archive.name.endsWith('Desuarchive' || archive.name.endsWith('palanq.win'))) {
-      const [timeStamp, ext] = filename.split('.');
-      // remove last 3 digits
-      if (timeStamp.length > 13) filename = `${timeStamp.slice(0,-3)}.${ext}`;
-    }
-    return `${Redirect.protocol(archive)}${archive.domain}/${boardID}/full_image/${filename}`;
-  },
-
-  board: (archive, {boardID}) => `${Redirect.protocol(archive)}${archive.domain}/${boardID}/`,
-
-  search(archive, {boardID, type, value}) {
-    type = type === 'name' ? 'username' : type === 'MD5' ? 'image' : type;
-    if (type === 'capcode') {
-      // https://github.com/pleebe/FoolFuuka/blob/bf4224eed04637a4d0bd4411c2bf5f9945dfec0b/src/Model/Search.php#L363
-      value = $.getOwn({
-        'Developer': 'dev',
-        'Verified':  'ver'
-      }, value) || value.toLowerCase();
-    } else if (type === 'image') {
-      value = value.replace(/[+/=]/g, c => ({'+': '-', '/': '_', '=': ''})[c]);
-    }
-    value = encodeURIComponent(value);
-    const path = archive.software === 'foolfuuka'
-      ? `${boardID}/search/${type}/${value}/` : type === 'image'
-      ? `${boardID}/image/${value}` : `${boardID}/?task=search2&search_${type}=${value}`;
-    return `${Redirect.protocol(archive)}${archive.domain}/${path}`;
+    return urlBuilders[dest](archive, data);
   },
 
   report(boardID) {
