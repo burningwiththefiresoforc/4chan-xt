@@ -94,9 +94,7 @@ var UnreadIndex = {
 
     let hr = UnreadIndex.hr[thread.fullID];
     if (firstUnread && (repliesRead || ((lastReadPost === thread.OP.ID) && (!$(g.SITE.selectors.summary, thread.nodes.root) || thread.ID in ExpandThread.statuses)))) {
-      if (!hr)
-        hr = UnreadIndex.hr[thread.fullID] = $.el('hr',
-          {className: 'unread-line'});
+      hr ??= UnreadIndex.hr[thread.fullID] = $.el('hr', { className: 'unread-line' });
 
       $.before(firstUnread.nodes.root, hr);
     } else {

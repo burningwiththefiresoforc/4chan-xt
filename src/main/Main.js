@@ -305,7 +305,6 @@ var Main = {
     // set up CSS when <head> is completely loaded
     $.onExists(doc, 'body', Main.initStyle);
 
-    // c.time 'All initializations'
     for (var [name, feature] of Main.features) {
       if (g.SITE.disabledFeatures && g.SITE.disabledFeatures.includes(name)) continue;
       try {
@@ -704,7 +703,7 @@ var Main = {
         `${errors.length} errors occurred.${Main.reportLink(errors).innerHTML} [<a href="javascript:;">show</a>]`
     });
     $.on(div.lastElementChild, 'click', function () {
-      return [this.textContent, logs.hidden] = this.textContent === 'show' ? ['hide', false] : ['show', true];
+      [this.textContent, logs.hidden] = this.textContent === 'show' ? ['hide', false] : ['show', true];
     });
 
     var logs = $.el('div', {hidden: true});
