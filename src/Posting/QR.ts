@@ -42,7 +42,7 @@ const SELECTORS = {
   fileRM: '#qr-filerm', urlButton: '#url-button', customCooldown: '#custom-cooldown-button',
   dumpButton: '#dump-button', status: '[type=submit]', fileInput: '[type=file]', splitPost: '#split-post',
 };
-const NODE_ICONS = {
+const ICONS = {
   oekakiButton: 'pencil', urlButton: 'link', customCooldown: 'clock', randomizeButton: 'shuffle',
   compress: 'shrink', view: 'eye', restoreNameButton: 'undo', splitPost: 'scissors',
   fileRM: 'xmark', close: 'xmark', dumpButton: 'squarePlus', addPost: 'plus',
@@ -788,7 +788,7 @@ var QR = {
     // Use it to extend the QR's functionalities, or for XTRM RICE.
     $.event('QRDialogCreation', null, dialog);
 
-    for (const [name, icon] of Object.entries(NODE_ICONS))
+    for (const [name, icon] of Object.entries(ICONS))
       Icon.set(nodes[name], icon);
   },
 
@@ -1204,7 +1204,8 @@ var QR = {
       QR.cooldown.maxDelay = 0;
       for (var type in QR.cooldown.delays) {
         var delay = QR.cooldown.delays[type];
-        if (!['thread', 'thread_global'].includes(type)) QR.cooldown.maxDelay = Math.max(QR.cooldown.maxDelay, delay);
+        if (!['thread', 'thread_global'].includes(type))
+          QR.cooldown.maxDelay = Math.max(QR.cooldown.maxDelay, delay);
       }
 
       QR.cooldown.isSetup = true;
@@ -1621,9 +1622,12 @@ class post {
     $.on(this.nodes.spoiler, 'change', e => {
       this.spoiler = e.target.checked;
       if (this === QR.selected) QR.nodes.spoiler.checked = this.spoiler;
-      return this.preventAutoPost();
+      this.preventAutoPost();
     });
-    for (var label of $$('label', el)) $.on(label, 'click', e => e.stopPropagation());
+
+    for (var label of $$('label', el))
+      $.on(label, 'click', e => e.stopPropagation());
+
     $.add(QR.nodes.dumpList, el);
 
     for (var event of ['dragStart', 'dragEnter', 'dragLeave', 'dragOver', 'dragEnd', 'drop'])
@@ -1893,11 +1897,11 @@ class post {
 
       this.file = await this.validateFile(file);
       this.originalName = file.name;
-      if (Conf['Randomize Filename'] && !this.file.name.toLowerCase().includes('[sound=')) {
+
+      if (Conf['Randomize Filename'] && !this.file.name.toLowerCase().includes('[sound='))
         this.randomizeName(false);
-      } else {
-        this.filename = this.file.name;
-      }
+      else this.filename = this.file.name;
+
       this.filesize = $.bytesToString(this.file.size);
       $.addClass(this.nodes.el, 'has-file', 'has-' + this.file.type.split('/')[0] );
       QR.captcha.moreNeeded();
