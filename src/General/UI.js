@@ -254,8 +254,7 @@ export var dragstart = function (e) {
 
   const barHeight = Header.bar.getBoundingClientRect().height;
   [o.topBorder, o.bottomBorder] = Conf['Header auto-hide'] || !Conf['Fixed Header']
-    ? [0, 0] : Conf['Bottom Header']
-      ? [0, barHeight] : [barHeight, 0];
+    ? [0, 0] : Conf['Bottom Header'] ? [0, barHeight] : [barHeight, 0];
 
   if (isTouching) {
     o.identifier = e.identifier;
@@ -359,7 +358,7 @@ const hoverstart = ({root, el, latestEvent, endEvents, height, width, cb, noRemo
 
   // Workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=674955
   // Appears to be intended behavior in firefox
-  o.workaround = (e) => { if (!root.contains(e.target)) { o.hoverend(e); } };
+  o.workaround = (e) => { if (!root.contains(e.target)) o.hoverend(e); };
   $.on(doc,  'mousemove', o.workaround);
 };
 
