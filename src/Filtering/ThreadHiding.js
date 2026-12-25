@@ -16,78 +16,159 @@ import Icon from '../Icons/icon';
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
+let catalogHidden, menuThread;
+
+function catalogSet(board) {
+  if (!$.hasStorage || (g.SITE.software !== 'yotsuba')) return;
+  const hiddenThreads = ThreadHiding.db.get({
+    boardID: board.ID,
+    defaultValue: dict()
+  });
+  for (var threadID in hiddenThreads) hiddenThreads[threadID] = true;
+  return localStorage.setItem(`4chan-hide-t-${board}`, JSON.stringify(hiddenThreads));
+}
+
+const readCatalog = () => JSON.parse(localStorage.getItem(`4chan-hide-t-${g.BOARD}`)) || {};
+
+function catalogWatch() {
+  if (!$.hasStorage || (g.SITE.software !== 'yotsuba')) return;
+  catalogHidden = readCatalog();
+  return PageReady.ready(() => // 4chan's catalog sets the style to "display: none;" when hiding or unhiding a thread.
+  new MutationObserver(catalogSave).observe($.id('threads'), {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ['style']
+  }));
+}
+
+function catalogSave() {
+  let threadID;
+  const current = readCatalog();
+  for (threadID in current) {
+    if (!$.hasOwn(catalogHidden, threadID)) {
+      ThreadHiding.db.set({
+        boardID: g.BOARD.ID,
+        threadID,
+        val: {makeStub: Conf.Stubs}});
+    }
+  }
+  for (threadID in catalogHidden) {
+    if (!$.hasOwn(current, threadID)) {
+      ThreadHiding.db.delete({
+        boardID: g.BOARD.ID,
+        threadID
+      });
+    }
+  }
+  return catalogHidden = current;
+}
+
+function onIndexRefresh() {
+  return g.BOARD.threads.forEach((thread) => {
+    const {root} = thread.nodes;
+    if (thread.isHidden && thread.stub && !root.contains(thread.stub)) addStub(thread, root);
+  });
+}
+
+function menuHide() {
+  if (menuThread.isHighlighted && Conf['Always Show Highlighted Threads']) return;
+  const makeStub = $('input', this.parentNode).checked;
+  ThreadHiding.hide(menuThread, makeStub, 'Hidden manually');
+  ThreadHiding.saveHiddenState(menuThread, makeStub);
+  $.event('CloseMenu');
+}
+
+function menuShow() {
+  ThreadHiding.show(menuThread);
+  ThreadHiding.saveHiddenState(menuThread);
+  $.event('CloseMenu');
+}
+
+function menuHideStub() {
+  ThreadHiding.show(menuThread);
+  ThreadHiding.hide(menuThread, false);
+  ThreadHiding.saveHiddenState(menuThread, false);
+  $.event('CloseMenu');
+}
+
+function makeButton(thread, type) {
+  const span = $.el('span', {className: 'stub-icon'});
+  const a = $.el('a', {
+    className: `${type}-post-button ${type}-thread-button`,
+    href:      'javascript:;'
+  });
+  Icon.set(span, type === 'hide' ? 'squareMinus' : 'squarePlus');
+  $.add(a, span);
+  a.dataset.fullID = thread.fullID;
+  $.on(a, 'click', ThreadHiding.toggle);
+  return a;
+}
+
+function addStub(thread, root, reason) {
+  let summary, threadDivider;
+  let numReplies = $$(g.SITE.selectors.replyOriginal, root).length;
+  if (summary = $(g.SITE.selectors.summary, root)) numReplies += +summary.textContent.match(/\d+/);
+
+  const a = makeButton(thread, 'show');
+  const { nameBlock, subject } = thread.OP.info;
+
+  if (subject)
+    $.add(a, $.el('span', {
+      className: 'stub-subject',
+      textContent: subject
+    }))
+
+  $.add(a, $.el('span', {
+    className: 'stub-name',
+    textContent: nameBlock
+  }))
+  $.add(a, $.el('span', {
+    className: 'stub-replies',
+    textContent: `(${numReplies} repl${numReplies === 1 ? 'y' : 'ies'})`
+  }))
+
+  let reasons = thread.OP.filterResults?.reasons || [];
+  if (reason) reasons = [...reasons, reason];
+
+  if (Conf['Filter Reason'] && reasons.length) {
+    const reasonsSpan = $.el('span', { className: 'stub-reasons' });
+    $.add(reasonsSpan, reasons.map(re => $.el('span', { className: 'stub-reason', textContent: re })));
+    a.appendChild(reasonsSpan);
+  }
+
+  thread.stub = $.el('div', {className: 'stub'});
+
+  $.add(thread.stub, Conf.Menu ? [a, Menu.makeButton(thread.OP)] : a);
+  if (!Conf['Filter Reason'] && reasons) thread.stub.title = reasons.join(' & ');
+  $.prepend(root, thread.stub);
+
+  // Prevent hiding of thread divider on sites that put it inside the thread
+  if (threadDivider = $(g.SITE.selectors.threadDivider, root)) {
+    $.addClass(threadDivider, 'threadDivider');
+  }
+}
+
 var ThreadHiding = {
   init() {
     if (!['index', 'catalog'].includes(g.VIEW) || (!Conf['Thread Hiding Buttons'] && !(Conf.Menu && Conf['Thread Hiding Link']) && !Conf['JSON Index'])) return;
     this.db = new DataBoard('hiddenThreads');
-    if (g.VIEW === 'catalog') return this.catalogWatch();
-    this.catalogSet(g.BOARD);
-    $.on(d, 'IndexRefreshInternal', this.onIndexRefresh);
+    if (g.VIEW === 'catalog') return catalogWatch();
+    catalogSet(g.BOARD);
+    $.on(d, 'IndexRefreshInternal', onIndexRefresh);
     if (Conf['Thread Hiding Buttons']) $.addClass(doc, 'thread-hide');
-    Callbacks.Post.push({ name: 'Thread Hiding', cb: this.node
-    });
+    Callbacks.Post.push({ name: 'Thread Hiding', cb: this.node });
   },
-
-  catalogSet(board) {
-    if (!$.hasStorage || (g.SITE.software !== 'yotsuba')) return;
-    const hiddenThreads = ThreadHiding.db.get({
-      boardID: board.ID,
-      defaultValue: dict()
-    });
-    for (var threadID in hiddenThreads) hiddenThreads[threadID] = true;
-    return localStorage.setItem(`4chan-hide-t-${board}`, JSON.stringify(hiddenThreads));
-  },
-
-  catalogWatch() {
-    if (!$.hasStorage || (g.SITE.software !== 'yotsuba')) return;
-    this.hiddenThreads = JSON.parse(localStorage.getItem(`4chan-hide-t-${g.BOARD}`)) || {};
-    return PageReady.ready(() => // 4chan's catalog sets the style to "display: none;" when hiding or unhiding a thread.
-    new MutationObserver(ThreadHiding.catalogSave).observe($.id('threads'), {
-      attributes: true,
-      subtree: true,
-      attributeFilter: ['style']
-    }));
-  },
-
-  catalogSave() {
-    let threadID;
-    const hiddenThreads2 = JSON.parse(localStorage.getItem(`4chan-hide-t-${g.BOARD}`)) || {};
-    for (threadID in hiddenThreads2) {
-      if (!$.hasOwn(ThreadHiding.hiddenThreads, threadID)) {
-        ThreadHiding.db.set({
-          boardID: g.BOARD.ID,
-          threadID,
-          val: {makeStub: Conf.Stubs}});
-      }
-    }
-    for (threadID in ThreadHiding.hiddenThreads) {
-      if (!$.hasOwn(hiddenThreads2, threadID)) {
-        ThreadHiding.db.delete({
-          boardID: g.BOARD.ID,
-          threadID
-        });
-      }
-    }
-    return ThreadHiding.hiddenThreads = hiddenThreads2;
-  },
-
-  isHidden: (boardID, threadID) => !!(ThreadHiding.db && ThreadHiding.db.get({boardID, threadID})),
 
   node() {
     if (this.isReply || this.isClone || this.isFetchedQuote) return;
 
-    if (Conf['Thread Hiding Buttons']) $.prepend(this.nodes.root, ThreadHiding.makeButton(this.thread, 'hide'));
+    if (Conf['Thread Hiding Buttons']) $.prepend(this.nodes.root, makeButton(this.thread, 'hide'));
 
     let data = ThreadHiding.db.get({boardID: this.board.ID, threadID: this.ID});
     if (data) ThreadHiding.hide(this.thread, data.makeStub, 'Hidden manually');
   },
 
-  onIndexRefresh() {
-    return g.BOARD.threads.forEach((thread) => {
-      const {root} = thread.nodes;
-      if (thread.isHidden && thread.stub && !root.contains(thread.stub)) ThreadHiding.makeStub(thread, root);
-    });
-  },
+  isHidden: (boardID, threadID) => !!(ThreadHiding.db && ThreadHiding.db.get({boardID, threadID})),
 
   menu: {
     init() {
@@ -102,13 +183,13 @@ var ThreadHiding = {
         textContent: 'Apply',
         href: 'javascript:;'
       });
-      $.on(apply, 'click', ThreadHiding.menu.hide);
+      $.on(apply, 'click', menuHide);
 
       const makeStub = UI.checkbox('Stubs', 'Make stub');
 
       Menu.menu.addEntry({ el: div, order: 20, open({thread, isReply}) {
           if (isReply || thread.isHidden || (Conf['JSON Index'] && (Conf['Index Mode'] === 'catalog'))) return false;
-          ThreadHiding.menu.thread = thread;
+          menuThread = thread;
           return true;
         },
         subEntries: [{el: apply}, {el: makeStub}]});
@@ -118,11 +199,11 @@ var ThreadHiding = {
         textContent: 'Show',
         href: 'javascript:;'
       });
-      $.on(div, 'click', ThreadHiding.menu.show);
+      $.on(div, 'click', menuShow);
 
       Menu.menu.addEntry({ el: div, order: 20, open({thread, isReply}) {
-        if (isReply || !thread.isHidden || (Conf['JSON Index'] && (Conf['Index Mode'] === 'catalog'))) return false;
-          ThreadHiding.menu.thread = thread;
+          if (isReply || !thread.isHidden || (Conf['JSON Index'] && (Conf['Index Mode'] === 'catalog'))) return false;
+          menuThread = thread;
           return true;
         }
       });
@@ -131,94 +212,13 @@ var ThreadHiding = {
         textContent: 'Hide stub',
         href: 'javascript:;'
       });
-      $.on(hideStubLink, 'click', ThreadHiding.menu.hideStub);
+      $.on(hideStubLink, 'click', menuHideStub);
 
       Menu.menu.addEntry({ el: hideStubLink, order: 15, open({thread, isReply}) {
           if (isReply || !thread.isHidden || (Conf['JSON Index'] && (Conf['Index Mode'] === 'catalog'))) return false;
-          return ThreadHiding.menu.thread = thread;
+          return menuThread = thread;
         }
       });
-    },
-
-    hide() {
-      const {thread} = ThreadHiding.menu;
-      if (thread.isHighlighted && Conf['Always Show Highlighted Threads']) return;
-      const makeStub = $('input', this.parentNode).checked;
-      ThreadHiding.hide(thread, makeStub, 'Hidden manually');
-      ThreadHiding.saveHiddenState(thread, makeStub);
-      $.event('CloseMenu');
-    },
-
-    show() {
-      const {thread} = ThreadHiding.menu;
-      ThreadHiding.show(thread);
-      ThreadHiding.saveHiddenState(thread);
-      $.event('CloseMenu');
-    },
-
-    hideStub() {
-      const {thread} = ThreadHiding.menu;
-      ThreadHiding.show(thread);
-      ThreadHiding.hide(thread, false);
-      ThreadHiding.saveHiddenState(thread, false);
-      $.event('CloseMenu');
-    }
-  },
-
-  makeButton(thread, type) {
-    const span = $.el('span', {className: 'stub-icon'});
-    const a = $.el('a', {
-      className: `${type}-post-button ${type}-thread-button`,
-      href:      'javascript:;'
-    });
-    Icon.set(span, type === 'hide' ? 'squareMinus' : 'squarePlus');
-    $.add(a, span);
-    a.dataset.fullID = thread.fullID;
-    $.on(a, 'click', ThreadHiding.toggle);
-    return a;
-  },
-
-  makeStub(thread, root, reason) {
-    let summary, threadDivider;
-    let numReplies = $$(g.SITE.selectors.replyOriginal, root).length;
-    if (summary = $(g.SITE.selectors.summary, root)) numReplies += +summary.textContent.match(/\d+/);
-
-    const a = ThreadHiding.makeButton(thread, 'show');
-    const { nameBlock, subject } = thread.OP.info;
-
-    if (subject)
-      $.add(a, $.el('span', {
-        className: 'stub-subject',
-        textContent: subject
-      }))
-
-    $.add(a, $.el('span', {
-      className: 'stub-name',
-      textContent: nameBlock
-    }))
-    $.add(a, $.el('span', {
-      className: 'stub-replies',
-      textContent: `(${numReplies} repl${numReplies === 1 ? 'y' : 'ies'})`
-    }))
-
-    let reasons = thread.OP.filterResults?.reasons || [];
-    if (reason) reasons = [...reasons, reason];
-
-    if (Conf['Filter Reason'] && reasons.length) {
-      const reasonsSpan = $.el('span', { className: 'stub-reasons' });
-      $.add(reasonsSpan, reasons.map(re => $.el('span', { className: 'stub-reason', textContent: re })));
-      a.appendChild(reasonsSpan);
-    }
-
-    thread.stub = $.el('div', {className: 'stub'});
-
-    $.add(thread.stub, Conf.Menu ? [a, Menu.makeButton(thread.OP)] : a);
-    if (!Conf['Filter Reason'] && reasons) thread.stub.title = reasons.join(' & ');
-    $.prepend(root, thread.stub);
-
-    // Prevent hiding of thread divider on sites that put it inside the thread
-    if (threadDivider = $(g.SITE.selectors.threadDivider, root)) {
-      $.addClass(threadDivider, 'threadDivider');
     }
   },
 
@@ -233,7 +233,7 @@ var ThreadHiding = {
           boardID:  thread.board.ID,
           threadID: thread.ID
         });
-    ThreadHiding.catalogSet(thread.board);
+    catalogSet(thread.board);
   },
 
   toggle(thread) {
@@ -256,7 +256,7 @@ var ThreadHiding = {
 
     if (!makeStub) return threadRoot.hidden = true;
 
-    ThreadHiding.makeStub(thread, threadRoot, reason);
+    addStub(thread, threadRoot, reason);
   },
 
   show(thread) {
