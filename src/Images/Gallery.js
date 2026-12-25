@@ -29,7 +29,7 @@ const Gallery = {
 
     const el = $.el('a', {
       href: 'javascript:;',
-      title: 'Gallery',
+      title: 'Gallery'
     });
     Icon.set(el, 'image', 'Gallery');
 
@@ -53,7 +53,7 @@ const Gallery = {
         }
         result.push(
           !Conf['Image Expansion'] && (g.SITE.software !== 'tinyboard' || !Main.jsEnabled)
-            ? $.on(file.thumbLink, 'click', Gallery.cb.image) : undefined,
+            ? $.on(file.thumbLink, 'click', Gallery.cb.image) : undefined
         );
       }
     }
@@ -346,7 +346,7 @@ const Gallery = {
         [Conf.Slideshow, Gallery.cb.toggleSlideshow],
         [Conf['Rotate image anticlockwise'], Gallery.cb.rotateLeft],
         [Conf['Rotate image clockwise'], Gallery.cb.rotateRight],
-        [Conf['Download Gallery Image'], Gallery.cb.download],
+        [Conf['Download Gallery Image'], Gallery.cb.download]
       ]);
       const cb = HANDLERS.get(key);
       if (!cb) return;

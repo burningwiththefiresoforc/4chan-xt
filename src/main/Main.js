@@ -129,7 +129,7 @@ var Main = {
     });
     try {
       $.global( 'exposeVersion',
-        { version: g.VERSION, buildDate: g.VERSION_DATE.getTime().toString() },
+        { version: g.VERSION, buildDate: g.VERSION_DATE.getTime().toString() }
       );
     } catch (e) {
       console.error(e);
@@ -839,7 +839,7 @@ User agent: ${navigator.userAgent}\
     ['Reply Pruning',             ReplyPruning],
     ['Mod Contact Links',         ModContact],
     ['Restore deleted posts from archive', RestoreDeletedFromArchive],
-    ['Mark posts on scroll bar',  ScrollMarkers],
+    ['Mark posts on scroll bar',  ScrollMarkers]
   ]
 };
 export default Main;

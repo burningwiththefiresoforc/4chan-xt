@@ -21,9 +21,9 @@ export default function generateManifestJson(p, xtVersion, manifestVersion) {
     "minimum_chrome_version": p.meta.min.chrome,
     "applications": {
       "gecko": {
-        "id": p.meta.appidGecko,
+        "id": p.meta.appidGecko
       }
-    },
+    }
   };
 
   if (manifestVersion === 3) {

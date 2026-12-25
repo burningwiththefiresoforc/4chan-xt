@@ -76,7 +76,7 @@ var Favicon = {
         ferongr_unreadSFW,
         ferongr_unreadSFWY,
         ferongr_unreadNSFW,
-        ferongr_unreadNSFWY,
+        ferongr_unreadNSFWY
       ],
       'xat-': [
         xat_unreadDead,
@@ -84,7 +84,7 @@ var Favicon = {
         xat_unreadSFW,
         xat_unreadSFWY,
         xat_unreadNSFW,
-        xat_unreadNSFWY,
+        xat_unreadNSFWY
       ],
       Mayhem: [
         Mayhem_unreadDead,
@@ -92,7 +92,7 @@ var Favicon = {
         Mayhem_unreadSFW,
         Mayhem_unreadSFWY,
         Mayhem_unreadNSFW,
-        Mayhem_unreadNSFWY,
+        Mayhem_unreadNSFWY
       ],
       '4chanJS': [
         fourChanJS_unreadDead,
@@ -100,7 +100,7 @@ var Favicon = {
         fourChanJS_unreadSFW,
         fourChanJS_unreadSFWY,
         fourChanJS_unreadNSFW,
-        fourChanJS_unreadNSFWY,
+        fourChanJS_unreadNSFWY
       ],
       Original: [
         Original_unreadDead,
@@ -108,7 +108,7 @@ var Favicon = {
         Original_unreadSFW,
         Original_unreadSFWY,
         Original_unreadNSFW,
-        Original_unreadNSFWY,
+        Original_unreadNSFWY
       ],
       'Metro': [
         Metro_unreadDead,
@@ -116,7 +116,7 @@ var Favicon = {
         Metro_unreadSFW,
         Metro_unreadSFWY,
         Metro_unreadNSFW,
-        Metro_unreadNSFWY,
+        Metro_unreadNSFWY
       ]
     };
     items = $.getOwn(items, Conf.favicon);
@@ -145,6 +145,6 @@ var Favicon = {
   SFW:  '//s.4cdn.org/image/favicon-ws.ico',
   NSFW: '//s.4cdn.org/image/favicon.ico',
   dead: `data:image/gif;base64,${dead}`,
-  logo: `data:image/png;base64,${empty}`,
+  logo: `data:image/png;base64,${empty}`
 };
 export default Favicon;

@@ -81,7 +81,7 @@ var Index = {
     // Header refresh button
     this.button = $.el('a', {
       title: 'Refresh',
-      href: 'javascript:;',
+      href: 'javascript:;'
     });
     Icon.set(this.button, 'refresh', 'Refresh')
     $.on(this.button, 'click', () => Index.update());

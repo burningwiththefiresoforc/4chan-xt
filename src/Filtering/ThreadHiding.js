@@ -166,7 +166,7 @@ var ThreadHiding = {
   },
 
   makeButton(thread, type) {
-    const span = $.el('span', {className: 'stub-icon',});
+    const span = $.el('span', {className: 'stub-icon'});
     const a = $.el('a', {
       className: `${type}-post-button ${type}-thread-button`,
       href:      'javascript:;'

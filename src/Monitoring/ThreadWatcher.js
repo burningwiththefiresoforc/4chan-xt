@@ -36,7 +36,7 @@ var ThreadWatcher = {
     let sc = $.el('a', {
       id:    'watcher-link',
       title: 'Thread Watcher',
-      href:  'javascript:;',
+      href:  'javascript:;'
     });
     this.shortcut = sc;
     Icon.set(this.shortcut, 'eye', 'Watcher');
@@ -815,19 +815,19 @@ var ThreadWatcher = {
         {
           text: 'Open unread dead threads',
           cb: ThreadWatcher.cb.openDeads,
-          open: toggleDisabledDead,
+          open: toggleDisabledDead
         },
         // `Prune all dead threads` entry
         {
           text: 'Prune all dead threads',
           cb: ThreadWatcher.cb.pruneDeads,
-          open: toggleDisabledDead,
+          open: toggleDisabledDead
         },
         // `Prune read dead threads` entry
         {
           text: 'Prune read dead threads',
           cb: ThreadWatcher.cb.pruneReadDeads,
-          open: toggleDisabledDead,
+          open: toggleDisabledDead
         },
         // `Dismiss posts quoting you` entry
         {
@@ -838,7 +838,7 @@ var ThreadWatcher = {
             this.el.classList.toggle('disabled', !$.hasClass(ThreadWatcher.shortcut, 'replies-quoting-you'));
             return true;
           }
-        },
+        }
       ];
 
       for (var {text, title, cb, open} of entries) {

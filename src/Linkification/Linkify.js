@@ -177,7 +177,7 @@ const Linkify = {
       className: 'linkify',
       rel:       'noreferrer noopener',
       target:    '_blank',
-      href:      text,
+      href:      text
     };
 
     const isMagnet = /^magnet:/i.test(text);

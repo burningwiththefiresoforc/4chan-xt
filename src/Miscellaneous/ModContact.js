@@ -35,7 +35,7 @@ const ModContact = {
     Mod: () => ({innerHTML: " <a href=\"https://www.4chan-x.net/4chan-irc.html\" target=\"_blank\">IRC</a>"}),
     Manager: () => ModContact.specific.Mod(),
     Developer: () => ({innerHTML: " <a href=\"https://github.com/4chan\" target=\"_blank\">github</a>"}),
-    Admin: () => ({innerHTML: " <a href=\"https://x.com/hiroyuki_ni\" target=\"_blank\">twitter</a>"}),
+    Admin: () => ({innerHTML: " <a href=\"https://x.com/hiroyuki_ni\" target=\"_blank\">twitter</a>"})
   },
 
   moveNote: {}

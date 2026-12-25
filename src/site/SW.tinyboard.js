@@ -98,7 +98,7 @@ const SWTinyboard = {
     catalogJSON({siteID, boardID}) {
       const root = rootOrEmptyFor({siteID});
       return root && `${root}${boardID}/catalog.json`;
-    },
+    }
   },
 
   selectors: {
@@ -283,6 +283,6 @@ $\
 
   isLinkified: (link) => /\bnofollow\b/.test(link.rel),
 
-  catalogPin: (threadRoot) => threadRoot.dataset.sticky = 'true',
+  catalogPin: (threadRoot) => threadRoot.dataset.sticky = 'true'
 };
 export default SWTinyboard;

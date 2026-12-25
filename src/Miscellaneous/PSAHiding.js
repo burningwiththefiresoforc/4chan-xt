@@ -40,7 +40,7 @@ var PSAHiding = {
       title:       'Mark announcement as read and hide.',
       className:   'hide-announcement-button',
       href:        'javascript:;',
-      textContent: '➖︎',
+      textContent: '➖︎'
     });
 
     PSAHiding.btn = btn;

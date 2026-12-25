@@ -48,7 +48,7 @@ const KEYS = {
   186: 'Semicolon',
   188: 'Comma',
   190: 'Period',
-  191: 'Slash',
+  191: 'Slash'
 };
 
 var Keybinds = {
@@ -76,7 +76,7 @@ var Keybinds = {
       [Conf['Code tags']]: 'code',
       [Conf['Eqn tags']]: 'eqn',
       [Conf['Math tags']]: 'math',
-      [Conf['SJIS tags']]: 'sjis',
+      [Conf['SJIS tags']]: 'sjis'
     }[key];
     const mode = {
       [Conf['Paged mode']]: 'paged',
@@ -281,7 +281,7 @@ var Keybinds = {
         code: 'code_tags',
         math: 'math_tags',
         eqn: 'math_tags',
-        sjis: 'sjis_tags',
+        sjis: 'sjis_tags'
       };
       const supported = !!config[TAGS[tag]];
       if (!supported) new Notice('warning', `[${tag}] tags are not supported on /${g.BOARD}/.`, 20);
