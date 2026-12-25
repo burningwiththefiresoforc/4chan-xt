@@ -6,7 +6,7 @@ import Main from '../main/Main';
 import Favicon from '../Monitoring/Favicon';
 import $$ from '../platform/$$';
 import CrossOrigin from '../platform/CrossOrigin';
-import Captcha from './Captcha';
+import CaptchaT from './Captcha.t';
 import meta from '../../package.json';
 import Header from '../General/Header';
 import { Conf, E, d, doc, g } from '../globals/globals';
@@ -174,7 +174,7 @@ var QR = {
   },
 
   initReady() {
-    QR.captcha = Captcha.t;
+    QR.captcha = CaptchaT;
     QR.postingIsEnabled = true;
 
     const {config} = g.BOARD;
@@ -953,7 +953,7 @@ var QR = {
         } else {
           delete QR.req;
           post.unlock();
-          QR.cooldown.auto = !!Captcha.cache.getCount();
+          QR.cooldown.auto = false
           QR.status();
         }
       });

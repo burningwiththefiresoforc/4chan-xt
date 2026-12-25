@@ -2,7 +2,6 @@ import Redirect from "../Archive/Redirect";
 import $ from "../platform/$";
 import ReportPage from './Report/ArchiveReport.html';
 import CSS from "../css/CSS";
-import Captcha from "../Posting/Captcha";
 import { Conf, d, doc, g } from "../globals/globals";
 
 /*
