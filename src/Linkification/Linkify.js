@@ -161,7 +161,7 @@ const Linkify = {
     }
 
     // Make our link 'valid' if it is formatted incorrectly.
-    if (!/((mailto|magnet):|.+:\/\/)/.test(text)) text = text.includes('@') ? 'mailto:' : 'http://' + text;
+    if (!/((mailto|magnet):|.+:\/\/)/.test(text)) text = (text.includes('@') ? 'mailto:' : 'http://') + text;
 
     // Decode percent-encoded characters in domain so that they behave consistently across browsers.
     if (encodedDomain = text.match(/^(https?:\/\/[^/]*%[0-9a-f]{2})(.*)$/i)) {
