@@ -556,27 +556,22 @@ var ThreadWatcher = {
       className: 'watcher-link'
     });
 
-    if (Conf['Show Page'] && (data.page != null)) {
-      let page = $.el('span', {
+    if (Conf['Show Page'] && (data.page != null))
+      $.add(link, $.el('span', {
         textContent: `[${data.page}]`,
         className: 'watcher-page'
-      });
-      $.add(link, page);
-    }
+      }));
 
-    if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count'] && (data.unread != null)) {
-      const count = $.el('span', {
+    if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count'] && (data.unread != null))
+      $.add(link, $.el('span', {
         textContent: `(${data.unread})`,
         className: 'watcher-unread'
-      });
-      $.add(link, count);
-    }
+      }));
 
-    const title = $.el('span', {
+    $.add(link, $.el('span', {
       textContent: excerpt,
       className: 'watcher-title'
-    });
-    $.add(link, title);
+    }));
 
     const div = $.el('div');
     const fullID = `${boardID}.${threadID}`;
@@ -779,65 +774,50 @@ var ThreadWatcher = {
     },
 
     addMenuEntries() {
-      const toggleDisabledDead = function () {
-        this.el.classList.toggle('disabled', !$('.dead-thread', ThreadWatcher.list));
+      const enabledWhen = (test) => function () {
+        this.el.classList.toggle('disabled', !test());
         return true;
       };
 
+      const toggleDisabledDead = enabledWhen(() => $('.dead-thread', ThreadWatcher.list));
+      const hasThreads = enabledWhen(() => ThreadWatcher.list.firstElementChild);
+
       const entries = [
-        // `Open all` entry
         {
           text: 'Open all threads',
           cb: ThreadWatcher.cb.openAll,
-          open() {
-            this.el.classList.toggle('disabled', !ThreadWatcher.list.firstElementChild);
-            return true;
-          }
+          open: hasThreads
         },
         {
           text: 'Clear all threads',
           cb: ThreadWatcher.cb.clear,
-          open() {
-            this.el.classList.toggle('disabled', !ThreadWatcher.list.firstElementChild);
-            return true;
-          }
+          open: hasThreads
         },
-        // `Open Unread` entry
         {
           text: 'Open unread threads',
           cb: ThreadWatcher.cb.openUnread,
-          open() {
-            this.el.classList.toggle('disabled', !$('.replies-unread', ThreadWatcher.list));
-            return true;
-          }
+          open: enabledWhen(() => $('.replies-unread', ThreadWatcher.list))
         },
-        // `Open unread dead threads` entry
         {
           text: 'Open unread dead threads',
           cb: ThreadWatcher.cb.openDeads,
           open: toggleDisabledDead
         },
-        // `Prune all dead threads` entry
         {
           text: 'Prune all dead threads',
           cb: ThreadWatcher.cb.pruneDeads,
           open: toggleDisabledDead
         },
-        // `Prune read dead threads` entry
         {
           text: 'Prune read dead threads',
           cb: ThreadWatcher.cb.pruneReadDeads,
           open: toggleDisabledDead
         },
-        // `Dismiss posts quoting you` entry
         {
           text: 'Dismiss posts quoting you',
           title: 'Unhighlight the thread watcher icon and threads until there are new replies quoting you.',
           cb: ThreadWatcher.cb.dismiss,
-          open() {
-            this.el.classList.toggle('disabled', !$.hasClass(ThreadWatcher.shortcut, 'replies-quoting-you'));
-            return true;
-          }
+          open: enabledWhen(() => $.hasClass(ThreadWatcher.shortcut, 'replies-quoting-you'))
         }
       ];
 
