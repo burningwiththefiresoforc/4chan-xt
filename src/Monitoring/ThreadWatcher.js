@@ -112,7 +112,7 @@ function onWatcherIndexUpdate(e) {
   const siteID  = g.SITE.ID;
   const boardID = g.BOARD.ID;
   let nKilled = 0;
-  for (var threadID in watchedDB.data[siteID].boards[boardID]) {
+  for (var threadID in watchedDB.data[siteID]?.boards[boardID]) {
     // Don't prune threads that have yet to appear in index.
     var data = watchedDB.data[siteID].boards[boardID][threadID];
     if (!data?.isDead && !e.detail.threads.includes(`${boardID}.${threadID}`)) {
@@ -274,6 +274,7 @@ function parseWatchedBoard(board, url) {
     }
   } catch (error) {
     for (thread of board) fetchThreadStatus(thread);
+    return;
   }
   for (thread of board) {
     var {threadID, data} = thread;
@@ -319,7 +320,10 @@ function parseThreadStatus(thread, isArchiveURL) {
       return;
     }
 
-    if ((last === data.last) && (isDead === data.isDead) && (isArchived === data.isArchived)) return;
+    if ((last === data.last) && (isDead === data.isDead) && (isArchived === data.isArchived)) {
+      if (newData) ThreadWatcher.update(siteID, boardID, threadID, {...newData, replies});
+      return;
+    }
 
     const lastReadPost = watcherReadDB.get({siteID, boardID, threadID, defaultValue: 0});
     let unread = data.unread || 0;
@@ -819,10 +823,7 @@ var ThreadWatcher = {
   set404(boardID, threadID, cb) {
     let data = watchedDB?.get({boardID, threadID});
     if (!data) return cb();
-    if (Conf['Auto Prune']) {
-      watchedDB.delete({boardID, threadID});
-      return cb();
-    }
+        if (Conf['Auto Prune']) return watchedDB.delete({boardID, threadID}, cb);
     if (data.isDead && data.isArchived == null && data.page == null && data.lastPage == null && data.unread == null && data.quotingYou == null) return cb();
     watchedDB.extend({boardID, threadID, val: {isDead: true, isArchived: undefined, page: undefined, lastPage: undefined, unread: undefined, quotingYou: undefined}}, cb);
   },
