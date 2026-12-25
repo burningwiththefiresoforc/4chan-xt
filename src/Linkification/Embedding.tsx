@@ -347,11 +347,8 @@ const Embedding = {
           loop:     ImageHost.test(a.dataset.href.split('/')[2])
         });
         $.on(el, 'loadedmetadata', () => {
-          if ((el.videoHeight === 0) && el.parentNode) {
-            $.replace(el, Embedding.types.audio.el(a));
-          } else {
-            el.hidden = false;
-          }
+          if ((el.videoHeight === 0) && el.parentNode) $.replace(el, Embedding.types.audio.el(a));
+          else el.hidden = false;
         });
         return el;
       }

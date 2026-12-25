@@ -68,11 +68,8 @@ const Linkify = {
              if ((saved.nodeName === 'BR') || ((saved.parentElement.nodeName === 'P') && !saved.previousSibling)) {
                let part1 = word.match(/(https?:\/\/)?([a-z\d-]+\.)*[a-z\d-]+$/i);
                let part2 = snapshot.snapshotItem(i)?.data?.match(/^(\.[a-z\d-]+)*\//i);
-               if (part1 && part2 && ((part1[0] + part2[0]).search(Linkify.regString) === 0)) {
-                 continue; // link deliberately split
-               } else {
-                 break;
-               }
+               if (part1 && part2 && ((part1[0] + part2[0]).search(Linkify.regString) === 0)) continue; // link deliberately split
+               else break;
              }
              if ((saved.parentElement.nodeName === "A") && !Linkify.regString.test(word)) break;
              endNode = saved;
