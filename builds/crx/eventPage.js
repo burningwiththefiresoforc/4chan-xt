@@ -248,7 +248,7 @@ var handlers = {
             func: PageContextFunctions[request.fn],
             args: request.data ? [request.data] : [],
             target: { tabId: sender.tab.id },
-            world: 'MAIN',
+            world: 'MAIN'
         });
         return results[0].result;
     }

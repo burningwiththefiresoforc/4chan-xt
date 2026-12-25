@@ -2441,7 +2441,7 @@ div.boardTitle {
                   true,
                   'Mark your posts and replies to them on the scroll bar. Relies on the "Highlight Posts Quoting You" and ' +
                       '"Highlight Own Posts" settings'
-              ],
+              ]
           },
           'Linkification': {
               'Linkify': [
@@ -2483,7 +2483,7 @@ div.boardTitle {
                   false,
                   'Embed content in a frame that remains in place when the page is scrolled.',
                   2
-              ],
+              ]
           },
           'Filtering': {
               'Anonymize': [
@@ -2542,7 +2542,7 @@ div.boardTitle {
               'Filter Reason': [
                   true,
                   'Show the reason the post was hidden in the stub. If disabled, you can hover over the stub to see the reason.'
-              ],
+              ]
           },
           'Images and Videos': {
               'Image Expansion': [
@@ -2652,7 +2652,7 @@ div.boardTitle {
               'Enable sound posts': [
                   true,
                   'Enable loading audio from [sound=] file names. This audio is fetched from third parties.'
-              ],
+              ]
           },
           'Menu': {
               'Menu': [
@@ -2860,7 +2860,7 @@ div.boardTitle {
                   false,
                   'Submit the post immediately when the captcha is completed.',
                   1
-              ],
+              ]
           },
           'Quote Links': {
               'Quote Backlinks': [
@@ -3462,7 +3462,7 @@ current-archive-text:"Archive"]
       fxtUrl: 'https://api.fxtwitter.com',
       fxtMaxReplies: 5,
       beepSource: '',
-      beepVolume: 1,
+      beepVolume: 1
   };
 
   const PageReady = {
@@ -6253,7 +6253,7 @@ current-archive-text:"Archive"]
                   ferongr_unreadSFW,
                   ferongr_unreadSFWY,
                   ferongr_unreadNSFW,
-                  ferongr_unreadNSFWY,
+                  ferongr_unreadNSFWY
               ],
               'xat-': [
                   xat_unreadDead,
@@ -6261,7 +6261,7 @@ current-archive-text:"Archive"]
                   xat_unreadSFW,
                   xat_unreadSFWY,
                   xat_unreadNSFW,
-                  xat_unreadNSFWY,
+                  xat_unreadNSFWY
               ],
               Mayhem: [
                   Mayhem_unreadDead,
@@ -6269,7 +6269,7 @@ current-archive-text:"Archive"]
                   Mayhem_unreadSFW,
                   Mayhem_unreadSFWY,
                   Mayhem_unreadNSFW,
-                  Mayhem_unreadNSFWY,
+                  Mayhem_unreadNSFWY
               ],
               '4chanJS': [
                   fourChanJS_unreadDead,
@@ -6277,7 +6277,7 @@ current-archive-text:"Archive"]
                   fourChanJS_unreadSFW,
                   fourChanJS_unreadSFWY,
                   fourChanJS_unreadNSFW,
-                  fourChanJS_unreadNSFWY,
+                  fourChanJS_unreadNSFWY
               ],
               Original: [
                   Original_unreadDead,
@@ -6285,7 +6285,7 @@ current-archive-text:"Archive"]
                   Original_unreadSFW,
                   Original_unreadSFWY,
                   Original_unreadNSFW,
-                  Original_unreadNSFWY,
+                  Original_unreadNSFWY
               ],
               'Metro': [
                   Metro_unreadDead,
@@ -6293,7 +6293,7 @@ current-archive-text:"Archive"]
                   Metro_unreadSFW,
                   Metro_unreadSFWY,
                   Metro_unreadNSFW,
-                  Metro_unreadNSFWY,
+                  Metro_unreadNSFWY
               ]
           };
           items = $.getOwn(items, Conf.favicon);
@@ -6319,7 +6319,7 @@ current-archive-text:"Archive"]
       SFW: '//s.4cdn.org/image/favicon-ws.ico',
       NSFW: '//s.4cdn.org/image/favicon.ico',
       dead: `data:image/gif;base64,${dead}`,
-      logo: `data:image/png;base64,${empty}`,
+      logo: `data:image/png;base64,${empty}`
   };
 
   var Unread = {
@@ -7438,7 +7438,7 @@ current-archive-text:"Archive"]
           let sc = $.el('a', {
               id: 'watcher-link',
               title: 'Thread Watcher',
-              href: 'javascript:;',
+              href: 'javascript:;'
           });
           this.shortcut = sc;
           Icon.set(this.shortcut, 'eye', 'Watcher');
@@ -8224,19 +8224,19 @@ current-archive-text:"Archive"]
                   {
                       text: 'Open unread dead threads',
                       cb: ThreadWatcher.cb.openDeads,
-                      open: toggleDisabledDead,
+                      open: toggleDisabledDead
                   },
                   // `Prune all dead threads` entry
                   {
                       text: 'Prune all dead threads',
                       cb: ThreadWatcher.cb.pruneDeads,
-                      open: toggleDisabledDead,
+                      open: toggleDisabledDead
                   },
                   // `Prune read dead threads` entry
                   {
                       text: 'Prune read dead threads',
                       cb: ThreadWatcher.cb.pruneReadDeads,
-                      open: toggleDisabledDead,
+                      open: toggleDisabledDead
                   },
                   // `Dismiss posts quoting you` entry
                   {
@@ -8247,7 +8247,7 @@ current-archive-text:"Archive"]
                           this.el.classList.toggle('disabled', !$.hasClass(ThreadWatcher.shortcut, 'replies-quoting-you'));
                           return true;
                       }
-                  },
+                  }
               ];
               for (var { text, title, cb, open } of entries) {
                   var entry = {
@@ -9098,7 +9098,7 @@ current-archive-text:"Archive"]
           // Header refresh button
           this.button = $.el('a', {
               title: 'Refresh',
-              href: 'javascript:;',
+              href: 'javascript:;'
           });
           Icon.set(this.button, 'refresh', 'Refresh');
           $.on(this.button, 'click', () => Index.update());
@@ -10227,7 +10227,7 @@ current-archive-text:"Archive"]
           }
       },
       makeButton(thread, type) {
-          const span = $.el('span', { className: 'stub-icon', });
+          const span = $.el('span', { className: 'stub-icon' });
           const a = $.el('a', {
               className: `${type}-post-button ${type}-thread-button`,
               href: 'javascript:;'
@@ -14678,7 +14678,7 @@ svg.icon {
           this.delay = Conf['Slide Delay'];
           const el = $.el('a', {
               href: 'javascript:;',
-              title: 'Gallery',
+              title: 'Gallery'
           });
           Icon.set(el, 'image', 'Gallery');
           $.on(el, 'click', this.cb.toggle);
@@ -14959,7 +14959,7 @@ svg.icon {
                   [Conf.Slideshow, Gallery.cb.toggleSlideshow],
                   [Conf['Rotate image anticlockwise'], Gallery.cb.rotateLeft],
                   [Conf['Rotate image clockwise'], Gallery.cb.rotateRight],
-                  [Conf['Download Gallery Image'], Gallery.cb.download],
+                  [Conf['Download Gallery Image'], Gallery.cb.download]
               ]);
               const cb = HANDLERS.get(key);
               if (!cb)
@@ -15293,7 +15293,7 @@ svg.icon {
               className: 'linkify',
               rel: 'noreferrer noopener',
               target: '_blank',
-              href: text,
+              href: text
           };
           const isMagnet = /^magnet:/i.test(text);
           if (isMagnet && Conf['Magnet Titles']) {
@@ -16649,7 +16649,7 @@ svg.icon {
       getThread() {
           return {
               boardID: g.BOARD.ID,
-              threadID: QR.posts[0].thread === 'new' ? '0' : '' + QR.posts[0].thread,
+              threadID: QR.posts[0].thread === 'new' ? '0' : '' + QR.posts[0].thread
           };
       },
       setup(focus) {
@@ -16772,7 +16772,7 @@ svg.icon {
           },
           updateCount() { $.event('CaptchaCount', this.captchas.length); }
       },
-      t: CaptchaT,
+      t: CaptchaT
   };
 
   const FIELDS = ['thread', 'name', 'email', 'sub', 'com', 'filename', 'flag'];
@@ -18663,7 +18663,7 @@ svg.icon {
       186: 'Semicolon',
       188: 'Comma',
       190: 'Period',
-      191: 'Slash',
+      191: 'Slash'
   };
   var Keybinds = {
       init() {
@@ -18690,7 +18690,7 @@ svg.icon {
               [Conf['Code tags']]: 'code',
               [Conf['Eqn tags']]: 'eqn',
               [Conf['Math tags']]: 'math',
-              [Conf['SJIS tags']]: 'sjis',
+              [Conf['SJIS tags']]: 'sjis'
           }[key];
           const mode = {
               [Conf['Paged mode']]: 'paged',
@@ -18911,7 +18911,7 @@ svg.icon {
                   code: 'code_tags',
                   math: 'math_tags',
                   eqn: 'math_tags',
-                  sjis: 'sjis_tags',
+                  sjis: 'sjis_tags'
               };
               const supported = !!config[TAGS[tag]];
               if (!supported)
@@ -19821,7 +19821,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           const el = $.el('a', {
               href: 'javascript:;',
               title: 'Prefetch Images',
-              className: 'disabled',
+              className: 'disabled'
           });
           Icon.set(el, 'bolt', 'Prefetch');
           $.on(el, 'click', this.toggle);
@@ -20620,7 +20620,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           Mod: () => ({ innerHTML: " <a href=\"https://www.4chan-x.net/4chan-irc.html\" target=\"_blank\">IRC</a>" }),
           Manager: () => ModContact.specific.Mod(),
           Developer: () => ({ innerHTML: " <a href=\"https://github.com/4chan\" target=\"_blank\">github</a>" }),
-          Admin: () => ({ innerHTML: " <a href=\"https://x.com/hiroyuki_ni\" target=\"_blank\">twitter</a>" }),
+          Admin: () => ({ innerHTML: " <a href=\"https://x.com/hiroyuki_ni\" target=\"_blank\">twitter</a>" })
       },
       moveNote: {}
   };
@@ -20763,7 +20763,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               title: 'Mark announcement as read and hide.',
               className: 'hide-announcement-button',
               href: 'javascript:;',
-              textContent: '➖︎',
+              textContent: '➖︎'
           });
           PSAHiding.btn = btn;
           Icon.set(btn, 'squareMinus');
@@ -20844,7 +20844,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           ThreadLinks.process(this.nodes.reply);
       },
       catalogNode() { ThreadLinks.process(this.nodes.thumb.parentNode); },
-      process: (link) => link.target = '_blank',
+      process: (link) => link.target = '_blank'
   };
 
   const Tinyboard = {
@@ -21385,9 +21385,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           if (!['index', 'thread'].includes(g.VIEW) || !Conf['Resurrect Quotes'])
               return;
           $.addClass(doc, 'resurrect-quotes');
-          if (Conf['Comment Expansion']) {
+          if (Conf['Comment Expansion'])
               ExpandComment.callbacks.push(this.node);
-          }
           Callbacks.Post.push({
               name: 'Resurrect Quotes',
               cb: this.node
@@ -22343,7 +22342,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           catalogJSON({ siteID, boardID }) {
               const root = rootOrEmptyFor({ siteID });
               return root && `${root}${boardID}/catalog.json`;
-          },
+          }
       },
       selectors: {
           board: 'form[name="postcontrols"]',
@@ -22519,7 +22518,7 @@ $\
       // Detect old Tinyboard image expansion that changes src attribute on thumbnail.
       isThumbExpanded: (file) => $.hasClass(file.thumb.parentNode, 'expanded') || (file.thumb.parentNode.dataset.expanded === 'true'),
       isLinkified: (link) => /\bnofollow\b/.test(link.rel),
-      catalogPin: (threadRoot) => threadRoot.dataset.sticky = 'true',
+      catalogPin: (threadRoot) => threadRoot.dataset.sticky = 'true'
   };
 
   const SW = { tinyboard: SWTinyboard, yotsuba: SWYotsuba };
@@ -22527,7 +22526,7 @@ $\
   var Site = {
       defaultProperties: {
           '4chan.org': { software: 'yotsuba' },
-          '4cdn.org': { canonical: '4chan.org' },
+          '4cdn.org': { canonical: '4chan.org' }
       },
       init(cb) {
           $.extend(Conf.siteProperties, Site.defaultProperties);
@@ -23298,7 +23297,7 @@ User agent: ${navigator.userAgent}\
           ['Reply Pruning', ReplyPruning],
           ['Mod Contact Links', ModContact],
           ['Restore deleted posts from archive', RestoreDeletedFromArchive],
-          ['Mark posts on scroll bar', ScrollMarkers],
+          ['Mark posts on scroll bar', ScrollMarkers]
       ]
   };
   $.ready(() => Main.init());
