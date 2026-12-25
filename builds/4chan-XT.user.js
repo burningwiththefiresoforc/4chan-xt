@@ -4068,8 +4068,7 @@ current-archive-text:"Archive"]
       };
       const barHeight = Header.bar.getBoundingClientRect().height;
       [o.topBorder, o.bottomBorder] = Conf['Header auto-hide'] || !Conf['Fixed Header']
-          ? [0, 0] : Conf['Bottom Header']
-          ? [0, barHeight] : [barHeight, 0];
+          ? [0, 0] : Conf['Bottom Header'] ? [0, barHeight] : [barHeight, 0];
       if (isTouching) {
           o.identifier = e.identifier;
           o.move = touchmove.bind(o);
@@ -4168,9 +4167,8 @@ current-archive-text:"Archive"]
       $.on(root, 'mousemove', o.hover);
       // Workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=674955
       // Appears to be intended behavior in firefox
-      o.workaround = (e) => { if (!root.contains(e.target)) {
-          o.hoverend(e);
-      } };
+      o.workaround = (e) => { if (!root.contains(e.target))
+          o.hoverend(e); };
       $.on(doc, 'mousemove', o.workaround);
   };
   hoverstart.padding = 25;
@@ -8154,25 +8152,20 @@ current-archive-text:"Archive"]
               title: excerpt,
               className: 'watcher-link'
           });
-          if (Conf['Show Page'] && (data.page != null)) {
-              let page = $.el('span', {
+          if (Conf['Show Page'] && (data.page != null))
+              $.add(link, $.el('span', {
                   textContent: `[${data.page}]`,
                   className: 'watcher-page'
-              });
-              $.add(link, page);
-          }
-          if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count'] && (data.unread != null)) {
-              const count = $.el('span', {
+              }));
+          if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count'] && (data.unread != null))
+              $.add(link, $.el('span', {
                   textContent: `(${data.unread})`,
                   className: 'watcher-unread'
-              });
-              $.add(link, count);
-          }
-          const title = $.el('span', {
+              }));
+          $.add(link, $.el('span', {
               textContent: excerpt,
               className: 'watcher-title'
-          });
-          $.add(link, title);
+          }));
           const div = $.el('div');
           const fullID = `${boardID}.${threadID}`;
           div.dataset.fullID = fullID;
@@ -8376,64 +8369,48 @@ current-archive-text:"Archive"]
               $.on(entryEl, 'click', () => ThreadWatcher.toggle(g.threads.get(`${g.BOARD}.${g.THREADID}`), true));
           },
           addMenuEntries() {
-              const toggleDisabledDead = function () {
-                  this.el.classList.toggle('disabled', !$('.dead-thread', ThreadWatcher.list));
+              const enabledWhen = (test) => function () {
+                  this.el.classList.toggle('disabled', !test());
                   return true;
               };
+              const toggleDisabledDead = enabledWhen(() => $('.dead-thread', ThreadWatcher.list));
+              const hasThreads = enabledWhen(() => ThreadWatcher.list.firstElementChild);
               const entries = [
-                  // `Open all` entry
                   {
                       text: 'Open all threads',
                       cb: ThreadWatcher.cb.openAll,
-                      open() {
-                          this.el.classList.toggle('disabled', !ThreadWatcher.list.firstElementChild);
-                          return true;
-                      }
+                      open: hasThreads
                   },
                   {
                       text: 'Clear all threads',
                       cb: ThreadWatcher.cb.clear,
-                      open() {
-                          this.el.classList.toggle('disabled', !ThreadWatcher.list.firstElementChild);
-                          return true;
-                      }
+                      open: hasThreads
                   },
-                  // `Open Unread` entry
                   {
                       text: 'Open unread threads',
                       cb: ThreadWatcher.cb.openUnread,
-                      open() {
-                          this.el.classList.toggle('disabled', !$('.replies-unread', ThreadWatcher.list));
-                          return true;
-                      }
+                      open: enabledWhen(() => $('.replies-unread', ThreadWatcher.list))
                   },
-                  // `Open unread dead threads` entry
                   {
                       text: 'Open unread dead threads',
                       cb: ThreadWatcher.cb.openDeads,
                       open: toggleDisabledDead
                   },
-                  // `Prune all dead threads` entry
                   {
                       text: 'Prune all dead threads',
                       cb: ThreadWatcher.cb.pruneDeads,
                       open: toggleDisabledDead
                   },
-                  // `Prune read dead threads` entry
                   {
                       text: 'Prune read dead threads',
                       cb: ThreadWatcher.cb.pruneReadDeads,
                       open: toggleDisabledDead
                   },
-                  // `Dismiss posts quoting you` entry
                   {
                       text: 'Dismiss posts quoting you',
                       title: 'Unhighlight the thread watcher icon and threads until there are new replies quoting you.',
                       cb: ThreadWatcher.cb.dismiss,
-                      open() {
-                          this.el.classList.toggle('disabled', !$.hasClass(ThreadWatcher.shortcut, 'replies-quoting-you'));
-                          return true;
-                      }
+                      open: enabledWhen(() => $.hasClass(ThreadWatcher.shortcut, 'replies-quoting-you'))
                   }
               ];
               for (var { text, title, cb, open } of entries) {
@@ -16976,7 +16953,7 @@ svg.icon {
     fileRM: '#qr-filerm', urlButton: '#url-button', customCooldown: '#custom-cooldown-button',
     dumpButton: '#dump-button', status: '[type=submit]', fileInput: '[type=file]', splitPost: '#split-post',
   };
-  const NODE_ICONS = {
+  const ICONS = {
     oekakiButton: 'pencil', urlButton: 'link', customCooldown: 'clock', randomizeButton: 'shuffle',
     compress: 'shrink', view: 'eye', restoreNameButton: 'undo', splitPost: 'scissors',
     fileRM: 'xmark', close: 'xmark', dumpButton: 'squarePlus', addPost: 'plus',
@@ -17612,7 +17589,7 @@ svg.icon {
       // Create a custom event when the QR dialog is first initialized.
       // Use it to extend the QR's functionalities, or for XTRM RICE.
       $.event('QRDialogCreation', null, dialog);
-      for (const [name, icon] of Object.entries(NODE_ICONS))
+      for (const [name, icon] of Object.entries(ICONS))
         Icon.set(nodes[name], icon);
     },
     flags() {
@@ -18342,7 +18319,7 @@ svg.icon {
         this.spoiler = e.target.checked;
         if (this === QR.selected)
           QR.nodes.spoiler.checked = this.spoiler;
-        return this.preventAutoPost();
+        this.preventAutoPost();
       });
       for (var label of $$('label', el))
         $.on(label, 'click', e => e.stopPropagation());
@@ -18600,11 +18577,10 @@ svg.icon {
         this.originalName = file.name;
         this.file = await this.validateFile(file);
         this.originalName = file.name;
-        if (Conf['Randomize Filename'] && !this.file.name.toLowerCase().includes('[sound=')) {
+        if (Conf['Randomize Filename'] && !this.file.name.toLowerCase().includes('[sound='))
           this.randomizeName(false);
-        } else {
+        else
           this.filename = this.file.name;
-        }
         this.filesize = $.bytesToString(this.file.size);
         $.addClass(this.nodes.el, 'has-file', 'has-' + this.file.type.split('/')[0]);
         QR.captcha.moreNeeded();
