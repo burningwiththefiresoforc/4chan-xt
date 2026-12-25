@@ -2,7 +2,6 @@ import Redirect from "../Archive/Redirect";
 import Report from "../Miscellaneous/Report";
 import $ from "../platform/$";
 import $$ from "../platform/$$";
-import Captcha from "../Posting/Captcha";
 import PostSuccessful from "../Posting/PostSuccessful";
 import ImageHost from "../Images/ImageHost";
 import { g, Conf, d, doc } from "../globals/globals";
