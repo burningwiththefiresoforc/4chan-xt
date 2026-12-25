@@ -7387,8 +7387,7 @@ current-archive-text:"Archive"]
           });
           let hr = UnreadIndex.hr[thread.fullID];
           if (firstUnread && (repliesRead || ((lastReadPost === thread.OP.ID) && (!$(g.SITE.selectors.summary, thread.nodes.root) || thread.ID in ExpandThread.statuses)))) {
-              if (!hr)
-                  hr = UnreadIndex.hr[thread.fullID] = $.el('hr', { className: 'unread-line' });
+              hr ?? (hr = UnreadIndex.hr[thread.fullID] = $.el('hr', { className: 'unread-line' }));
               $.before(firstUnread.nodes.root, hr);
           }
           else {
@@ -15579,6 +15578,40 @@ svg.icon {
     return el;
   }
 
+  const iframe = (src) => {
+    const el = $.el('iframe', { src });
+    el.setAttribute('allowfullscreen', 'true');
+    return el;
+  };
+  const titleFrom = (api) => ({ api, text: (_) => _.title });
+  const TYPES = {
+    gd: [''],
+    fc: [''],
+  };
+  const KD = (path) => `https://kastden.org/_loopvid_media/${path}`;
+  const WB = (url) => `https://web.archive.org/web/2/${url}`;
+  // list from src/common.py at http://loopvid.appspot.com/source.html
+  const BUILDERS = {
+    kd: base => [`https://kastden.org/loopvid/${base}`],
+    lv: base => [`https://lv.kastden.org/${base}`],
+    gd: base => [`https://docs.google.com/uc?export=download&id=${base}`],
+    gh: base => [`https://googledrive.com/host/${base}`],
+    db: base => [`https://dl.dropboxusercontent.com/u/${base}`],
+    dx: base => [`https://dl.dropboxusercontent.com/${base}`],
+    ig: base => [`https://i.imgur.com/${base}`],
+    ko: base => [`https://kordy.kastden.org/loopvid/${base}`],
+    ic: base => [`https://media.8ch.net/file_store/${base}`],
+    nn: base => [KD(`nn/${base}`)],
+    ky: base => [KD(`ky/${base}`)],
+    m2: base => [KD(`m2/${base}`)],
+    pf: base => [KD(`pf/${base}`), WB(`http://a.pomf.se/${base}`)],
+    mf: base => [KD(`mf/${base}`), WB(`https://d.maxfile.ro/${base}`)],
+    pc: base => [KD(`pc/${base}`), WB(`http://a.pomf.cat/${base}`)],
+    pi: base => [KD(`pi/${base}`), WB(`https://u.pomf.is/${base}`)],
+    ni: base => [KD(`ni/${base}`), WB(`https://u.nya.is/${base}`)],
+    mm: base => [KD(`mm/${base}`), WB(`https://my.mixtape.moe/${base}`)],
+    fc: base => [`//${ImageHost.host()}/${base}.webm`],
+  };
   const Embedding = {
     init() {
       if (!['index', 'thread', 'archive'].includes(g.VIEW) || !Conf.Linkify || (!Conf.Embedding && !Conf['Link Title'] && !Conf['Cover Preview']))
@@ -15832,7 +15865,7 @@ svg.icon {
         regExp: /^[^?#]+\.(?:mp3|m4a|oga|wav|flac)(?:[?#]|$)/i,
         style: '',
         el(a) {
-          $.el('audio', {
+          return $.el('audio', {
             controls: true,
             preload: 'auto',
             src: a.dataset.href
@@ -15874,46 +15907,32 @@ svg.icon {
         key: 'PeerTube',
         regExp: /^(\w+:\/\/[^\/]+\/videos\/watch\/\w{8}-\w{4}-\w{4}-\w{4}-\w{12})(.*)/,
         el(a) {
-          let start = a.dataset.options.match(/[?&](start=\w+)/);
+          const start = a.dataset.options.match(/[?&](start=\w+)/);
           const options = start ? `?${start[1]}` : '';
-          const el = $.el('iframe', { src: a.dataset.uid.replace('/videos/watch/', '/videos/embed/') + options });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
+          return iframe(a.dataset.uid.replace('/videos/watch/', '/videos/embed/') + options);
         }
       },
       {
         key: 'BitChute',
         regExp: /^\w+:\/\/(?:www\.)?bitchute\.com\/video\/([\w\-]+)/,
-        el(a) {
-          const el = $.el('iframe', { src: `https://www.bitchute.com/embed/${a.dataset.uid}/` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
-        }
+        el: (a) => iframe(`https://www.bitchute.com/embed/${a.dataset.uid}/`)
       },
       {
         key: 'Clyp',
         regExp: /^\w+:\/\/(?:www\.)?clyp\.it\/(\w{8})/,
         style: 'border: 0; width: 640px; height: 160px;',
         el: (a) => $.el('iframe', { src: `https://clyp.it/${a.dataset.uid}/widget` }),
-        title: {
-          api: (uid) => `https://api.clyp.it/oembed?url=https://clyp.it/${uid}`,
-          text: (_) => _.title,
-        }
+        title: titleFrom((uid) => `https://api.clyp.it/oembed?url=https://clyp.it/${uid}`)
       },
       {
         key: 'Dailymotion',
         regExp: /^\w+:\/\/(?:(?:www\.)?dailymotion\.com\/(?:embed\/)?video|dai\.ly)\/([A-Za-z0-9]+)[^?]*(.*)/,
         el(a) {
-          let start = a.dataset.options.match(/[?&](start=\d+)/);
+          const start = a.dataset.options.match(/[?&](start=\d+)/);
           const options = start ? `?${start[1]}` : '';
-          const el = $.el('iframe', { src: `//www.dailymotion.com/embed/video/${a.dataset.uid}${options}` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
+          return iframe(`//www.dailymotion.com/embed/video/${a.dataset.uid}${options}`);
         },
-        title: {
-          api: (uid) => `https://api.dailymotion.com/video/${uid}`,
-          text: (_) => _.title
-        },
+        title: titleFrom((uid) => `https://api.dailymotion.com/video/${uid}`),
         preview: {
           url: (uid) => `https://www.dailymotion.com/thumbnail/video/${uid}`,
           height: 240
@@ -15964,41 +15983,10 @@ svg.icon {
             return el;
           }
           const [_, host, names] = a.dataset.uid.match(/(\w+)\/(.*)/);
-          const TYPES = {
-            gd: [''],
-            wu: [''],
-            fc: [''],
-            gc: ['giant', 'fat', 'zippy'],
-          };
           const types = TYPES[host] ?? ['.webm', '.mp4'];
           for (const name of names.split(',')) {
             for (const type of types) {
-              const base = `${name}${type}`;
-              const KD = (path) => `https://kastden.org/_loopvid_media/${path}`;
-              const WB = (url) => `https://web.archive.org/web/2/${url}`;
-              // list from src/common.py at http://loopvid.appspot.com/source.html
-              const BUILDERS = {
-                kd: base => [`https://kastden.org/loopvid/${base}`],
-                lv: base => [`https://lv.kastden.org/${base}`],
-                gd: base => [`https://docs.google.com/uc?export=download&id=${base}`],
-                gh: base => [`https://googledrive.com/host/${base}`],
-                db: base => [`https://dl.dropboxusercontent.com/u/${base}`],
-                dx: base => [`https://dl.dropboxusercontent.com/${base}`],
-                ig: base => [`https://i.imgur.com/${base}`],
-                ko: base => [`https://kordy.kastden.org/loopvid/${base}`],
-                ic: base => [`https://media.8ch.net/file_store/${base}`],
-                nn: base => [KD(`nn/${base}`)],
-                ky: base => [KD(`ky/${base}`)],
-                m2: base => [KD(`m2/${base}`)],
-                pf: base => [KD(`pf/${base}`), WB(`http://a.pomf.se/${base}`)],
-                mf: base => [KD(`mf/${base}`), WB(`https://d.maxfile.ro/${base}`)],
-                pc: base => [KD(`pc/${base}`), WB(`http://a.pomf.cat/${base}`)],
-                pi: base => [KD(`pi/${base}`), WB(`https://u.pomf.is/${base}`)],
-                ni: base => [KD(`ni/${base}`), WB(`https://u.nya.is/${base}`)],
-                mm: base => [KD(`mm/${base}`), WB(`https://my.mixtape.moe/${base}`)],
-                fc: base => [`//${ImageHost.host()}/${base}.webm`],
-              };
-              const urls = BUILDERS[host]?.(base);
+              const urls = BUILDERS[host]?.(`${name}${type}`);
               for (const url of urls)
                 $.add(el, $.el('source', { src: url }));
             }
@@ -16010,11 +15998,7 @@ svg.icon {
         key: 'Openings.moe',
         regExp: /^\w+:\/\/openings.moe\/\?video=([^.&=]+)/,
         style: 'width: 1280px; height: 720px; max-width: 80vw; max-height: 80vh;',
-        el(a) {
-          const el = $.el('iframe', { src: `https://openings.moe/?video=${a.dataset.uid}`, });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
-        }
+        el: (a) => iframe(`https://openings.moe/?video=${a.dataset.uid}`)
       },
       {
         key: 'Pastebin',
@@ -16026,10 +16010,7 @@ svg.icon {
         regExp: /^\w+:\/\/(?:www\.)?(?:soundcloud\.com\/|snd\.sc\/)([\w\-\/]+)/,
         style: 'border: 0; width: 500px; height: 400px;',
         el: (a) => $.el('iframe', { src: `https://w.soundcloud.com/player/?visual=true&show_comments=false&url=https%3A%2F%2Fsoundcloud.com%2F${encodeURIComponent(a.dataset.uid)}` }),
-        title: {
-          api: (uid) => `${location.protocol}//soundcloud.com/oembed?format=json&url=https%3A%2F%2Fsoundcloud.com%2F${encodeURIComponent(uid)}`,
-          text: (_) => _.title,
-        }
+        title: titleFrom((uid) => `${location.protocol}//soundcloud.com/oembed?format=json&url=https%3A%2F%2Fsoundcloud.com%2F${encodeURIComponent(uid)}`)
       },
       {
         key: 'StrawPoll',
@@ -16040,15 +16021,8 @@ svg.icon {
       {
         key: 'Streamable',
         regExp: /^\w+:\/\/(?:www\.)?streamable\.com\/(\w+)/,
-        el(a) {
-          const el = $.el('iframe', { src: `https://streamable.com/o/${a.dataset.uid}` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
-        },
-        title: {
-          api: (uid) => `https://api.streamable.com/oembed?url=https://streamable.com/${uid}`,
-          text: (_) => _.title,
-        }
+        el: (a) => iframe(`https://streamable.com/o/${a.dataset.uid}`),
+        title: titleFrom((uid) => `https://api.streamable.com/oembed?url=https://streamable.com/${uid}`)
       },
       {
         key: 'TwitchTV',
@@ -16061,13 +16035,11 @@ svg.icon {
           } else {
             m = a.dataset.uid.match(/(\w+)(?:\/(?:v\/)?(\d+))?/);
             url = `//player.twitch.tv/?${m[2] ? `video=v${m[2]}` : `channel=${m[1]}`}&autoplay=false&parent=${location.hostname}`;
-            let time = a.dataset.href.match(/\bt=(\w+)/);
+            const time = a.dataset.href.match(/\bt=(\w+)/);
             if (time)
               url += `&time=${time[1]}`;
           }
-          const el = $.el('iframe', { src: url });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
+          return iframe(url);
         }
       },
       {
@@ -16077,6 +16049,7 @@ svg.icon {
         el(a) {
           if (Conf.XEmbedder === 'tf') {
             const el = $.el('iframe');
+            let cont; // wrapper, only used on gecko
             $.on(el, 'load', function () {
               this.contentWindow.postMessage({ element: 't', query: 'height' }, 'https://tf.rita.moe');
             });
@@ -16091,7 +16064,7 @@ svg.icon {
             if ($.engine === 'gecko') {
               // XXX https://bugzilla.mozilla.org/show_bug.cgi?id=680823
               el.style.cssText = 'border: none; width: 100%; height: 100%;';
-              const cont = $.el('div');
+              cont = $.el('div');
               $.add(cont, el);
               return cont;
             } else {
@@ -16105,24 +16078,13 @@ svg.icon {
         key: 'VidLii',
         regExp: /^\w+:\/\/(?:www\.)?vidlii\.com\/watch\?v=(\w{11})/,
         style: 'border: none; width: 640px; height: 392px;',
-        el(a) {
-          const el = $.el('iframe', { src: `https://www.vidlii.com/embed?v=${a.dataset.uid}&a=0` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
-        }
+        el: (a) => iframe(`https://www.vidlii.com/embed?v=${a.dataset.uid}&a=0`)
       },
       {
         key: 'Vimeo',
         regExp: /^\w+:\/\/(?:www\.)?vimeo\.com\/(\d+)/,
-        el(a) {
-          const el = $.el('iframe', { src: `//player.vimeo.com/video/${a.dataset.uid}?wmode=opaque` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
-        },
-        title: {
-          api: (uid) => `https://vimeo.com/api/oembed.json?url=https://vimeo.com/${uid}`,
-          text: (_) => _.title,
-        }
+        el: (a) => iframe(`//player.vimeo.com/video/${a.dataset.uid}?wmode=opaque`),
+        title: titleFrom((uid) => `https://vimeo.com/api/oembed.json?url=https://vimeo.com/${uid}`)
       },
       {
         key: 'Vocaroo',
@@ -16146,13 +16108,10 @@ svg.icon {
             start += ' 0h0m0s';
             start = (3600 * start.match(/(\d+)h/)[1]) + (60 * start.match(/(\d+)m/)[1]) + (1 * start.match(/(\d+)s/)[1]);
           }
-          const el = $.el('iframe', { src: `//www.youtube.com/embed/${a.dataset.uid}?rel=0&wmode=opaque${start ? '&start=' + start : ''}` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
+          return iframe(`//www.youtube.com/embed/${a.dataset.uid}?rel=0&wmode=opaque${start ? '&start=' + start : ''}`);
         },
         title: {
-          api: (uid) => `https://www.youtube.com/oembed?url=https%3A//www.youtube.com/watch%3Fv%3D${uid}&format=json`,
-          text: (_) => _.title,
+          ...titleFrom((uid) => `https://www.youtube.com/oembed?url=https%3A//www.youtube.com/watch%3Fv%3D${uid}&format=json`),
           status(_) {
             if (_.error) {
               const m = _.error.match(/^(\d*)\s*(.*)/);
@@ -22756,7 +22715,6 @@ $\
           g.posts = new SimpleDict();
           // set up CSS when <head> is completely loaded
           $.onExists(doc, 'body', Main.initStyle);
-          // c.time 'All initializations'
           for (var [name, feature] of Main.features) {
               if (g.SITE.disabledFeatures && g.SITE.disabledFeatures.includes(name))
                   continue;
@@ -23149,7 +23107,7 @@ $\
               innerHTML: `${errors.length} errors occurred.${Main.reportLink(errors).innerHTML} [<a href="javascript:;">show</a>]`
           });
           $.on(div.lastElementChild, 'click', function () {
-              return [this.textContent, logs.hidden] = this.textContent === 'show' ? ['hide', false] : ['show', true];
+              [this.textContent, logs.hidden] = this.textContent === 'show' ? ['hide', false] : ['show', true];
           });
           var logs = $.el('div', { hidden: true });
           for (error of errors)
