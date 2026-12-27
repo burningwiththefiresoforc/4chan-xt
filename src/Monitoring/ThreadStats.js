@@ -5,52 +5,149 @@ import { g, Conf, E, doc, d } from "../globals/globals";
 import $ from "../platform/$";
 import { MINUTE, SECOND } from "../platform/helpers";
 
-var ThreadStats = {
-  postCount: 0,
-  fileCount: 0,
-  postIndex: 0,
+let statsThread, statsTimeout, lastPageUpdate;
+let statsPostCount = 0, statsFileCount = 0, statsPostIndex = 0;
+let postCountEl, fileCountEl, ipCountEl, pageCountEl;
 
-  init() {
-    if ((g.VIEW !== 'thread') || !Conf['Thread Stats']) return;
-    if (Conf['Page Count in Stats']) this.showPage = true;
+function countThreadStats() {
+  const {posts} = statsThread;
+  const n = posts.keys.length;
+  for (let i = statsPostIndex; i < n; i++) {
+    const post = posts.get(posts.keys[i]);
+    if (!post.isFetchedQuote) {
+      statsPostCount++;
+      statsFileCount += post.files.length;
+    }
+  }
+  statsPostIndex = n;
+}
 
-    const statsHTML = {innerHTML: "<span id=\"post-count\">?</span> / <span id=\"file-count\">?</span>"
-      + (Conf["IP Count in Stats"] && g.SITE.hasIPCount
-        ? " / <span id=\"ip-count\">?</span>" : "")
-      + (Conf["Page Count in Stats"]
-        ? " / <span id=\"page-count\">?</span>" : "")};
-    let statsTitle = 'Posts / Files';
-    if (Conf['IP Count in Stats'] && g.SITE.hasIPCount) statsTitle += ' / IPs';
-    if (Conf['Page Count in Stats']) {
-      if (this.showPurgePos) {
-        statsTitle += ' / Purge Position';
-      } else {
-        statsTitle += ' / Page';
-        if (Conf['Purge Position']) statsTitle += ' (Purge Position)';
+function onStatsThreadUpdate(e) {
+  fetchStatsPage();
+  if (e.detail[404]) return;
+  ({postCount: statsPostCount, fileCount: statsFileCount} = e.detail);
+  statsPostIndex = statsThread.posts.keys.length;
+  renderThreadStats();
+  refetchStatsPage();
+}
+
+function onStatsPostsInserted() {
+  if (statsThread.posts.keys.length <= statsPostIndex) return;
+  countThreadStats();
+  renderThreadStats();
+  refetchStatsPage();
+}
+
+function renderThreadStats() {
+  postCountEl.textContent = statsPostCount;
+  fileCountEl.textContent = statsFileCount;
+  if (ipCountEl) {
+    if (statsThread.ipCount) {
+      ipCountEl.textContent = statsThread.ipCount;
+    } else if (g.BOARD?.config.user_ids) {
+      const IDs = new Set();
+      g.posts.forEach(post => { IDs.add(post.info.uniqueID); });
+      ipCountEl.textContent = IDs.size;
+    } else {
+      ipCountEl.textContent = '?';
+    }
+  }
+  postCountEl.classList.toggle('warning', statsThread.postLimit && !statsThread.isSticky);
+  fileCountEl.classList.toggle('warning', statsThread.fileLimit && !statsThread.isSticky);
+}
+
+function refetchStatsPage() {
+  if (pageCountEl && pageCountEl.textContent !== '1') fetchStatsPage();
+}
+
+function fetchStatsPage() {
+  if (!pageCountEl) return;
+  clearTimeout(statsTimeout);
+  if (statsThread.isDead) {
+    pageCountEl.textContent = 'Dead';
+    $.addClass(pageCountEl, 'warning');
+    return;
+  }
+  statsTimeout = setTimeout(
+    fetchStatsPage,
+    Conf['Purge Position'] && pageCountEl.classList.contains('warning') ? 5 * SECOND : 2 * MINUTE
+  );
+  $.whenModified(
+    g.SITE.urls.threadsListJSON(statsThread),
+    'ThreadStats',
+    onStatsThreadsLoad
+  );
+}
+
+function onStatsThreadsLoad() {
+  if (this.status === 200) {
+    let nThreads = 0;
+    let i = 0;
+    for (const page of this.response) nThreads += page.threads.length;
+    for (let pageNum = 0; pageNum < this.response.length; pageNum++) {
+      for (const thread of this.response[pageNum].threads) {
+        if (thread.no === statsThread.ID) {
+          pageCountEl.textContent = pageNum + 1;
+          const hasWarning = i >= (nThreads - this.response[0].threads.length);
+          pageCountEl.classList.toggle('warning', hasWarning);
+          if (hasWarning && Conf['Purge Position']) pageCountEl.textContent += ` (${nThreads - i - 1})`;
+          lastPageUpdate = new Date(thread.last_modified * SECOND);
+          retryStatsPage();
+          return;
+        }
+        i++;
       }
     }
+  } else if (this.status === 304) {
+    retryStatsPage();
+  }
+}
+
+function retryStatsPage() {
+  // If thread data is stale (modification date given < time of last post), try again.
+  // Skip this on vichan sites due to sage posts not updating modification time in threads.json.
+  if ((pageCountEl.textContent === '1')
+    || g.SITE.threadModTimeIgnoresSage
+    || (statsThread.posts.get(statsThread.lastPost).info.date <= lastPageUpdate)
+  ) return;
+  clearTimeout(statsTimeout);
+  statsTimeout = setTimeout(fetchStatsPage, 5 * SECOND);
+}
+
+const ThreadStats = {
+  init() {
+    if ((g.VIEW !== 'thread') || !Conf['Thread Stats']) return;
+    const showIPs = Conf['IP Count in Stats'] && g.SITE.hasIPCount;
+    const showPage = Conf['Page Count in Stats'];
+
+    const statsHTML = {innerHTML: "<span id=\"post-count\">?</span> / <span id=\"file-count\">?</span>"
+      + (showIPs ? " / <span id=\"ip-count\">?</span>" : "")
+      + (showPage ? " / <span id=\"page-count\">?</span>" : "")};
+    let statsTitle = 'Posts / Files';
+    if (showIPs) statsTitle += ' / IPs';
+    if (showPage) statsTitle += Conf['Purge Position'] ? ' / Page (Purge Position)' : ' / Page';
 
     let sc;
     if (Conf['Updater and Stats in Header']) {
-      this.dialog = sc = $.el('span', {
+      sc = $.el('span', {
         id:    'thread-stats',
         title: statsTitle
       });
       $.extend(sc, statsHTML);
       Header.addShortcut('stats', sc, 200);
     } else {
-      this.dialog = sc = UI.dialog('thread-stats',
+      sc = UI.dialog('thread-stats',
         {innerHTML: "<div class=\"move\" title=\"" + E(statsTitle) + "\">" + statsHTML.innerHTML + "</div>"});
       $.addClass(doc, 'float');
       $.ready(() => $.add(d.body, sc));
     }
 
-    this.postCountEl = $('#post-count', sc);
-    this.fileCountEl = $('#file-count', sc);
-    this.ipCountEl   = $('#ip-count',   sc);
-    this.pageCountEl = $('#page-count', sc);
+    postCountEl = $('#post-count', sc);
+    fileCountEl = $('#file-count', sc);
+    ipCountEl   = $('#ip-count',   sc);
+    pageCountEl = $('#page-count', sc);
 
-    if (this.pageCountEl) $.on(this.pageCountEl, 'click', ThreadStats.fetchPage);
+    if (pageCountEl) $.on(pageCountEl, 'click', fetchStatsPage);
 
     Callbacks.Thread.push({
       name: 'Thread Stats',
@@ -59,128 +156,12 @@ var ThreadStats = {
   },
 
   node() {
-    ThreadStats.thread = this;
-    ThreadStats.count();
-    ThreadStats.update();
-    ThreadStats.fetchPage();
-    $.on(d, 'PostsInserted', () => $.queueTask(ThreadStats.onPostsInserted));
-    $.on(d, 'ThreadUpdate', ThreadStats.onUpdate);
-  },
-
-  count() {
-    const {posts} = ThreadStats.thread;
-    const n = posts.keys.length;
-    for (let i = ThreadStats.postIndex; i < n; i++) {
-      var post = posts.get(posts.keys[i]);
-      if (!post.isFetchedQuote) {
-        ThreadStats.postCount++;
-        ThreadStats.fileCount += post.files.length;
-      }
-    }
-    ThreadStats.postIndex = n;
-  },
-
-  onUpdate(e) {
-    if (e.detail[404]) return;
-    const {postCount, fileCount} = e.detail;
-    $.extend(ThreadStats, {postCount, fileCount});
-    ThreadStats.postIndex = ThreadStats.thread.posts.keys.length;
-    ThreadStats.update();
-    if (ThreadStats.showPage && (ThreadStats.pageCountEl.textContent !== '1')) ThreadStats.fetchPage();
-  },
-
-  onPostsInserted() {
-    if (ThreadStats.thread.posts.keys.length <= ThreadStats.postIndex) return;
-    ThreadStats.count();
-    ThreadStats.update();
-    if (ThreadStats.showPage && (ThreadStats.pageCountEl.textContent !== '1')) ThreadStats.fetchPage();
-  },
-
-  update() {
-    const {thread, postCountEl, fileCountEl, ipCountEl} = ThreadStats;
-    postCountEl.textContent = ThreadStats.postCount;
-    fileCountEl.textContent = ThreadStats.fileCount;
-    if (ipCountEl) {
-      if (thread.ipCount) {
-        ipCountEl.textContent = thread.ipCount;
-      } else if (g.BOARD?.config.user_ids) {
-        const IDs = new Set();
-        g.posts.forEach(post => { IDs.add(post.info.uniqueID); });
-        ipCountEl.textContent = IDs.size;
-      } else {
-        ipCountEl.textContent = '?';
-      }
-    }
-    postCountEl.classList.toggle('warning', thread.postLimit && !thread.isSticky);
-    fileCountEl.classList.toggle('warning', thread.fileLimit && !thread.isSticky);
-  },
-
-  fetchPage() {
-    if (!ThreadStats.pageCountEl) return;
-    clearTimeout(ThreadStats.timeout);
-    if (ThreadStats.thread.isDead) {
-      ThreadStats.pageCountEl.textContent = 'Dead';
-      $.addClass(ThreadStats.pageCountEl, 'warning');
-      return;
-    }
-    ThreadStats.timeout = setTimeout(
-      ThreadStats.fetchPage,
-      Conf['Purge Position'] && ThreadStats.pageCountEl.classList.contains('warning') ? 5 * SECOND : 2 * MINUTE
-    );
-    $.whenModified(
-      g.SITE.urls.threadsListJSON(ThreadStats.thread),
-      'ThreadStats',
-      ThreadStats.onThreadsLoad
-    );
-  },
-
-  onThreadsLoad() {
-    if (this.status === 200) {
-      let page, thread;
-      if (ThreadStats.showPurgePos) {
-        let purgePos = 1;
-        for (page of this.response) {
-          for (thread of page.threads) {
-            if (thread.no < ThreadStats.thread.ID) purgePos++;
-          }
-        }
-        ThreadStats.pageCountEl.textContent = purgePos;
-        ThreadStats.pageCountEl.classList.toggle('warning', purgePos === 1);
-      } else {
-        let nThreads = 0;
-        let i = nThreads;
-        for (page of this.response) nThreads += page.threads.length;
-        for (let pageNum = 0; pageNum < this.response.length; pageNum++) {
-          page = this.response[pageNum];
-          for (thread of page.threads) {
-            if (thread.no === ThreadStats.thread.ID) {
-              ThreadStats.pageCountEl.textContent = pageNum + 1;
-              const hasWarning = i >= (nThreads - this.response[0].threads.length);
-              ThreadStats.pageCountEl.classList.toggle('warning', hasWarning);
-              if (hasWarning && Conf['Purge Position']) ThreadStats.pageCountEl.textContent += ` (${nThreads - i - 1})`;
-              ThreadStats.lastPageUpdate = new Date(thread.last_modified * SECOND);
-              ThreadStats.retry();
-              return;
-            }
-            i++;
-          }
-        }
-      }
-    } else if (this.status === 304) {
-      ThreadStats.retry();
-    }
-  },
-
-  retry() {
-    // If thread data is stale (modification date given < time of last post), try again.
-    // Skip this on vichan sites due to sage posts not updating modification time in threads.json.
-    if ( !ThreadStats.showPage
-      || (ThreadStats.pageCountEl.textContent === '1')
-      || g.SITE.threadModTimeIgnoresSage
-      || (ThreadStats.thread.posts.get(ThreadStats.thread.lastPost).info.date <= ThreadStats.lastPageUpdate)
-    ) return;
-    clearTimeout(ThreadStats.timeout);
-    ThreadStats.timeout = setTimeout(ThreadStats.fetchPage, 5 * SECOND);
+    statsThread = this;
+    countThreadStats();
+    renderThreadStats();
+    fetchStatsPage();
+    $.on(d, 'PostsInserted', () => $.queueTask(onStatsPostsInserted));
+    $.on(d, 'ThreadUpdate', onStatsThreadUpdate);
   }
 };
 export default ThreadStats;
