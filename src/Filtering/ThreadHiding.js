@@ -9,7 +9,7 @@ import Menu from "../Menu/Menu";
 import $ from "../platform/$";
 import $$ from "../platform/$$";
 import { dict } from "../platform/helpers";
-import Icon from '../Icons/icon';
+import { makeToggleButton, addReasons } from "./stubHelpers";
 
 /*
  * decaffeinate suggestions:
@@ -92,15 +92,8 @@ function menuHideStub() {
 }
 
 function makeButton(thread, type) {
-  const span = $.el('span', {className: 'stub-icon'});
-  const a = $.el('a', {
-    className: `${type}-post-button ${type}-thread-button`,
-    href:      'javascript:;'
-  });
-  Icon.set(span, type === 'hide' ? 'squareMinus' : 'squarePlus');
-  $.add(a, span);
+  const a = makeToggleButton(type, 'thread', ThreadHiding.toggle);
   a.dataset.fullID = thread.fullID;
-  $.on(a, 'click', ThreadHiding.toggle);
   return a;
 }
 
@@ -127,19 +120,12 @@ function addStub(thread, root, reason) {
     textContent: `(${numReplies} repl${numReplies === 1 ? 'y' : 'ies'})`
   }))
 
-  let reasons = thread.OP.filterResults?.reasons || [];
-  if (reason) reasons = [...reasons, reason];
-
-  if (Conf['Filter Reason'] && reasons.length) {
-    const reasonsSpan = $.el('span', { className: 'stub-reasons' });
-    $.add(reasonsSpan, reasons.map(re => $.el('span', { className: 'stub-reason', textContent: re })));
-    a.appendChild(reasonsSpan);
-  }
 
   thread.stub = $.el('div', {className: 'stub'});
 
+  addReasons(thread.stub, a, thread.OP.filterResults?.reasons, reason);
+
   $.add(thread.stub, Conf.Menu ? [a, Menu.makeButton(thread.OP)] : a);
-  if (!Conf['Filter Reason'] && reasons) thread.stub.title = reasons.join(' & ');
   $.prepend(root, thread.stub);
 
   // Prevent hiding of thread divider on sites that put it inside the thread

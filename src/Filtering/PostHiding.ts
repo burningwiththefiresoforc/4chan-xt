@@ -9,7 +9,7 @@ import Menu from "../Menu/Menu";
 import $ from "../platform/$";
 import { dict } from "../platform/helpers";
 import Recursive from "./Recursive";
-import Icon from '../Icons/icon';
+import { makeToggleButton, addReasons } from "./stubHelpers";
 
 /** Used in DataBoards data */
 interface HideOptions {
@@ -19,32 +19,198 @@ interface HideOptions {
   byId?: boolean;
 };
 
-var PostHiding = {
-  db: undefined as DataBoard,
-  /** poster Ids to filter */
-  posterIdDb: undefined as DataBoard,
+let hiddenPostsDB: DataBoard;
+/** poster Ids to filter */
+let posterIdDB: DataBoard;
+let menuPost: Post;
 
+function saveHiddenState(
+  post: Post,
+  isHiding: boolean,
+  thisPost?: boolean,
+  makeStub?: boolean,
+  hideRecursively?: boolean,
+  byId?: boolean
+) {
+  const data = {
+    boardID:  post.board.ID,
+    threadID: post.thread.ID,
+    postID:   post.ID
+  };
+  if (isHiding) {
+    data.val = {
+      thisPost: thisPost !== false, // undefined -> true
+      makeStub,
+      hideRecursively,
+      byId
+    } satisfies HideOptions;
+    hiddenPostsDB.set(data);
+  } else {
+    hiddenPostsDB.delete(data);
+  }
+}
+
+const getHiddenData = (post: Post) =>
+  hiddenPostsDB.get({boardID: post.board.ID, threadID: post.thread.ID, postID: post.ID});
+
+function togglePost() {
+  const post: Post = Get.postFromNode(this);
+  post.isHidden ? showPost(post)
+    : hidePost(post, undefined, undefined, 'Hidden manually');
+  saveHiddenState(post, post.isHidden);
+}
+
+function hidePost(
+  post: Post,
+  makeStub: boolean = Conf.Stubs,
+  hideRecursively: boolean = Conf['Recursive Hiding'],
+  reason?: string
+) {
+  if (post.isHidden) return;
+  post.isHidden = true;
+
+  if (hideRecursively) hidePostReplies(post, makeStub);
+
+  for (const quotelink of Get.allQuotelinksLinkingTo(post))
+    $.addClass(quotelink, 'filtered');
+
+  if (!makeStub) {
+    post.nodes.root.hidden = true;
+    return;
+  }
+
+  post.nodes.stub = $.el('div', { className: 'stub' });
+  const a = makeToggleButton('show', 'reply', togglePost);
+  $.add(a, $.el('span', { className: 'stub-name', textContent: post.info.nameBlock}));
+  addReasons(post.nodes.stub, a, post.filterResults?.reasons, reason);
+  $.add(post.nodes.stub, a);
+  if (Conf.Menu) $.add(post.nodes.stub, Menu.makeButton(post));
+  $.prepend(post.nodes.root, post.nodes.stub);
+}
+
+function hidePostReplies(post: Post, makeStub: boolean) {
+  Recursive.applyAndAdd(hidePost, post, makeStub, true, `Hidden recursively from ${post.ID}`);
+}
+
+function showPost(post: Post, showRecursively: boolean = Conf['Recursive Hiding']) {
+  if (post.nodes.stub) {
+    $.rm(post.nodes.stub);
+    delete post.nodes.stub;
+  } else {
+    post.nodes.root.hidden = false;
+  }
+  post.isHidden = false;
+  if (showRecursively) {
+    Recursive.apply(showPost, post, true);
+    Recursive.rm(hidePost, post);
+  }
+  for (const quotelink of Get.allQuotelinksLinkingTo(post))
+    $.rmClass(quotelink, 'filtered');
+}
+
+function menuHidePost() {
+  const parent   = this.parentNode;
+  const thisPost = $('input[name=thisPost]', parent).checked;
+  const replies  = $('input[name=replies]',  parent).checked;
+  const makeStub = $('input[name=makeStub]', parent).checked;
+  const byId     = $('input[name=byId]', parent)?.checked;
+  const post     = menuPost;
+
+  if (!thisPost && !replies && !byId) return;
+
+  if (thisPost) hidePost(post, makeStub, replies, 'Hidden manually');
+  else if (replies) hidePostReplies(post, makeStub);
+  if (byId) {
+    const msg = `Hidden because of poster ID ${post.info.uniqueID}`;
+    g.posts.forEach((p) => {
+      if (p.info.uniqueID === post.info.uniqueID && p !== post) {
+        hidePost(p, makeStub, replies, msg);
+        saveHiddenState(p, true, thisPost, makeStub, replies, byId);
+      }
+    });
+    const data: Record<string, HideOptions> = posterIdDB.get(
+      { boardID: post.boardID, threadID: post.threadID, defaultValue: dict() }
+    );
+    if (!(post.info.uniqueID in data)) {
+      data[post.info.uniqueID] = { makeStub, hideRecursively: replies };
+      posterIdDB.set({ boardID: post.boardID, threadID: post.threadID, val: data });
+    }
+  }
+
+  saveHiddenState(post, true, thisPost, makeStub, replies, byId);
+  $.event('CloseMenu');
+}
+
+function menuShowPost() {
+  const parent   = this.parentNode;
+  const thisPost = $('input[name=thisPost]', parent).checked;
+  const replies  = $('input[name=replies]',  parent).checked;
+  const byId     = $('input[name=byId]', parent)?.checked;
+  const post     = menuPost;
+  const { boardID, threadID } = post;
+
+  if (!thisPost && !replies && !byId) return;
+
+  if (thisPost) {
+    showPost(post, replies);
+  } else if (replies) {
+    Recursive.apply(showPost, post, true);
+    Recursive.rm(hidePost, post);
+  }
+  if (byId) {
+    g.posts.forEach((p) => {
+      if (p.info.uniqueID === post.info.uniqueID && p !== post) {
+        showPost(p, replies);
+        const data = getHiddenData(p);
+        // p is now shown; only its replies may still need hiding
+        if (data) saveHiddenState(p, !replies, false, data.makeStub, !replies, byId);
+      }
+    });
+    const byIdState: Record<string, HideOptions> = posterIdDB.get({ boardID, threadID });
+    if (byIdState && post.info.uniqueID in byIdState) {
+      delete byIdState[post.info.uniqueID];
+      posterIdDB.set({ boardID, threadID, val: byIdState });
+    }
+  }
+
+  const data = getHiddenData(post);
+  if (data) saveHiddenState(post, !thisPost || !replies, !thisPost, data.makeStub, !replies, byId);
+  $.event('CloseMenu');
+}
+
+function menuHideStubPost() {
+  const post = menuPost;
+  const data = getHiddenData(post);
+  if (data) {
+    showPost(post, data.hideRecursively);
+    hidePost(post, false, data.hideRecursively);
+    saveHiddenState(post, true, true, false, data.hideRecursively, data.byId);
+  }
+  $.event('CloseMenu');
+}
+
+const PostHiding = {
   init() {
     if (!['index', 'thread'].includes(g.VIEW) || (!Conf['Reply Hiding Buttons'] && !(Conf.Menu && Conf['Reply Hiding Link']))) return;
 
     if (Conf['Reply Hiding Buttons']) $.addClass(doc, "reply-hide");
 
-    this.db = new DataBoard('hiddenPosts');
-    this.posterIdDb = new DataBoard('hiddenPosterIds');
+    hiddenPostsDB = new DataBoard('hiddenPosts');
+    posterIdDB = new DataBoard('hiddenPosterIds');
     Callbacks.Post.push({
       name: 'Reply Hiding',
       cb:   this.node
     });
   },
 
-  isHidden: (boardID, threadID, postID) => !!(PostHiding.db && PostHiding.db.get({boardID, threadID, postID})),
+  isHidden: (boardID, threadID, postID) => !!hiddenPostsDB?.get({boardID, threadID, postID}),
 
   node(this: Post) {
     if (!this.isReply || this.isClone || this.isFetchedQuote) return;
 
-    let data: HideOptions = PostHiding.db.get({boardID: this.board.ID, threadID: this.thread.ID, postID: this.ID});
+    let data: HideOptions = getHiddenData(this);
     if (!data && this.info.uniqueID) {
-      const hiddenPosterIds: Record<string, HideOptions> = PostHiding.posterIdDb.get(
+      const hiddenPosterIds: Record<string, HideOptions> = posterIdDB.get(
         { boardID: this.board.ID, threadID: this.thread.ID }
       );
       if (hiddenPosterIds && this.info.uniqueID in hiddenPosterIds) {
@@ -56,13 +222,13 @@ var PostHiding = {
 
     if (data) {
       data.thisPost
-        ? PostHiding.hide(this, data.makeStub, data.hideRecursively, 'Hidden manually')
-        : PostHiding.hideRecursive(this, data.makeStub);
+        ? hidePost(this, data.makeStub, data.hideRecursively, 'Hidden manually')
+        : hidePostReplies(this, data.makeStub);
     }
 
     if (!Conf['Reply Hiding Buttons']) return;
 
-    const button = PostHiding.makeButton(this, 'hide');
+    const button = makeToggleButton('hide', 'reply', togglePost);
     const sa = g.SITE.selectors.sideArrows;
     if (sa) {
       const sideArrows = $(sa, this.nodes.root);
@@ -74,19 +240,17 @@ var PostHiding = {
   },
 
   menu: {
-    post: undefined as Post,
-
     async init() {
       if (!['index', 'thread'].includes(g.VIEW) || !Conf.Menu || !Conf['Reply Hiding Link']) return;
 
       await new Promise(res => BoardConfig.ready(res));
 
       // Hide
-      let applyHide = $.el('a', {
+      const applyHide = $.el('a', {
         textContent: 'Apply',
         href: 'javascript:;'
       });
-      $.on(applyHide, 'click', PostHiding.menu.hide);
+      $.on(applyHide, 'click', menuHidePost);
 
       const hideOptions = [
         { el: applyHide },
@@ -104,7 +268,7 @@ var PostHiding = {
         order: 20,
         open(post) {
           if (!post.isReply || post.isClone || post.isHidden) return false;
-          PostHiding.menu.post = post;
+          menuPost = post;
           return true;
         },
         subEntries: hideOptions
@@ -115,7 +279,7 @@ var PostHiding = {
         textContent: 'Apply',
         href: 'javascript:;'
       });
-      $.on(applyShow, 'click', PostHiding.menu.show);
+      $.on(applyShow, 'click', menuShowPost);
 
       const thisPost = UI.checkbox('thisPost', 'This post',    false);
       const replies  = UI.checkbox('replies',  'Show replies', false);
@@ -123,7 +287,7 @@ var PostHiding = {
         textContent: 'Hide stub',
         href: 'javascript:;'
       });
-      $.on(hideStubLink, 'click', PostHiding.menu.hideStub);
+      $.on(hideStubLink, 'click', menuHideStubPost);
 
       const showOptions = [
         { el: applyShow },
@@ -144,10 +308,10 @@ var PostHiding = {
         order: 20,
         open(post: Post) {
           if (!post.isReply || post.isClone || !post.isHidden) return false;
-          const data = PostHiding.db.get({boardID: post.board.ID, threadID: post.thread.ID, postID: post.ID});
+          const data = getHiddenData(post);
           if (!data) return false;
 
-          PostHiding.menu.post = post;
+          menuPost = post;
           thisPost.firstChild.checked = post.isHidden;
           replies.firstChild.checked = data.hideRecursively ?? Conf['Recursive Hiding'];
           if (byId) byId.firstChild.checked = data.byId;
@@ -160,196 +324,14 @@ var PostHiding = {
         el: hideStubLink,
         order: 15,
         open(post) {
-          if (!post.isReply || post.isClone || !post.isHidden) return false;
-          let data = PostHiding.db.get({boardID: post.board.ID, threadID: post.thread.ID, postID: post.ID});
-          if (!data) return false;
-          return PostHiding.menu.post = post;
+          if (!post.isReply || post.isClone || !post.isHidden || !getHiddenData(post)) return false;
+          return menuPost = post;
         }
       });
-    },
-
-    hide() {
-      const parent   = this.parentNode;
-      const thisPost = $('input[name=thisPost]', parent).checked;
-      const replies  = $('input[name=replies]',  parent).checked;
-      const makeStub = $('input[name=makeStub]', parent).checked;
-      const byId     = $('input[name=byId]', parent)?.checked;
-      const {post}   = PostHiding.menu as { post: Post };
-
-      if (!thisPost && !replies && !byId) return;
-
-      if (thisPost) PostHiding.hide(post, makeStub, replies, 'Hidden manually');
-      else if (replies) PostHiding.hideRecursive(post, makeStub);
-      if (byId) {
-        const msg = `Hidden because of poster ID ${post.info.uniqueID}`;
-        g.posts.forEach((p) => {
-          if (p.info.uniqueID === post.info.uniqueID && p !== post) {
-            PostHiding.hide(p, makeStub, replies, msg);
-            PostHiding.saveHiddenState(p, true, thisPost, makeStub, replies, byId);
-          }
-        });
-        const data: Record<string, HideOptions> = PostHiding.posterIdDb.get(
-          { boardID: post.boardID, threadID: post.threadID, defaultValue: dict() }
-        );
-        if (!(post.info.uniqueID in data)) {
-          data[post.info.uniqueID] = { makeStub, hideRecursively: replies };
-          PostHiding.posterIdDb.set({ boardID: post.boardID, threadID: post.threadID, val: data });
-        }
-      }
-
-      PostHiding.saveHiddenState(post, true, thisPost, makeStub, replies, byId);
-      $.event('CloseMenu');
-    },
-
-    show() {
-      const parent   = this.parentNode;
-      const thisPost = $('input[name=thisPost]', parent).checked;
-      const replies  = $('input[name=replies]',  parent).checked;
-      const byId     = $('input[name=byId]', parent)?.checked;
-      const {post} = PostHiding.menu as { post: Post };
-      const { boardID, threadID, postID } = post;
-
-      if (!thisPost && !replies && !byId) return;
-
-      if (thisPost) {
-        PostHiding.show(post, replies);
-      } else if (replies) {
-        Recursive.apply(PostHiding.show, post, true);
-        Recursive.rm(PostHiding.hide, post);
-      }
-      if (byId) {
-        g.posts.forEach((p) => {
-          if (p.info.uniqueID === post.info.uniqueID && p !== post) {
-            PostHiding.show(p, replies);
-            const data = PostHiding.db.get({ boardID, threadID, postID });
-            if (data) PostHiding.saveHiddenState(post, !(thisPost && replies), !thisPost, data.makeStub, !replies, byId);
-          }
-        });
-        const byIdState: Record<string, HideOptions> = PostHiding.posterIdDb.get({ boardID, threadID });
-        if (byIdState && post.info.uniqueID in byIdState) {
-          delete byIdState[post.info.uniqueID];
-          PostHiding.posterIdDb.set({ boardID, threadID, val: byIdState });
-        }
-      }
-
-      const data = PostHiding.db.get({ boardID, threadID, postID })
-      if (data) PostHiding.saveHiddenState(post, !thisPost || !replies, !thisPost, data.makeStub, !replies, byId);
-      $.event('CloseMenu');
-    },
-
-    hideStub() {
-      let data = PostHiding.db.get({boardID: post.board.ID, threadID: post.thread.ID, postID: post.ID});
-      const {post} = PostHiding.menu;
-      if (data) {
-        PostHiding.show(post, data.hideRecursively);
-        PostHiding.hide(post, false, data.hideRecursively);
-        PostHiding.saveHiddenState(post, true, true, false, data.hideRecursively, data.byId);
-      }
-      $.event('CloseMenu');
     }
   },
 
-  makeButton(post, type) {
-    const span = $.el('span', {className: 'stub-icon',});
-    const a = $.el('a', {
-      className: `${type}-post-button ${type}-reply-button`,
-      href:      'javascript:;'
-    });
-    Icon.set(span, type === 'hide' ? 'squareMinus' : 'squarePlus');
-    $.add(a, span);
-    $.on(a, 'click', PostHiding.toggle);
-    return a;
-  },
-
-  saveHiddenState(
-    post: Post,
-    isHiding: boolean,
-    thisPost?: boolean,
-    makeStub?: boolean,
-    hideRecursively?: boolean,
-    byId?: boolean
-  ) {
-    const data = {
-      boardID:  post.board.ID,
-      threadID: post.thread.ID,
-      postID:   post.ID
-    };
-    if (isHiding) {
-      data.val = {
-        thisPost: thisPost !== false, // undefined -> true
-        makeStub,
-        hideRecursively,
-        byId
-      } satisfies HideOptions;
-      PostHiding.db.set(data);
-    } else {
-      PostHiding.db.delete(data);
-    }
-  },
-
-  toggle() {
-    const post: Post = Get.postFromNode(this);
-    post.isHidden ? PostHiding.show(post)
-      : PostHiding.hide(post, undefined, undefined, 'Hidden manually');
-    PostHiding.saveHiddenState(post, post.isHidden);
-  },
-
-  hide(
-    post: Post,
-    makeStub: boolean = Conf.Stubs,
-    hideRecursively: boolean = Conf['Recursive Hiding'],
-    reason?: string
-  ) {
-    if (post.isHidden) return;
-    post.isHidden = true;
-
-    if (hideRecursively) PostHiding.hideRecursive(post, makeStub);
-
-    for (var quotelink of Get.allQuotelinksLinkingTo(post))
-      $.addClass(quotelink, 'filtered');
-
-    if (!makeStub) {
-      post.nodes.root.hidden = true;
-      return;
-    }
-
-    post.nodes.stub = $.el('div', { className: 'stub' });
-    const a = PostHiding.makeButton(post, 'show');
-    $.add(a, $.el('span', { className: 'stub-name', textContent: post.info.nameBlock}));
-
-    let reasons = post.filterResults?.reasons || [];
-    if (reason) reasons = [...reasons, reason];
-    if (Conf['Filter Reason'] && reasons.length) {
-      const reasonsSpan = $.el('span', { className: 'stub-reasons' });
-      $.add(reasonsSpan, reasons.map(re => $.el('span', { className: 'stub-reason', textContent: re })));
-      a.appendChild(reasonsSpan);
-    }
-
-    $.add(post.nodes.stub, a);
-
-    if (!Conf['Filter Reason'] && reasons) post.nodes.stub.title = reasons.join(' & ');
-    if (Conf.Menu) $.add(post.nodes.stub, Menu.makeButton(post));
-    $.prepend(post.nodes.root, post.nodes.stub);
-  },
-
-  hideRecursive(post: Post, makeStub: boolean) {
-    Recursive.applyAndAdd(PostHiding.hide, post, makeStub, true, `Hidden recursively from ${post.ID}`);
-  },
-
-  show(post: Post, showRecursively: boolean = Conf['Recursive Hiding']) {
-    if (post.nodes.stub) {
-      $.rm(post.nodes.stub);
-      delete post.nodes.stub;
-    } else {
-      post.nodes.root.hidden = false;
-    }
-    post.isHidden = false;
-    if (showRecursively) {
-      Recursive.apply(PostHiding.show, post, true);
-      Recursive.rm(PostHiding.hide, post);
-    }
-    for (var quotelink of Get.allQuotelinksLinkingTo(post))
-      $.rmClass(quotelink, 'filtered');
-  }
+  hide: hidePost,
+  show: showPost
 };
 export default PostHiding;
