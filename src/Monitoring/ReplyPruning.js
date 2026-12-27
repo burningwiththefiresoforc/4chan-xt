@@ -11,18 +11,89 @@ import QuoteThreading from "../Quotelinks/QuoteThreading";
  * DS104: Avoid inline assignments
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-var ReplyPruning = {
+let pruneThread, pruneContainer, pruneSummary, pruneActive;
+let prunePosition = 0, prunedCount = 0, prunedFiles = 0;
+let replyTotal = 0, replyFileTotal = 0;
+
+const excessReplies = () => Math.max(replyTotal - +Conf['Max Replies'], 0);
+
+function setPruningEnabled() {
+  const other = QuoteThreading.input;
+  if (this.checked && other?.checked) {
+    other.checked = false;
+    $.event('change', null, other);
+  }
+  pruneActive = this.checked;
+}
+
+function onPruneThreadUpdate(e) {
+  if (!e.detail[404]) {
+    for (const fullID of e.detail.newPosts) {
+      replyTotal++;
+      if (g.posts.get(fullID).file) replyFileTotal++;
+    }
+  }
+  updatePruning();
+}
+
+function updatePruning() {
+  let boardTop, node, post;
+  const oldCount = prunedCount;
+  const targetCount = pruneActive ? excessReplies() : 0;
+
+  // Record position from bottom of document
+  const oldPos = d.body.clientHeight - window.scrollY;
+
+  const {posts} = pruneThread;
+
+  if (prunedCount < targetCount) {
+    while ((prunedCount < targetCount) && (prunePosition < posts.keys.length)) {
+      post = posts.get(posts.keys[prunePosition++]);
+      if (post.isReply && !post.isFetchedQuote) {
+        while ((node = pruneSummary.nextSibling) && (node !== post.nodes.root)) { $.add(pruneContainer, node); }
+        $.add(pruneContainer, post.nodes.root);
+        prunedCount++;
+        if (post.file) prunedFiles++;
+      }
+    }
+
+  } else if (prunedCount > targetCount) {
+    const frag = $.frag();
+    while ((prunedCount > targetCount) && (prunePosition > 0)) {
+      post = posts.get(posts.keys[--prunePosition]);
+      if (post.isReply && !post.isFetchedQuote) {
+        while ((node = pruneContainer.lastChild) && (node !== post.nodes.root)) { $.prepend(frag, node); }
+        $.prepend(frag, post.nodes.root);
+        prunedCount--;
+        if (post.file) prunedFiles--;
+      }
+    }
+    $.after(pruneSummary, frag);
+    $.event('PostsInserted', null, pruneSummary.parentNode);
+  }
+
+  pruneSummary.textContent = pruneActive
+    ? g.SITE.Build.summaryText('+', prunedCount, prunedFiles)
+    : g.SITE.Build.summaryText('-', replyTotal, replyFileTotal);
+  pruneSummary.hidden = replyTotal <= +Conf['Max Replies'];
+
+  // Maintain position in thread when posts are added/removed above
+  if ((oldCount !== targetCount) && ((boardTop = Header.getTopOf($('.board'))) < 0))
+    window.scrollBy(0, Math.max(d.body.clientHeight - oldPos, window.scrollY + boardTop) - window.scrollY);
+}
+
+const ReplyPruning = {
   init() {
     if ((g.VIEW !== 'thread') || !Conf['Reply Pruning']) return;
 
-    this.container = $.frag();
+    pruneContainer = $.frag();
 
-    this.summary = $.el('span', {
+    pruneSummary = $.el('span', {
       hidden:    true,
       className: 'summary'
     });
-    this.summary.style.cursor = 'pointer';
-    $.on(this.summary, 'click', () => {
+    pruneSummary.style.cursor = 'pointer';
+    $.on(pruneSummary, 'click', () => {
       this.inputs.enabled.checked = !this.inputs.enabled.checked;
       $.event('change', null, this.inputs.enabled);
     });
@@ -38,8 +109,8 @@ var ReplyPruning = {
       replies: el.lastElementChild
     };
 
-    this.setEnabled.call(this.inputs.enabled);
-    $.on(this.inputs.enabled, 'change', this.setEnabled);
+    setPruningEnabled.call(this.inputs.enabled);
+    $.on(this.inputs.enabled, 'change', setPruningEnabled);
     $.on(this.inputs.replies, 'change', $.cb.value);
 
     Header.menu.addEntry({ el, order: 190 });
@@ -50,26 +121,11 @@ var ReplyPruning = {
     });
   },
 
-  position: 0,
-  hidden: 0,
-  hiddenFiles: 0,
-  total: 0,
-  totalFiles: 0,
-
-  setEnabled() {
-    const other = QuoteThreading.input;
-    if (this.checked && other?.checked) {
-      other.checked = false;
-      $.event('change', null, other);
-    }
-    ReplyPruning.active = this.checked;
-  },
-
   node() {
-    ReplyPruning.thread = this;
+    pruneThread = this;
 
     if (this.isSticky) {
-      ReplyPruning.active = ReplyPruning.inputs.enabled.checked = true;
+      pruneActive = ReplyPruning.inputs.enabled.checked = true;
       if (QuoteThreading.input)
         // Disable Quote Threading for this thread but don't save the setting.
         Conf['Thread Quotes'] = QuoteThreading.input.checked = false;
@@ -77,80 +133,23 @@ var ReplyPruning = {
 
     this.posts.forEach((post) => {
       if (post.isReply) {
-        ReplyPruning.total++;
-        if (post.file) ReplyPruning.totalFiles++;
+        replyTotal++;
+        if (post.file) replyFileTotal++;
       }
     });
 
     // If we're linked to a post that we would hide, don't hide the posts in the first place.
-    let middle = this.posts.keys.indexOf(location.hash.slice(2));
-    if (ReplyPruning.active && /^#p\d+$/.test(location.hash) &&
-      (1 <= middle && middle < 1 + Math.max(ReplyPruning.total - +Conf["Max Replies"], 0)))
-        ReplyPruning.active = ReplyPruning.inputs.enabled.checked = false;
+    const linked = this.posts.keys.indexOf(location.hash.slice(2));
+    if (pruneActive && /^#p\d+$/.test(location.hash) && (1 <= linked && linked < 1 + excessReplies()))
+      pruneActive = ReplyPruning.inputs.enabled.checked = false;
 
-    $.after(this.OP.nodes.root, ReplyPruning.summary);
+    $.after(this.OP.nodes.root, pruneSummary);
 
-    $.on(ReplyPruning.inputs.enabled, 'change', ReplyPruning.update);
-    $.on(ReplyPruning.inputs.replies, 'change', ReplyPruning.update);
-    $.on(d, 'ThreadUpdate', ReplyPruning.updateCount);
-    $.on(d, 'ThreadUpdate', ReplyPruning.update);
+    $.on(ReplyPruning.inputs.enabled, 'change', updatePruning);
+    $.on(ReplyPruning.inputs.replies, 'change', updatePruning);
+    $.on(d, 'ThreadUpdate', onPruneThreadUpdate);
 
-    ReplyPruning.update();
-  },
-
-  updateCount(e) {
-    if (e.detail[404]) return;
-    for (var fullID of e.detail.newPosts) {
-      ReplyPruning.total++;
-      if (g.posts.get(fullID).file) ReplyPruning.totalFiles++;
-    }
-  },
-
-  update() {
-    let boardTop, node, post;
-    const hidden1 = ReplyPruning.hidden;
-    const hidden2 = ReplyPruning.active ?
-      Math.max(ReplyPruning.total - +Conf["Max Replies"], 0) : 0;
-
-    // Record position from bottom of document
-    const oldPos = d.body.clientHeight - window.scrollY;
-
-    const {posts} = ReplyPruning.thread;
-
-    if (ReplyPruning.hidden < hidden2) {
-      while ((ReplyPruning.hidden < hidden2) && (ReplyPruning.position < posts.keys.length)) {
-        post = posts.get(posts.keys[ReplyPruning.position++]);
-        if (post.isReply && !post.isFetchedQuote) {
-          while ((node = ReplyPruning.summary.nextSibling) && (node !== post.nodes.root)) { $.add(ReplyPruning.container, node); }
-          $.add(ReplyPruning.container, post.nodes.root);
-          ReplyPruning.hidden++;
-          if (post.file) ReplyPruning.hiddenFiles++;
-        }
-      }
-
-    } else if (ReplyPruning.hidden > hidden2) {
-      const frag = $.frag();
-      while ((ReplyPruning.hidden > hidden2) && (ReplyPruning.position > 0)) {
-        post = posts.get(posts.keys[--ReplyPruning.position]);
-        if (post.isReply && !post.isFetchedQuote) {
-          while ((node = ReplyPruning.container.lastChild) && (node !== post.nodes.root)) { $.prepend(frag, node); }
-          $.prepend(frag, post.nodes.root);
-          ReplyPruning.hidden--;
-          if (post.file) ReplyPruning.hiddenFiles--;
-        }
-      }
-      $.after(ReplyPruning.summary, frag);
-      $.event('PostsInserted', null, ReplyPruning.summary.parentNode);
-    }
-
-    ReplyPruning.summary.textContent = ReplyPruning.active
-      ? g.SITE.Build.summaryText('+', ReplyPruning.hidden, ReplyPruning.hiddenFiles)
-      : g.SITE.Build.summaryText('-', ReplyPruning.total, ReplyPruning.totalFiles);
-    ReplyPruning.summary.hidden = ReplyPruning.total <= +Conf["Max Replies"];
-
-    // Maintain position in thread when posts are added/removed above
-    if ((hidden1 !== hidden2) && ((boardTop = Header.getTopOf($('.board'))) < 0))
-      window.scrollBy(0, Math.max(d.body.clientHeight - oldPos, window.scrollY + boardTop) - window.scrollY);
+    updatePruning();
   }
 };
 export default ReplyPruning;
