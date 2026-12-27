@@ -2014,21 +2014,32 @@ input[type="checkbox"]:checked ~ .checkbox-letter {
   cursor: text !important;
 }
 
-/* Embedding */
+/* Embedding & Inline Report */
 .embedder:not(.embedded) > span {
   display: none;
 }
-#embedding {
+#embedding,
+#inline-report {
   padding: 1px 4px;
   position: fixed;
 }
 #embedding.empty {
   display: none;
 }
-#embedding > .move {
+#embedding > .move,
+#inline-report > .move {
   display: flex;
   justify-content: flex-end;
   gap: 4px;
+}
+#inline-report .jump {
+  margin-left: auto;
+}
+#inline-report a {
+  text-decoration: none;
+}
+#inline-report > iframe {
+  display: block;
 }
 
 /* Gallery */

@@ -21,7 +21,18 @@ const Report = {
   ready() {
     $.addStyle(CSS.report);
 
+    // Running inside the inline report iframe
+    if (window.parent !== window) {
+      $.addStyle('body { background: none !important; }');
+    }
+
     if (Conf['Archive Report']) Report.archive();
+
+    const message = $('h3');
+    // Stay open if there are archive report results to read
+    if (message && /Report submitted!/.test(message.textContent) && !location.hash.startsWith('#archiveresults=')) {
+      window.parent.postMessage(`reported ${Report.postID}`, '*');
+    }
 
     const fitBody = () => Report.fit('body');
     new MutationObserver(fitBody).observe(d.body, {

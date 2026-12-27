@@ -367,6 +367,13 @@ const Config = {
         'Add a report link to the menu.',
         1
       ],
+      'Inline Report': [
+        false,
+        'Show the report form in a floating window on the page instead of a popup. ' +
+        'CSP, Enhanced Tracking Protection, and JS blockers may interfere with this feature, ' +
+        'so check those before filing a bug report.',
+        2
+      ],
       'Copy Text Link': [
         true,
         'Add a link to copy the post\'s text.',

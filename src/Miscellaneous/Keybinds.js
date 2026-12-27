@@ -238,6 +238,8 @@ var Keybinds = {
       QR.closePreview();
     } else if (QR.nodes && !(QR.nodes.el.hidden || window.getComputedStyle(QR.nodes.form).display === 'none')) {
       Conf['Persistent QR'] ? QR.hide() : QR.close();
+    } else if (ReportLink.dialog) {
+      ReportLink.close();
     } else if (Embedding.lastEmbed) {
       Embedding.closeFloat();
     }
