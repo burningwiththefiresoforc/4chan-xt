@@ -48,6 +48,197 @@ const ICONS = {
   fileRM: 'xmark', close: 'xmark', dumpButton: 'squarePlus', addPost: 'plus',
 };
 
+const cooldownDelays = {deletion: 60}; // cooldown for deleting posts/files
+let cooldownAuto = false, cooldownSeconds = 0, useCustomCooldown;
+let cooldownChanges, cooldownMaxDelay, cooldownIsSetup, cooldownIsCounting, cooldownTimeout;
+
+// Called from QR
+function setupCooldown() {
+  // Read cooldown times
+  $.extend(cooldownDelays, g.BOARD.cooldowns());
+
+  // The longest reply cooldown, for use in pruning old reply data
+  cooldownMaxDelay = 0;
+  for (const type in cooldownDelays) {
+    if (!['thread', 'thread_global'].includes(type))
+      cooldownMaxDelay = Math.max(cooldownMaxDelay, cooldownDelays[type]);
+  }
+
+  cooldownIsSetup = true;
+  startCooldown();
+}
+
+function startCooldown() {
+  const {data} = QR.cooldown;
+  if (!Conf.Cooldown || !cooldownIsSetup || cooldownIsCounting || ((Object.keys(data[g.BOARD.ID] || {}).length + Object.keys(data.global || {}).length) <= 0)) return;
+  cooldownIsCounting = true;
+  countCooldown();
+}
+
+function syncCooldowns(data) {
+  QR.cooldown.data = data || dict();
+  startCooldown();
+}
+
+function addCooldown(threadID, postID) {
+  if (!Conf.Cooldown) return;
+  const start = Date.now();
+  const boardID = g.BOARD.ID;
+  setCooldownEntry(boardID, start, { threadID, postID });
+  if (threadID === postID) setCooldownEntry('global', start, { boardID, threadID, postID });
+  saveCooldowns();
+  startCooldown();
+}
+
+function addCooldownDelay(post, delay) {
+  if (!Conf.Cooldown) return;
+  const cooldown = categorizePost(post);
+  cooldown.delay = delay;
+  setCooldownEntry(g.BOARD.ID, Date.now(), cooldown);
+  saveCooldowns();
+  startCooldown();
+}
+
+function addMuteCooldown(delay) {
+  if (!Conf.Cooldown) return;
+  setCooldownEntry(g.BOARD.ID, Date.now(), { type: 'mute', delay });
+  saveCooldowns();
+  startCooldown();
+}
+
+function categorizePost(post) {
+  if (post.thread === 'new') return { type: 'thread' };
+
+  return {
+    type: !!post.file ? 'image' : 'reply',
+    threadID: +post.thread
+  };
+}
+
+function mergeCooldownChange(data, scope, id, value) {
+  if (value) {
+    (data[scope] || (data[scope] = dict()))[id] = value;
+  } else if (scope in data) {
+    delete data[scope][id];
+    if (Object.keys(data[scope]).length === 0) delete data[scope];
+  }
+}
+
+function setCooldownEntry(scope, id, value) {
+  mergeCooldownChange(QR.cooldown.data, scope, id, value);
+  (cooldownChanges[scope] || (cooldownChanges[scope] = dict()))[id] = value;
+}
+
+function saveCooldowns() {
+  if (!Object.keys(cooldownChanges).length) return;
+  $.get('cooldowns', dict(), ({cooldowns}) => {
+    for (const scope in cooldownChanges) {
+      for (const id in cooldownChanges[scope]) {
+        mergeCooldownChange(cooldowns, scope, id, cooldownChanges[scope][id]);
+      }
+      QR.cooldown.data = cooldowns;
+    }
+    $.set('cooldowns', cooldowns, () => cooldownChanges = dict());
+  });
+}
+
+function clearCooldowns() {
+  QR.cooldown.data = dict();
+  cooldownChanges = dict();
+  cooldownAuto = false;
+  updateCooldown();
+  $.queueTask($.delete, 'cooldowns');
+}
+
+function updateCooldown() {
+  let cooldown;
+  if (!cooldownIsCounting) return;
+
+  let save = false;
+  let nCooldowns = 0;
+  const now = Date.now();
+  const { type, threadID } = categorizePost(QR.posts[0]);
+  let seconds = 0;
+
+  if (Conf.Cooldown) {
+    for (var scope of [g.BOARD.ID, 'global']) {
+      var cooldowns = (QR.cooldown.data[scope] || (QR.cooldown.data[scope] = dict()));
+
+      for (var start in cooldowns) {
+        cooldown = cooldowns[start];
+        start = +start;
+        var elapsed = Math.floor((now - start) / SECOND);
+        if (elapsed < 0) { // clock changed since then?
+          setCooldownEntry(scope, start, null);
+          save = true;
+          continue;
+        }
+
+        // Explicit delays from error messages
+        if (cooldown.delay != null) {
+          if (cooldown.delay <= elapsed) {
+            setCooldownEntry(scope, start, null);
+            save = true;
+          } else if (((cooldown.type === type) && (cooldown.threadID === threadID)) || (cooldown.type === 'mute')) {
+            // Delays only apply to the given post type and thread.
+            seconds = Math.max(seconds, cooldown.delay - elapsed);
+          }
+          continue;
+        }
+
+        // Clean up expired cooldowns
+        var maxDelay = cooldown.threadID !== cooldown.postID
+          ? cooldownMaxDelay : cooldownDelays[scope === 'global'
+          ? 'thread_global' : 'thread'];
+
+        if (useCustomCooldown)
+          maxDelay = Math.max(maxDelay, parseInt(Conf.customCooldown, 10));
+
+        if (maxDelay <= elapsed) {
+          setCooldownEntry(scope, start, null);
+          save = true;
+          continue;
+        }
+
+        if (((type === 'thread') === (cooldown.threadID === cooldown.postID)) && (cooldown.boardID !== g.BOARD.ID)) {
+          // Only cooldowns relevant to this post can set the seconds variable:
+          //   reply cooldown with a reply, thread cooldown with a thread.
+          // Inter-board thread cooldowns only apply on boards other than the one they were posted on.
+          var suffix = scope === 'global' ? '_global' : '';
+          seconds = Math.max(seconds, cooldownDelays[type + suffix] - elapsed);
+
+          // If additional cooldown is enabled, add the configured seconds to the count.
+          if (useCustomCooldown)
+            seconds = Math.max(seconds, parseInt(Conf.customCooldown, 10) - elapsed);
+        }
+      }
+
+      nCooldowns += Object.keys(cooldowns).length;
+    }
+  }
+
+  if (save) saveCooldowns();
+
+  if (nCooldowns) {
+    clearTimeout(cooldownTimeout);
+    cooldownTimeout = setTimeout(countCooldown, SECOND);
+  } else {
+    cooldownIsCounting = false;
+  }
+
+  // Update the status when we change posting type.
+  // Don't get stuck at some random number.
+  // Don't interfere with progress status updates.
+  const update = seconds !== cooldownSeconds;
+  cooldownSeconds = seconds;
+  if (update) QR.status();
+}
+
+function countCooldown() {
+  updateCooldown();
+  if ((cooldownSeconds === 0) && cooldownAuto && !QR.req) QR.submit();
+}
+
 var QR = {
   postingIsEnabled: false,
 
@@ -116,16 +307,6 @@ var QR = {
   mimeTypes: ['image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'video/webm', 'video/mp4'],
 
   validExtension: /\.(jpe?g|png|gif|pdf|webm|mp4)$/i,
-
-  typeFromExtension: {
-    'jpg':  'image/jpeg',
-    'jpeg': 'image/jpeg',
-    'png':  'image/png',
-    'gif':  'image/gif',
-    'pdf':  'application/pdf',
-    'webm': 'video/webm',
-    'mp4': 'video/mp4'
-  },
 
   extensionFromType: {
     'image/jpeg': 'jpg',
@@ -287,7 +468,7 @@ var QR = {
     $.addClass(QR.shortcut, 'disabled');
     new QR.post(true);
     for (var post of QR.posts.splice(0, QR.posts.length - 1)) post.delete();
-    QR.cooldown.auto = false;
+    cooldownAuto = false;
     QR.status();
     QR.captcha.destroy();
   },
@@ -343,7 +524,7 @@ var QR = {
 
   setCustomCooldown(enabled) {
     Conf.customCooldownEnabled = enabled;
-    QR.cooldown.customCooldown = enabled;
+    useCustomCooldown = enabled;
     QR.nodes.customCooldown.classList.toggle('disabled', !enabled);
   },
 
@@ -365,7 +546,7 @@ var QR = {
     const notice = new Notice('warning', el);
     QR.notifications.push(notice);
     if (!Header.areNotificationsEnabled) {
-      if (d.hidden && !QR.cooldown.auto) return alert(el.textContent);
+      if (d.hidden && !cooldownAuto) return alert(el.textContent);
     } else if (d.hidden || !(focusOverride || d.hasFocus())) {
       const notif = new Notification(el.textContent, {
         body: el.textContent,
@@ -408,13 +589,13 @@ var QR = {
     if ((thread !== 'new') && g.threads.get(`${g.BOARD}.${thread}`).isDead) {
       value    = 'Dead';
       disabled = true;
-      QR.cooldown.auto = false;
+      cooldownAuto = false;
     }
 
-    value = QR.req ? QR.req.progress : QR.cooldown.seconds || value;
+    value = QR.req ? QR.req.progress : cooldownSeconds || value;
 
     const {status} = QR.nodes;
-    status.value = !value ? 'Submit' : QR.cooldown.auto ? `Auto ${value}` : value;
+    status.value = !value ? 'Submit' : cooldownAuto ? `Auto ${value}` : value;
     status.disabled = disabled || false;
     return status.disabled;
   },
@@ -425,7 +606,7 @@ var QR = {
       const index = QR.posts.indexOf(QR.selected);
       (QR.posts[index+1] || new QR.post()).select();
       $.addClass(QR.nodes.el, 'dump');
-      return QR.cooldown.auto = true;
+      return cooldownAuto = true;
     }
   },
 
@@ -702,8 +883,6 @@ var QR = {
       el: (dialog = UI.dialog('qr', { innerHTML: QuickReplyPage }))
     } as typeof QR.nodes;
 
-    const setNode = (name, query) => nodes[name] = $(query, dialog);
-
     for (const [name, query] of Object.entries(SELECTORS))
       nodes[name] = $(query, dialog);
 
@@ -777,7 +956,7 @@ var QR = {
     QR.persona.load();
     new QR.post(true);
     QR.status();
-    QR.cooldown.setup();
+    setupCooldown();
     QR.captcha.init();
 
     $.add(d.body, dialog);
@@ -827,7 +1006,7 @@ var QR = {
   },
 
   submit(e) {
-    let captcha, err, filetag;
+    let captcha, err;
     e?.preventDefault();
     const force = e?.shiftKey;
 
@@ -837,11 +1016,11 @@ var QR = {
     }
 
     $.forceSync('cooldowns');
-    if (QR.cooldown.seconds) {
+    if (cooldownSeconds) {
       if (force) {
-        QR.cooldown.clear();
+        clearCooldowns();
       } else {
-        QR.cooldown.auto = !QR.cooldown.auto;
+        cooldownAuto = !cooldownAuto;
         QR.status();
         return;
       }
@@ -875,21 +1054,21 @@ var QR = {
       captcha = QR.captcha.getOne(!!threadID);
       if (!captcha) {
         err = 'No valid captcha.';
-        QR.captcha.setup(!QR.cooldown.auto || (d.activeElement === QR.nodes.status));
+        QR.captcha.setup(!cooldownAuto || (d.activeElement === QR.nodes.status));
       }
     }
 
     QR.cleanNotifications();
     if (err && !force) {
       // stop auto-posting
-      QR.cooldown.auto = false;
+      cooldownAuto = false;
       QR.status();
       QR.error(err);
       return;
     }
 
     // Enable auto-posting if we have stuff to post, disable it otherwise.
-    QR.cooldown.auto = QR.posts.length > 1;
+    cooldownAuto = QR.posts.length > 1;
 
     post.lock();
 
@@ -903,7 +1082,6 @@ var QR = {
       sub:     (!QR.forcedAnon && !threadID ? post.sub : undefined),
       com:     post.com,
       upfile:  post.file,
-      filetag,
       spoiler: post.spoiler,
       flag:    post.flag,
     };
@@ -931,7 +1109,6 @@ var QR = {
 
     let cb = (response) => {
       if (response != null) {
-        QR.currentCaptcha = response;
           for (var key in response) {
             var val = response[key];
             options.form.append(key, val);
@@ -953,7 +1130,7 @@ var QR = {
         } else {
           delete QR.req;
           post.unlock();
-          QR.cooldown.auto = false
+          cooldownAuto = false
           QR.status();
         }
       });
@@ -984,7 +1161,6 @@ var QR = {
     }
 
     if (!connErr) QR.captcha.setUsed?.();
-    delete QR.currentCaptcha;
 
     if (err) {
       let m;
@@ -996,34 +1172,34 @@ var QR = {
         else if (/expired/i.test(err.textContent))
           err = 'This CAPTCHA is no longer valid because it has expired.';
         // Do not auto post with a wrong captcha.
-        QR.cooldown.auto = false;
+        cooldownAuto = false;
       } else if (connErr) {
         if (QR.errorCount >= 5) {
           // Too many posting errors can ban you. Stop autoposting after 5 errors.
-          QR.cooldown.auto = false;
+          cooldownAuto = false;
         } else {
           // Something must've gone terribly wrong if you get captcha errors without captchas.
           // Don't auto-post indefinitely in that case.
-          QR.cooldown.auto = QR.captcha.isEnabled || connErr;
+          cooldownAuto = QR.captcha.isEnabled || connErr;
           // Too many frequent mistyped captchas will auto-ban you!
           // On connection error, the post most likely didn't go through.
           // If the post did go through, it should be stopped by the duplicate reply cooldown.
-          QR.cooldown.addDelay(post, 2);
+          addCooldownDelay(post, 2);
         }
       } else if (err.textContent && (m = err.textContent.match(/\d+\s+(?:minute|second)/gi)) && !/duplicate|hour/i.test(err.textContent)) {
-        QR.cooldown.auto = !/have\s+been\s+muted/i.test(err.textContent);
+        cooldownAuto = !/have\s+been\s+muted/i.test(err.textContent);
 
         let seconds = 0;
         for (var mi of m)
           seconds += (/minute/i.test(mi) ? 60 : 1) * (+mi.match(/\d+/)[0]);
 
         /muted/i.test(err.textContent)
-          ? QR.cooldown.addMute(seconds) : QR.cooldown.addDelay(post, seconds);
+          ? addMuteCooldown(seconds) : addCooldownDelay(post, seconds);
 
       } else { // stop auto-posting
-        QR.cooldown.auto = false;
+        cooldownAuto = false;
       }
-      QR.captcha.setup(QR.cooldown.auto && [QR.nodes.status, d.body].includes(d.activeElement));
+      QR.captcha.setup(cooldownAuto && [QR.nodes.status, d.body].includes(d.activeElement));
       QR.status();
       QR.error(err);
       return;
@@ -1047,7 +1223,7 @@ var QR = {
 
     // Enable auto-posting if we have stuff left to post, disable it otherwise.
     const postsCount = QR.posts.length - 1;
-    QR.cooldown.auto = postsCount && isReply;
+    cooldownAuto = postsCount && isReply;
 
     const lastPostToThread = !QR.posts.slice(1).some(p => p.thread === post.thread);
 
@@ -1066,7 +1242,7 @@ var QR = {
     if (Conf['Posting Success Notifications'])
       QR.notifications.push(new Notice('success', h1.textContent, 5));
 
-    QR.cooldown.add(threadID, postID);
+    addCooldown(threadID, postID);
 
     const URL = threadID === postID
       // new thread
@@ -1108,9 +1284,8 @@ var QR = {
     if (oldReq && !QR.req.isUploadFinished) {
       delete QR.req;
       oldReq.abort();
-      delete QR.currentCaptcha;
       QR.posts[0].unlock();
-      QR.cooldown.auto = false;
+      cooldownAuto = false;
       QR.notifications.push(new Notice('info', 'QR upload aborted.', 5));
     }
     QR.status();
@@ -1175,237 +1350,38 @@ var QR = {
     URL.revokeObjectURL(QR.previewUrl);
   },
 
-  cooldown: {
-    seconds: 0,
-    delays: {
-      deletion: 60
-    }, // cooldown for deleting posts/files
-
-    // set in setup
-    maxDelay: 0,
-    isSetup: false,
-    auto: false,
+    cooldown: {
     data: {} as Record<string, any>,
 
     // Called from Main
     init() {
       if (!Conf['Quick Reply']) return;
       this.data = Conf.cooldowns;
-      this.changes = dict();
-      $.sync('cooldowns', this.sync);
-    },
-
-    // Called from QR
-    setup() {
-      // Read cooldown times
-      $.extend(QR.cooldown.delays, g.BOARD.cooldowns());
-
-      // The longest reply cooldown, for use in pruning old reply data
-      QR.cooldown.maxDelay = 0;
-      for (var type in QR.cooldown.delays) {
-        var delay = QR.cooldown.delays[type];
-        if (!['thread', 'thread_global'].includes(type))
-          QR.cooldown.maxDelay = Math.max(QR.cooldown.maxDelay, delay);
-      }
-
-      QR.cooldown.isSetup = true;
-      QR.cooldown.start();
-    },
-
-    start() {
-      const {data} = QR.cooldown;
-      if (!Conf.Cooldown || !QR.cooldown.isSetup || QR.cooldown.isCounting || ((Object.keys(data[g.BOARD.ID] || {}).length + Object.keys(data.global || {}).length) <= 0)) return;
-      QR.cooldown.isCounting = true;
-      QR.cooldown.count();
-    },
-
-    sync(data) {
-      QR.cooldown.data = data || dict();
-      QR.cooldown.start();
-    },
-
-    add(threadID, postID) {
-      if (!Conf.Cooldown) return;
-      const start = Date.now();
-      const boardID = g.BOARD.ID;
-      QR.cooldown.set(boardID, start, { threadID, postID });
-      if (threadID === postID) QR.cooldown.set('global', start, { boardID, threadID, postID });
-      QR.cooldown.save();
-      QR.cooldown.start();
-    },
-
-    addDelay(post, delay) {
-      if (!Conf.Cooldown) return;
-      const cooldown = QR.cooldown.categorize(post);
-      cooldown.delay = delay;
-      QR.cooldown.set(g.BOARD.ID, Date.now(), cooldown);
-      QR.cooldown.save();
-      QR.cooldown.start();
-    },
-
-    addMute(delay) {
-      if (!Conf.Cooldown) return;
-      QR.cooldown.set(g.BOARD.ID, Date.now(), { type: 'mute', delay });
-      QR.cooldown.save();
-      QR.cooldown.start();
+      cooldownChanges = dict();
+      $.sync('cooldowns', syncCooldowns);
     },
 
     delete(post) {
       if (!QR.cooldown.data) return;
       const cooldowns = (QR.cooldown.data[post.board.ID] || (QR.cooldown.data[post.board.ID] = dict()));
-      for (var id in cooldowns) {
-        let cooldown = cooldowns[id];
-        if ((cooldown.delay == null) && (cooldown.threadID === post.thread.ID) && (cooldown.postID === post.ID)) QR.cooldown.set(post.board.ID, id, null);
+      for (const id in cooldowns) {
+        const cooldown = cooldowns[id];
+        if ((cooldown.delay == null) && (cooldown.threadID === post.thread.ID) && (cooldown.postID === post.ID)) setCooldownEntry(post.board.ID, id, null);
       }
-      QR.cooldown.save();
+      saveCooldowns();
     },
 
     secondsDeletion(post) {
       if (!QR.cooldown.data || !Conf.Cooldown) return 0;
       const cooldowns = QR.cooldown.data[post.board.ID] || dict();
-      for (var start in cooldowns) {
-        var cooldown = cooldowns[start];
+      for (const start in cooldowns) {
+        const cooldown = cooldowns[start];
         if ((cooldown.delay == null) && (cooldown.threadID === post.thread.ID) && (cooldown.postID === post.ID)) {
-          var seconds = QR.cooldown.delays.deletion - Math.floor((Date.now() - start) / SECOND);
+          const seconds = cooldownDelays.deletion - Math.floor((Date.now() - start) / SECOND);
           return Math.max(seconds, 0);
         }
       }
       return 0;
-    },
-
-    categorize(post) {
-      if (post.thread === 'new') return { type: 'thread' };
-
-      return {
-        type: !!post.file ? 'image' : 'reply',
-        threadID: +post.thread
-      };
-    },
-
-    mergeChange(data, scope, id, value) {
-      if (value) {
-        (data[scope] || (data[scope] = dict()))[id] = value;
-      } else if (scope in data) {
-        delete data[scope][id];
-        if (Object.keys(data[scope]).length === 0) delete data[scope];
-      }
-    },
-
-    set(scope, id, value) {
-      QR.cooldown.mergeChange(QR.cooldown.data, scope, id, value);
-      (QR.cooldown.changes[scope] || (QR.cooldown.changes[scope] = dict()))[id] = value;
-    },
-
-    save() {
-      const {changes} = QR.cooldown;
-      if (!Object.keys(changes).length) return;
-      $.get('cooldowns', dict(), ({cooldowns}) => {
-        for (var scope in QR.cooldown.changes) {
-          for (var id in QR.cooldown.changes[scope]) {
-            var value = QR.cooldown.changes[scope][id];
-            QR.cooldown.mergeChange(cooldowns, scope, id, value);
-          }
-          QR.cooldown.data = cooldowns;
-        }
-        $.set('cooldowns', cooldowns, () => QR.cooldown.changes = dict());
-      });
-    },
-
-    clear() {
-      QR.cooldown.data = dict();
-      QR.cooldown.changes = dict();
-      QR.cooldown.auto = false;
-      QR.cooldown.update();
-      $.queueTask($.delete, 'cooldowns');
-    },
-
-    update() {
-      let cooldown;
-      if (!QR.cooldown.isCounting) return;
-
-      let save = false;
-      let nCooldowns = 0;
-      const now = Date.now();
-      const { type, threadID } = QR.cooldown.categorize(QR.posts[0]);
-      let seconds = 0;
-
-      if (Conf.Cooldown) {
-        for (var scope of [g.BOARD.ID, 'global']) {
-          var cooldowns = (QR.cooldown.data[scope] || (QR.cooldown.data[scope] = dict()));
-
-          for (var start in cooldowns) {
-            cooldown = cooldowns[start];
-            start = +start;
-            var elapsed = Math.floor((now - start) / SECOND);
-            if (elapsed < 0) { // clock changed since then?
-              QR.cooldown.set(scope, start, null);
-              save = true;
-              continue;
-            }
-
-            // Explicit delays from error messages
-            if (cooldown.delay != null) {
-              if (cooldown.delay <= elapsed) {
-                QR.cooldown.set(scope, start, null);
-                save = true;
-              } else if (((cooldown.type === type) && (cooldown.threadID === threadID)) || (cooldown.type === 'mute')) {
-                // Delays only apply to the given post type and thread.
-                seconds = Math.max(seconds, cooldown.delay - elapsed);
-              }
-              continue;
-            }
-
-            // Clean up expired cooldowns
-            var maxDelay = cooldown.threadID !== cooldown.postID
-              ? QR.cooldown.maxDelay : QR.cooldown.delays[scope === 'global'
-              ? 'thread_global' : 'thread'];
-
-            if (QR.cooldown.customCooldown)
-              maxDelay = Math.max(maxDelay, parseInt(Conf.customCooldown, 10));
-
-            if (maxDelay <= elapsed) {
-              QR.cooldown.set(scope, start, null);
-              save = true;
-              continue;
-            }
-
-            if (((type === 'thread') === (cooldown.threadID === cooldown.postID)) && (cooldown.boardID !== g.BOARD.ID)) {
-              // Only cooldowns relevant to this post can set the seconds variable:
-              //   reply cooldown with a reply, thread cooldown with a thread.
-              // Inter-board thread cooldowns only apply on boards other than the one they were posted on.
-              var suffix = scope === 'global' ? '_global' : '';
-              seconds = Math.max(seconds, QR.cooldown.delays[type + suffix] - elapsed);
-
-              // If additional cooldown is enabled, add the configured seconds to the count.
-              if (QR.cooldown.customCooldown)
-                seconds = Math.max(seconds, parseInt(Conf.customCooldown, 10) - elapsed);
-            }
-          }
-
-          nCooldowns += Object.keys(cooldowns).length;
-        }
-      }
-
-      if (save) QR.cooldown.save();
-
-      if (nCooldowns) {
-        clearTimeout(QR.cooldown.timeout);
-        QR.cooldown.timeout = setTimeout(QR.cooldown.count, SECOND);
-      } else {
-        delete QR.cooldown.isCounting;
-      }
-
-      // Update the status when we change posting type.
-      // Don't get stuck at some random number.
-      // Don't interfere with progress status updates.
-      const update = seconds !== QR.cooldown.seconds;
-      QR.cooldown.seconds = seconds;
-      if (update) QR.status();
-    },
-
-    count() {
-      QR.cooldown.update();
-      if ((QR.cooldown.seconds === 0) && QR.cooldown.auto && !QR.req) QR.submit();
     }
   },
 
@@ -1770,9 +1746,9 @@ class post {
   preventAutoPost() {
     // Disable auto-posting if you're editing the first post
     // during the last 5 seconds of the cooldown.
-    if (QR.cooldown.auto && (this === QR.posts[0])) {
-      QR.cooldown.update(); // adding/removing file can change cooldown
-      if (QR.cooldown.seconds <= 5) QR.cooldown.auto = false;
+    if (cooldownAuto && (this === QR.posts[0])) {
+      updateCooldown(); // adding/removing file can change cooldown
+      if (cooldownSeconds <= 5) cooldownAuto = false;
     }
   }
 
