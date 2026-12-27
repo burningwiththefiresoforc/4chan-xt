@@ -68,7 +68,7 @@
 // @updateURL    https://github.com/burningwiththefiresoforc/4chan-xt/raw/refs/heads/project-XT/builds/4chan-XT.meta.js
 // @downloadURL  https://github.com/burningwiththefiresoforc/4chan-xt/raw/refs/heads/project-XT/builds/4chan-XT.user.js
 // @homepageURL  https://github.com/burningwiththefiresoforc/4chan-xt/
-// @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAACVBMVEUAAGcAAABmzDNZt9VtAAAAAXRSTlMAQObYZgAAAF1JREFUeNrtkYEGwDAUxLb9/0cPNJB6BqLYobhc4PX6nj/3yoAagepZAWxRIMzAZSEIgLdlIBAv7DMOBLJ1mPaCHda9cOyV5p/uBV/TTS+YuewFXpexAOYdykA4Ly/hJQbBjgt3/wAAAABJRU5ErkJggg==
+// @icon         https://github.com/burningwiththefiresoforc/4chan-xt/raw/refs/heads/project-XT/src/meta/icon48.png
 // @license      MIT
 // ==/UserScript==
 /*
@@ -200,10 +200,8 @@
    "issues": "https://github.com/burningwiththefiresoforc/4chan-xt/issues",
    "newIssue": "https://github.com/burningwiththefiresoforc/4chan-xt/issues",
    "newIssueMaxLength": 8181,
-   "alternatives": "https://www.4chan-x.net/4chan_alternatives.html",
    "appid": "lacclbnghgdicfifcamcmcnilckjamag",
    "appidGecko": "4chan-x@4chan-x.net",
-   "recaptchaKey": "6Ldp2bsSAAAAAAJ5uyx_lx34lJeEpTLVkP5k04qc",
    "min": {
     "chrome": "90",
     "firefox": "115",
@@ -232,9 +230,8 @@
     const output = (text) => text.toString().replace(regex, fn);
     output.cat = (templates) => {
       let html = '';
-      for (let i = 0; i < templates.length; i++) {
+      for (let i = 0; i < templates.length; i++)
         html += templates[i].innerHTML;
-      }
       return html;
     };
     return output;
@@ -242,7 +239,6 @@
   const d = document;
   const doc = d.documentElement;
   const c = console;
-  // return (doc = d.documentElement);
   const docSet = () => doc;
 
   // This file was created because these functions on $ were sometimes not initialized yet because of circular
@@ -292,9 +288,8 @@
       return obj;
     } else if (obj instanceof Array) {
       const arr = [];
-      for (let i = 0, end = obj.length; i < end; i++) {
+      for (let i = 0; i < obj.length; i++)
         arr.push(dict.clone(obj[i]));
-      }
       return arr;
     } else {
       const map = Object.create(null);
@@ -305,6 +300,14 @@
       return map;
     }
   };
+  function shortFilename(filename) {
+    const ext = filename.match(/\.?[^\.]*$/)[0];
+    return (filename.length - ext.length) > 30
+      ? `${filename.match(/(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^]){0,25}/)[0]}(...)${ext}`
+      : filename;
+  }
+  let indexEnabled = false;
+  function setIndexEnabled(val) { indexEnabled = val; }
   dict.json = (str) => dict.clone(JSON.parse(str));
   const SECOND = 1000;
   const MINUTE = SECOND * 60;
@@ -388,6 +391,7 @@
       }
     },
     initTinyBoard: ({ boardID, threadID }) => {
+      var _a;
       threadID = +threadID;
       const form = document.querySelector('form[name="post"]');
       window.$(document).ajaxComplete(function (event, request, settings) {
@@ -407,38 +411,8 @@
         document.dispatchEvent(event);
       });
       var originalNoko = window.tb_settings?.ajax?.always_noko_replies;
-      let base;
-      (((base = window.tb_settings || (window.tb_settings = {}))).ajax || (base.ajax = {})).always_noko_replies = true;
-    },
-    setupCaptcha: ({ recaptchaKey }) => {
-      const render = function () {
-        const { classList } = document.documentElement;
-        const container = document.querySelector('#qr .captcha-container');
-        container.dataset.widgetID = window.grecaptcha.render(container, {
-          sitekey: recaptchaKey,
-          theme: classList.contains('tomorrow') || classList.contains('spooky') || classList.contains('dark-captcha') ? 'dark' : 'light',
-          callback(response) {
-            window.dispatchEvent(new CustomEvent('captcha:success', { detail: response }));
-          }
-        });
-      };
-      if (window.grecaptcha) {
-        render();
-      } else {
-        const cbNative = window.onRecaptchaLoaded;
-        window.onRecaptchaLoaded = function () {
-          render();
-          cbNative();
-        };
-        if (!document.head.querySelector('script[src^="https://www.google.com/recaptcha/api.js"]')) {
-          const script = document.createElement('script');
-          script.src = 'https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoaded&render=explicit';
-          document.head.appendChild(script);
-        }
-      }
-    },
-    resetCaptcha: () => {
-      window.grecaptcha.reset(document.querySelector('#qr .captcha-container').dataset.widgetID);
+      const base = ((_a = window).tb_settings ?? (_a.tb_settings = {}));
+      (base.ajax ?? (base.ajax = {})).always_noko_replies = true;
     },
     setupTCaptcha: ({ boardID, threadID, autoLoad }) => {
       const { TCaptcha } = window;
@@ -475,9 +449,8 @@
         onCancel() { Tegaki.bgColor = '#ffffff'; },
         width: +document.querySelector('#qr [name=oekaki-width]').value,
         height: +document.querySelector('#qr [name=oekaki-height]').value,
-        bgColor: document.querySelector('#qr [name=oekaki-bg]').checked ?
-          document.querySelector('#qr [name=oekaki-bgcolor]').value :
-          'transparent'
+        bgColor: document.querySelector('#qr [name=oekaki-bg]').checked
+          ? document.querySelector('#qr [name=oekaki-bgcolor]').value : 'transparent'
       });
     },
     qrTegakiLoad: () => {
@@ -489,9 +462,8 @@
         detail: { type: 'warning', content, lifetime: 20 }
       }));
       var cb = function (e) {
-        if (e) {
+        if (e)
           this.removeEventListener('QRMetadata', cb, false);
-        }
         const selected = document.getElementById('selected');
         if (!selected?.dataset.type)
           return error('No file to edit.');
@@ -503,9 +475,8 @@
           selected.addEventListener('QRMetadata', cb, false);
           return;
         }
-        if (Tegaki.bg) {
+        if (Tegaki.bg)
           Tegaki.destroy();
-        }
         FCX.oekakiName = name;
         Tegaki.open({
           onDone: FCX.oekakiCB,
@@ -542,7 +513,9 @@
   // loosely follows the jquery api:
   // http://api.jquery.com/
   // not chainable
-  const $ = (selector, root = document.body) => root.querySelector(selector);
+  const $ = (selector, root = d.body) => root.querySelector(selector);
+  const storageKey = key => g.NAMESPACE + key;
+  const noop = () => { };
   $.id = id => d.getElementById(id);
   $.ready = (fc) => {
     if (d.readyState !== 'loading') {
@@ -556,18 +529,14 @@
     $.on(d, 'DOMContentLoaded', cb);
   };
   $.formData = (form) => {
-    if (form instanceof HTMLFormElement) {
+    if (form instanceof HTMLFormElement)
       return new FormData(form);
-    }
     const fd = new FormData();
     for (var key in form) {
       var val = form[key];
       if (val) {
-        if ((typeof val === 'object') && 'newName' in val) {
-          fd.append(key, val, val.newName);
-        } else {
-          fd.append(key, val);
-        }
+        typeof val === 'object' && 'newName' in val
+          ? fd.append(key, val, val.newName) : fd.append(key, val);
       }
     }
     return fd;
@@ -579,55 +548,45 @@
     }
   };
   $.hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
-  $.getOwn = (obj, key) => {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      return obj[key];
-    } else {
-      return undefined;
-    }
-  };
-  $.ajax = (function () {
-    let pageXHR = XMLHttpRequest;
-    if (window.wrappedJSObject && !XMLHttpRequest.wrappedJSObject) {
-      try {
-        pageXHR = XPCNativeWrapper(window.wrappedJSObject.XMLHttpRequest);
-      } catch (e) { }
-    }
-    return function (url, options = {}) {
-      if (options.responseType == null)
-        options.responseType = 'json';
-      if (!options.type)
-        options.type = (options.form && 'post') || 'get';
-      // XXX https://forums.lanik.us/viewtopic.php?f=64&t=24173&p=78310
-      // url = url.replace(/^((?:https?:)?\/\/(?:\w+\.)?(?:4chan(?:nel)?|4cdn)\.org)\/adv\//, '$1//adv/');
-      url = url.replace(/^((?:https?:)?\/\/(?:\w+\.)?(?:4chan|4cdn)\.org)\/adv\//, '$1//adv/');
-      const { onloadend, timeout, responseType, withCredentials, type, onprogress, form, headers } = options;
-      const r = new pageXHR();
-      try {
-        r.open(type, url, true);
-        const object = headers || {};
-        for (var key in object) {
-          var value = object[key];
-          r.setRequestHeader(key, value);
-        }
-        $.extend(r, { onloadend, timeout, responseType, withCredentials });
-        $.extend(r.upload, { onprogress });
-        // connection error or content blocker
-        $.on(r, 'error', function () { if (!r.status) {
-          c.warn(`${meta.name} failed to load: ${url}`);
-        } });
-        r.send(form);
-      } catch (err) {
-        // XXX Some content blockers in Firefox (e.g. Adblock Plus and NoScript) throw an exception instead of simulating a connection error.
-        if (err.result !== 0x805e0006)
-          throw err;
-        r.onloadend = onloadend;
-        $.queueTask($.event, 'error', null, r);
-        $.queueTask($.event, 'loadend', null, r);
+  $.getOwn = (obj, key) => $.hasOwn(obj, key) ? obj[key] : undefined;
+  let pageXHR = XMLHttpRequest;
+  if (window.wrappedJSObject && !XMLHttpRequest.wrappedJSObject) {
+    try {
+      pageXHR = XPCNativeWrapper(window.wrappedJSObject.XMLHttpRequest);
+    } catch (e) { }
+  }
+  $.ajax = function (url, options = {}) {
+    if (options.responseType == null)
+      options.responseType = 'json';
+    if (!options.type)
+      options.type = (options.form && 'post') || 'get';
+    // XXX https://forums.lanik.us/viewtopic.php?f=64&t=24173&p=78310
+    url = url.replace(/^((?:https?:)?\/\/(?:\w+\.)?(?:4chan|4cdn)\.org)\/adv\//, '$1//adv/');
+    const { onloadend, timeout, responseType, withCredentials, type, onprogress, form, headers } = options;
+    const r = new pageXHR();
+    try {
+      r.open(type, url, true);
+      const object = headers || {};
+      for (var key in object) {
+        var value = object[key];
+        r.setRequestHeader(key, value);
       }
-      return r;
-    };
-  })();
+      $.extend(r, { onloadend, timeout, responseType, withCredentials });
+      $.extend(r.upload, { onprogress });
+      // connection error or content blocker
+      $.on(r, 'error', () => { if (!r.status)
+        c.warn(`${meta.name} failed to load: ${url}`); });
+      r.send(form);
+    } catch (err) {
+      // XXX Some content blockers in Firefox (e.g. Adblock Plus and NoScript) throw an exception instead of simulating a connection error.
+      if (err.result !== 0x805e0006)
+        throw err;
+      r.onloadend = onloadend;
+      $.queueTask($.event, 'error', null, r);
+      $.queueTask($.event, 'loadend', null, r);
+    }
+    return r;
+  };
   // Status Code 304: Not modified
   // With the `If-Modified-Since` header we only receive the HTTP headers and no body for 304 responses.
   // This saves a lot of bandwidth and CPU time for both the users and the servers.
@@ -641,45 +600,42 @@
     const r = (ajax || $.ajax)(url, {
       onloadend() {
         ($.lastModified[bucket] || ($.lastModified[bucket] = dict()))[url] = this.getResponseHeader('Last-Modified');
-        return cb.call(this);
+        cb.call(this);
       },
       timeout,
       headers
     });
     return r;
   };
-  (function () {
+  {
     const reqs = dict();
     $.cache = function (url, cb, options = {}) {
       const { ajax } = options;
       let req = reqs[url];
       if (req) {
-        if (req.callbacks) {
-          req.callbacks.push(cb);
-        } else {
-          $.queueTask(() => cb.call(req, { isCached: true }));
-        }
+        req.callbacks
+          ? req.callbacks.push(cb)
+          : $.queueTask(() => cb.call(req, { isCached: true }));
         return req;
       }
       const onloadend = function () {
         if (!this.status)
           delete reqs[url];
-        for (cb of this.callbacks) {
-          (cb => $.queueTask(() => cb.call(this, { isCached: false })))(cb);
-        }
+        for (const callback of this.callbacks)
+          (fn => $.queueTask(() => fn.call(this, { isCached: false })))(callback);
         delete this.callbacks;
       };
       req = (ajax || $.ajax)(url, { onloadend });
       req.callbacks = [cb];
       return reqs[url] = req;
     };
-    return $.cleanCache = function (testf) {
-      for (var url in reqs) {
+    $.cleanCache = testf => {
+      for (const url in reqs) {
         if (testf(url))
           delete reqs[url];
       }
     };
-  })();
+  }
   $.cb = {
     checked() {
       if ($.hasOwn(Conf, this.name)) {
@@ -695,15 +651,11 @@
     }
   };
   $.asap = (test, cb) => {
-    if (test()) {
-      return cb();
-    } else {
-      return setTimeout($.asap, 25, test, cb);
-    }
+    return test() ? cb() : setTimeout($.asap, 25, test, cb);
   };
   $.onExists = (root, selector, cb) => {
-    let el;
-    if (el = $(selector, root)) {
+    let el = $(selector, root);
+    if (el) {
       cb(el);
       return;
     }
@@ -759,7 +711,7 @@
   $.after = (root, el) => root.parentNode.insertBefore($.nodes(el), root.nextSibling);
   $.before = (root, el) => root.parentNode.insertBefore($.nodes(el), root);
   $.replace = (root, el) => root.parentNode.replaceChild($.nodes(el), root);
-  $.el = function (tag, properties, properties2) {
+  $.el = (tag, properties, properties2) => {
     const el = d.createElement(tag);
     if (properties)
       $.extend(el, properties);
@@ -767,24 +719,21 @@
       $.extend(el, properties2);
     return el;
   };
-  $.nodes = (nodes) => {
-    if (!(nodes instanceof Array))
+  $.nodes = nodes => {
+    if (!Array.isArray(nodes))
       return nodes;
     const frag = $.frag();
-    for (var node of nodes) {
+    for (const node of nodes)
       frag.appendChild(node);
-    }
     return frag;
   };
   $.on = (el, events, handler) => {
-    for (var event of events.split(' ')) {
+    for (var event of events.split(' '))
       el.addEventListener(event, handler, false);
-    }
   };
   $.off = (el, events, handler) => {
-    for (var event of events.split(' ')) {
+    for (var event of events.split(' '))
       el.removeEventListener(event, handler, false);
-    }
   };
   $.one = (el, events, handler) => {
     var cb = function (e) {
@@ -794,43 +743,17 @@
     $.on(el, events, cb);
   };
   $.event = (event, detail, root = d) => {
-    if (!globalThis.chrome?.extension) {
-      if ((detail != null) && (typeof cloneInto === 'function')) {
-        detail = cloneInto(detail, d.defaultView);
-      }
-    }
+    if (!globalThis.chrome?.extension && detail != null && typeof cloneInto === 'function')
+      detail = cloneInto(detail, d.defaultView);
     root.dispatchEvent(new CustomEvent(event, { bubbles: true, cancelable: true, detail }));
   };
   $.modifiedClick = e => e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || (e.button !== 0);
-  if (!globalThis.chrome?.extension) {
+  if (!globalThis.chrome?.extension)
     $.open = (GM?.openInTab != null)
-      ? GM.openInTab
-      : (typeof GM_openInTab !== 'undefined' && GM_openInTab !== null)
-        ? GM_openInTab
-        : url => window.open(url, '_blank');
-  } else {
+      ? GM.openInTab : (typeof GM_openInTab !== 'undefined' && GM_openInTab !== null)
+      ? GM_openInTab : url => window.open(url, '_blank');
+  else
     $.open = url => window.open(url, '_blank');
-  }
-  $.debounce = function (wait, fn) {
-    let lastCall = 0;
-    let timeout = null;
-    let that = null;
-    let args = null;
-    const exec = function () {
-      lastCall = Date.now();
-      return fn.apply(that, args);
-    };
-    return function () {
-      args = arguments;
-      that = this;
-      if (lastCall < (Date.now() - wait))
-        return exec();
-      // stop current reset
-      clearTimeout(timeout);
-      // after wait, let next invocation execute immediately
-      return timeout = setTimeout(exec, wait);
-    };
-  };
   $.queueTask = (function () {
     const taskQueue = [];
     const execTask = function () {
@@ -851,29 +774,26 @@
    * @returns A promise with the data object, which might be mutated by the function. If you're not using that, you can
    * still await it to make sure the function is done.
    */
-  $.global = async function (fn, data) {
-    if (platform === 'crx' && chrome.runtime.getManifest().manifest_version === 3) {
+  $.global = async (fn, data) => {
+    if (platform === 'crx' && chrome.runtime.getManifest().manifest_version === 3)
       return $.eventPageRequest({ type: 'runInPageContext', fn, data });
-    } else {
-      if (doc) {
-        const script = $.el('script', { textContent: `(${PageContextFunctions[fn]})(document.currentScript.dataset);` });
-        if (data)
-          $.extend(script.dataset, data);
-        $.add((d.head || doc), script);
-        $.rm(script);
-        return script.dataset;
-      } else {
-        // XXX dwb
-        try {
-          PageContextFunctions[fn](data);
-        } catch (error) {
-          console.error(error);
-        }
-        return data;
-      }
+    if (doc) {
+      const script = $.el('script', { textContent: `(${PageContextFunctions[fn]})(document.currentScript.dataset);` });
+      if (data)
+        $.extend(script.dataset, data);
+      $.add((d.head || doc), script);
+      $.rm(script);
+      return script.dataset;
     }
+    // XXX dwb
+    try {
+      PageContextFunctions[fn](data);
+    } catch (error) {
+      console.error(error);
+    }
+    return data;
   };
-  $.bytesToString = function (size) {
+  $.bytesToString = size => {
     let unit = 0; // Bytes
     while (size >= 1024) {
       size /= 1024;
@@ -888,51 +808,43 @@
       : Math.round(size);
     return `${size} ${['B', 'KB', 'MB', 'GB'][unit]}`;
   };
-  $.minmax = (value, min, max) => value < min
-    ? min : value > max
-    ? max : value;
+  $.unescape = text => {
+    if (text == null)
+      return text;
+    return text.replace(/<[^>]*>/g, '').replace(/&(amp|#039|quot|lt|gt|#44);/g, c => ({
+      '&amp;': '&', '&#039;': "'", '&quot;': '"', '&lt;': '<', '&gt;': '>', '&#44;': ','
+    }[c]));
+  };
+  $.minmax = (value, min, max) => value < min ? min : value > max ? max : value;
   $.hasAudio = video => video.mozHasAudio || !!video.webkitAudioDecodedByteCount ||
     video.nextElementSibling?.tagName === 'AUDIO'; // sound posts
   $.luma = rgb => (rgb[0] * 0.299) + (rgb[1] * 0.587) + (rgb[2] * 0.114);
-  $.unescape = function (text) {
-    if (text == null)
-      return text;
-    return text.replace(/<[^>]*>/g, '').replace(/&(amp|#039|quot|lt|gt|#44);/g, c => ({ '&amp;': '&', '&#039;': "'", '&quot;': '"', '&lt;': '<', '&gt;': '>', '&#44;': ',' })[c]);
-  };
   $.isImage = url => /\.(jpe?g|jfif|png|gif|bmp|webp|avif|jxl)$/i.test(url);
   $.isVideo = url => /\.(webm|mp4|ogv)$/i.test(url);
-  $.engine = (function () {
-    if (/Edge\//.test(navigator.userAgent))
-      return 'edge';
-    if (/Chrome\//.test(navigator.userAgent))
-      return 'blink';
-    if (/WebKit\//.test(navigator.userAgent))
-      return 'webkit';
-    if (/Gecko\/|Goanna/.test(navigator.userAgent))
-      return 'gecko'; // Goanna = Pale Moon 26+
-  })();
+  const ua = navigator.userAgent;
+  $.engine =
+    /Edge\//.test(ua) ? 'edge' :
+      /Chrome\//.test(ua) ? 'blink' :
+        /WebKit\//.test(ua) ? 'webkit' :
+          /Gecko\/|Goanna/.test(ua) ? 'gecko' :
+            undefined;
   $.hasStorage = (function () {
     try {
-      if (localStorage.getItem(g.NAMESPACE + 'hasStorage') === 'true')
+      const key = storageKey('hasStorage');
+      if (localStorage.getItem(key) === 'true')
         return true;
-      localStorage.setItem(g.NAMESPACE + 'hasStorage', 'true');
-      return localStorage.getItem(g.NAMESPACE + 'hasStorage') === 'true';
+      localStorage.setItem(key, 'true');
+      return localStorage.getItem(key) === 'true';
     } catch (error) {
       return false;
     }
   })();
-  $.item = function (key, val) {
+  $.item = (key, val) => {
     const item = dict();
     item[key] = val;
     return item;
   };
-  $.oneItemSugar = fn => (function (key, val, cb) {
-    if (typeof key === 'string') {
-      return fn($.item(key, val), cb);
-    } else {
-      return fn(key, val);
-    }
-  });
+  $.oneItemSugar = fn => ((key, val, cb) => typeof key === 'string' ? fn($.item(key, val), cb) : fn(key, val));
   $.syncing = dict();
   $.securityCheck = (data) => { if (location.protocol !== 'https:')
     delete data['Redirect to HTTPS']; };
@@ -940,7 +852,7 @@
     // http://wiki.greasespot.net/Main_Page
     // https://tampermonkey.net/documentation.php
     if ((GM?.deleteValue != null) && window.BroadcastChannel && (typeof GM_addValueChangeListener === 'undefined' || GM_addValueChangeListener === null)) {
-      $.syncChannel = new BroadcastChannel(g.NAMESPACE + 'sync');
+      $.syncChannel = new BroadcastChannel(storageKey('sync'));
       $.on($.syncChannel, 'message', e => {
         for (const key in e.data) {
           const cb = $.syncing[key];
@@ -949,12 +861,12 @@
         }
       });
       $.sync = (key, cb) => $.syncing[key] = cb;
-      $.forceSync = function () { };
-      $.delete = function (keys, cb) {
+      $.forceSync = noop;
+      $.delete = (keys, cb) => {
         let key;
         if (!(keys instanceof Array))
           keys = [keys];
-        Promise.all(keys.map(key => GM.deleteValue(g.NAMESPACE + key))).then(function () {
+        return Promise.all(keys.map(key => GM.deleteValue(storageKey(key)))).then(function () {
           const items = dict();
           for (key of keys)
             items[key] = undefined;
@@ -962,9 +874,9 @@
           cb?.();
         });
       };
-      $.get = $.oneItemSugar(function (items, cb) {
+      $.get = $.oneItemSugar((items, cb) => {
         const keys = Object.keys(items);
-        return Promise.all(keys.map((key) => GM.getValue(g.NAMESPACE + key))).then(function (values) {
+        return Promise.all(keys.map((key) => GM.getValue(storageKey(key)))).then(function (values) {
           for (let i = 0; i < values.length; i++) {
             var val = values[i];
             if (val)
@@ -975,7 +887,7 @@
       });
       $.set = $.oneItemSugar(function (items, cb) {
         $.securityCheck(items);
-        return Promise.all(Object.entries(items).map(([key, val]) => GM.setValue(g.NAMESPACE + key, JSON.stringify(val)))).then(function () {
+        return Promise.all(Object.entries(items).map(([key, val]) => GM.setValue(storageKey(key), JSON.stringify(val)))).then(function () {
           $.syncChannel.postMessage(items);
           return cb?.();
         });
@@ -989,7 +901,7 @@
         $.getValue = key => localStorage.getItem(key);
         $.listValues = () => Object.keys(localStorage).filter(key => key.startsWith(g.NAMESPACE));
       } else {
-        $.getValue = function () { };
+        $.getValue = noop;
         $.listValues = () => [];
       }
       if (typeof GM_addValueChangeListener !== 'undefined' && GM_addValueChangeListener !== null) {
@@ -997,7 +909,7 @@
         $.deleteValue = GM_deleteValue;
       } else if (typeof GM_deleteValue !== 'undefined' && GM_deleteValue !== null) {
         $.oldValue = dict();
-        $.setValue = function (key, val) {
+        $.setValue = (key, val) => {
           GM_setValue(key, val);
           if (key in $.syncing) {
             $.oldValue[key] = val;
@@ -1005,7 +917,7 @@
               return localStorage.setItem(key, val); // for `storage` events
           }
         };
-        $.deleteValue = function (key) {
+        $.deleteValue = (key) => {
           GM_deleteValue(key);
           if (key in $.syncing) {
             delete $.oldValue[key];
@@ -1028,66 +940,65 @@
           return localStorage.removeItem(key);
         };
       } else {
-        $.setValue = function () { };
-        $.deleteValue = function () { };
+        $.setValue = noop;
+        $.deleteValue = noop;
         $.cantSync = ($.cantSet = true);
       }
       if (typeof GM_addValueChangeListener !== 'undefined' && GM_addValueChangeListener !== null) {
-        $.sync = (key, cb) => $.syncing[key] = GM_addValueChangeListener(g.NAMESPACE + key, function (key2, oldValue, newValue, remote) {
+        $.sync = (key, cb) => $.syncing[key] = GM_addValueChangeListener(storageKey(key), function (key2, oldValue, newValue, remote) {
           if (remote) {
             if (newValue !== undefined)
               newValue = dict.json(newValue);
             return cb(newValue, key);
           }
         });
-        $.forceSync = function () { };
+        $.forceSync = noop;
       } else if ((typeof GM_deleteValue !== 'undefined' && GM_deleteValue !== null) || $.hasStorage) {
-        $.sync = function (key, cb) {
-          key = g.NAMESPACE + key;
+        $.sync = (key, cb) => {
+          key = storageKey(key);
           $.syncing[key] = cb;
           return $.oldValue[key] = $.getValue(key);
         };
-        (function () {
-          const onChange = function ({ key, newValue }) {
-            let cb;
-            if (!(cb = $.syncing[key]))
+        {
+          const onChange = ({ key, newValue }) => {
+            let cb = $.syncing[key];
+            if (!cb)
               return;
             if (newValue != null) {
               if (newValue === $.oldValue[key])
                 return;
               $.oldValue[key] = newValue;
-              return cb(dict.json(newValue), key.slice(g.NAMESPACE.length));
+              return cb(dict.json(newValue), unstorageKey(key));
             } else {
               if ($.oldValue[key] == null)
                 return;
               delete $.oldValue[key];
-              return cb(undefined, key.slice(g.NAMESPACE.length));
+              return cb(undefined, unstorageKey(key));
             }
           };
           $.on(window, 'storage', onChange);
-          return $.forceSync = function (key) {
+          $.forceSync = (key) => {
             // Storage events don't work across origins
             // e.g. http://boards.4chan.org and https://boards.4chan.org
             // so force a check for changes to avoid lost data.
-            key = g.NAMESPACE + key;
+            key = storageKey(key);
             return onChange({ key, newValue: $.getValue(key) });
           };
-        })();
+        }
       } else {
-        $.sync = function () { };
-        $.forceSync = function () { };
+        $.sync = noop;
+        $.forceSync = noop;
       }
       $.delete = function (keys) {
         if (!(keys instanceof Array))
           keys = [keys];
-        for (var key of keys) {
-          $.deleteValue(g.NAMESPACE + key);
-        }
+        for (var key of keys)
+          $.deleteValue(storageKey(key));
       };
       $.get = $.oneItemSugar((items, cb) => $.queueTask($.getSync, items, cb));
-      $.getSync = function (items, cb) {
+      $.getSync = (items, cb) => {
         for (var key in items) {
-          let val2 = $.getValue(g.NAMESPACE + key);
+          let val2 = $.getValue(storageKey(key));
           if (val2) {
             try {
               items[key] = dict.json(val2);
@@ -1100,17 +1011,17 @@
         }
         return cb(items);
       };
-      $.set = $.oneItemSugar(function (items, cb) {
+      $.set = $.oneItemSugar((items, cb) => {
         $.securityCheck(items);
         return $.queueTask(function () {
           for (var key in items) {
             var value = items[key];
-            $.setValue(g.NAMESPACE + key, JSON.stringify(value));
+            $.setValue(storageKey(key), JSON.stringify(value));
           }
           return cb?.();
         });
       });
-      $.clear = function (cb) {
+      $.clear = (cb) => {
         // XXX https://github.com/greasemonkey/greasemonkey/issues/2033
         // Also support case where GM_listValues is not defined.
         $.delete(Object.keys(Conf));
@@ -1320,16 +1231,14 @@
   const YoutubeSvg = 'M549.7 124.1C543.5 100.4 524.9 81.8 501.4 75.5 458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5C51.2 81.8 32.7 100.4 26.4 124.1 15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8 42.6 11.5 213.4 11.5 213.4 11.5s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6l0-162.4 142.7 81.2-142.7 81.2z';
   const YoutubeW = 576, YoutubeH = 512;
 
-  // import linkifyInstallgentoo from './linkify.installgentoo.png';
   const toSvg = (data, w, h) => {
-    if (data.trimStart().startsWith('<svg')) {
+    if (data.trimStart().startsWith('<svg'))
       return data.replace(/fill="[^"]*"/g, 'fill="currentColor"');
-    } else if (data.trimStart().startsWith('<')) {
+    else if (data.trimStart().startsWith('<'))
       return `<svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 ${w} ${h}" fill="currentColor">${data}</svg>`;
-    } else {
+    else
       return `<svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 ${w} ${h}">` +
         `<path d="${data}" fill="currentColor"/></svg>`;
-    }
   };
   const icons = {
     image: toSvg(ImageSvg, ImageW, ImageH),
@@ -1390,11 +1299,8 @@
       const html = icons[name];
       if (!html)
         throw new Error(`Icon "${name}" not found.`);
-      if (altText) {
-        node.innerHTML = `<span class="icon--alt-text">${E(altText)}</span>${html}`;
-      } else {
-        node.innerHTML = html;
-      }
+      node.innerHTML = altText
+        ? `<span class="icon--alt-text">${E(altText)}</span>${html}` : html;
     },
     setLinkify(el) {
       if (el.querySelector('.linkify-icon'))
@@ -1413,7 +1319,7 @@
     raw: (name) => ({ innerHTML: icons[name], [isEscaped]: true }),
   };
 
-  const noticesRoot = document.createElement('div');
+  const noticesRoot = d.createElement('div');
   noticesRoot.id = 'notifications';
   class Notice {
       constructor(type, content, timeout, onclose) {
@@ -1421,14 +1327,13 @@
           this.close = this.close.bind(this);
           this.timeout = timeout;
           this.onclose = onclose;
-          this.el = document.createElement('div');
+          this.el = d.createElement('div');
           this.el.innerHTML = `<a href="javascript:;" class="close" title="Close">${Icon.get('xmark')}</a><div class="message"></div>`;
           this.el.style.opacity = 0;
           this.setType(type);
           this.el.firstElementChild.addEventListener('click', this.close);
-          if (typeof content === 'string') {
-              content = document.createTextNode(content);
-          }
+          if (typeof content === 'string')
+              content = d.createTextNode(content);
           this.el.lastElementChild.appendChild(content);
           ready(this.add);
       }
@@ -1461,13 +1366,23 @@
               this.timeoutId = setTimeout(this.close, this.timeout * SECOND);
           }
       }
+      setMessage(msg) { this.el.lastElementChild.textContent = msg; }
+      appendMessage(extra) { this.el.lastElementChild.textContent += extra; }
+      update(type, msg, closeAfter = 1) {
+          this.setType(type);
+          this.setMessage(msg);
+          setTimeout(this.close, closeAfter * SECOND);
+      }
+      static finish(notice, type, msg, timeout = 1) {
+          if (notice)
+              return notice.update(type, msg, timeout);
+          new Notice(type, msg, timeout);
+      }
   }
 
-  // import QR from "../Posting/QR";
   var CrossOrigin = {
     binary(url, cb, headers = dict()) {
       // XXX https://forums.lanik.us/viewtopic.php?f=64&t=24173&p=78310
-      // url = url.replace(/^((?:https?:)?\/\/(?:\w+\.)?(?:4chan(?:nel)?|4cdn)\.org)\/adv\//, '$1//adv/');
       url = url.replace(/^((?:https?:)?\/\/(?:\w+\.)?(?:4chan|4cdn)\.org)\/adv\//, '$1//adv/');
 
         const fallback = function () {
@@ -1475,11 +1390,9 @@
             headers,
             responseType: 'arraybuffer',
             onloadend() {
-              if (this.status && this.response) {
-                return cb(new Uint8Array(this.response), this.getAllResponseHeaders());
-              } else {
-                return cb(null);
-              }
+              return this.status && this.response
+                ? cb(new Uint8Array(this.response), this.getAllResponseHeaders())
+                : cb(null);
             }
           });
         };
@@ -1509,8 +1422,8 @@
             }
             return cb(data, xhr.responseHeaders);
           },
-          onerror() { return cb(null); },
-          onabort() { return cb(null); }
+          onerror: () => cb(null),
+          onabort: () => cb(null)
         };
         try {
           return (GM?.xmlHttpRequest || GM_xmlhttpRequest)(gmOptions);
@@ -1531,10 +1444,6 @@
           contentType?.match(/\bname\s*=\s*"((\\"|[^"])+)"/i)?.[1];
         if (match)
           name = match.replace(/\\"/g, '"');
-        // if (/^text\/plain;\s*charset=x-user-defined$/i.test(mime)) {
-        //   // In JS Blocker (Safari) content type comes back as 'text/plain; charset=x-user-defined'; guess from filename instead.
-        //   mime = $.getOwn(QR.typeFromExtension, name.match(/[^.]*$/)[0].toLowerCase()) || 'application/octet-stream';
-        // } This appears to be have been deprecated
         cb(new File([data], name, { type: mime }));
       });
     },
@@ -1623,9 +1532,9 @@
             } catch (error) { }
             return req.onloadend();
           },
-          onerror() { return req.onloadend(); },
-          onabort() { return req.onloadend(); },
-          ontimeout() { return req.onloadend(); }
+          onerror: () => req.onloadend(),
+          onabort: () => req.onloadend(),
+          ontimeout: () => req.onloadend()
         };
         let gmReq;
         try {
@@ -1634,7 +1543,7 @@
           return $.ajax(url, options);
         }
         if (gmReq && (typeof gmReq.abort === 'function')) {
-          req.abort = function () {
+          req.abort = () => {
             try {
               return gmReq.abort();
             } catch (error1) { }
@@ -1732,9 +1641,82 @@
   }]
   ;
 
+  function base(archive) {
+    let { protocol } = location;
+    if (!$.getOwn(archive, protocol.slice(0, -1)))
+      protocol = protocol === 'https:' ? 'http:' : 'https:';
+    return `${protocol}//${archive.domain}/`;
+  }
+  const urlBuilders = {
+    thread(archive, { boardID, threadID, postID }) {
+      const foolfuuka = archive.software === 'foolfuuka';
+      // Keep the post number only if the location.hash was sent f.e.
+      let path = threadID ? `${boardID}/thread/${threadID}` : `${boardID}/post/${postID}`;
+      if (foolfuuka)
+        path += '/';
+      if (threadID && postID)
+        path += foolfuuka ? `#${postID}` : `#p${postID}`;
+      return base(archive) + path;
+    },
+    threadJSON: (archive, { boardID, threadID }) => `${base(archive)}_/api/chan/thread/?board=${boardID}&num=${threadID}`,
+    post(archive, { boardID, postID }) {
+      // For fuuka-based archives:
+      // https://github.com/eksopl/fuuka/issues/27
+      const url = `${base(archive)}_/api/chan/post/?board=${boardID}&num=${postID}`;
+      return Redirect.securityCheck(url) ? url : '';
+    },
+    file(archive, { boardID, filename }) {
+      if (!filename || /[sm]\.jpg$/.test(filename))
+        return '';
+      if (/(arch\.b4k\.co|Desuarchive|palanq\.win)$/.test(archive.name)) {
+        const [timeStamp, ext] = filename.split('.');
+        // remove last 3 digits
+        if (timeStamp.length > 13)
+          filename = `${timeStamp.slice(0, -3)}.${ext}`;
+      }
+      return `${base(archive)}${boardID}/full_image/${filename}`;
+    },
+    board: (archive, { boardID }) => `${base(archive)}${boardID}/`,
+    search(archive, { boardID, type, value }) {
+      type = type === 'name' ? 'username' : type === 'MD5' ? 'image' : type;
+      if (type === 'capcode') {
+        // https://github.com/pleebe/FoolFuuka/blob/bf4224eed04637a4d0bd4411c2bf5f9945dfec0b/src/Model/Search.php#L363
+        value = $.getOwn({
+          'Developer': 'dev',
+          'Verified': 'ver'
+        }, value) || value.toLowerCase();
+      } else if (type === 'image') {
+        value = value.replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
+      }
+      value = encodeURIComponent(value);
+      const path = archive.software === 'foolfuuka'
+        ? `${boardID}/search/${type}/${value}/` : type === 'image'
+        ? `${boardID}/image/${value}` : `${boardID}/?task=search2&search_${type}=${value}`;
+      return base(archive) + path;
+    },
+  };
+  function parse(responses, cb) {
+    const archives = [];
+    const archiveUIDs = dict();
+    for (const response of responses) {
+      for (const data of response) {
+        const uid = JSON.stringify(data.uid ?? data.name);
+        if (uid in archiveUIDs) {
+          $.extend(archiveUIDs[uid], data);
+        } else {
+          archiveUIDs[uid] = dict.clone(data);
+          archives.push(data);
+        }
+      }
+    }
+    const items = { archives, lastarchivecheck: Date.now() };
+    $.set(items);
+    $.extend(Conf, items);
+    Redirect.selectArchives();
+    return cb?.();
+  }
   const Redirect = {
     archives,
-    /** List of archives by compatible functions. */
     data: null,
     init() {
       this.selectArchives();
@@ -1801,16 +1783,15 @@
       }
       const fail = (url, action, msg) => new Notice('warning', `Error ${action} archive data from\n${url}\n${msg}`, 20);
       const load = i => (function () {
-        if (this.status !== 200) {
+        if (this.status !== 200)
           return fail(urls[i], 'fetching', (this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'));
-        }
         let { response } = this;
         if (!(response instanceof Array))
           response = [response];
         responses[i] = response;
         nloaded++;
         if (nloaded === urls.length)
-          return Redirect.parse(responses, cb);
+          return parse(responses, cb);
       });
       if (urls.length) {
         for (let i = 0; i < urls.length; i++) {
@@ -1829,89 +1810,15 @@
           }
         }
       } else {
-        Redirect.parse([], cb);
+        parse([], cb);
       }
-    },
-    parse(responses, cb) {
-      const archives = [];
-      const archiveUIDs = dict();
-      for (const response of responses) {
-        for (const data of response) {
-          const uid = JSON.stringify(data.uid ?? data.name);
-          if (uid in archiveUIDs) {
-            $.extend(archiveUIDs[uid], data);
-          } else {
-            archiveUIDs[uid] = dict.clone(data);
-            archives.push(data);
-          }
-        }
-      }
-      const items = { archives, lastarchivecheck: Date.now() };
-      $.set(items);
-      $.extend(Conf, items);
-      Redirect.selectArchives();
-      return cb?.();
     },
     to(dest, data) {
       const archive = (['search', 'board'].includes(dest)
         ? Redirect.data.thread : Redirect.data[dest]).get(data.boardID);
       if (!archive)
         return '';
-      return Redirect[dest](archive, data);
-    },
-    protocol(archive) {
-      let { protocol } = location;
-      if (!$.getOwn(archive, protocol.slice(0, -1)))
-        protocol = protocol === 'https:' ? 'http:' : 'https:';
-      return `${protocol}//`;
-    },
-    thread(archive, { boardID, threadID, postID }) {
-      // Keep the post number only if the location.hash was sent f.e.
-      let path = threadID ? `${boardID}/thread/${threadID}` : `${boardID}/post/${postID}`;
-      if (archive.software === 'foolfuuka')
-        path += '/';
-      if (threadID && postID)
-        path += archive.software === 'foolfuuka' ? `#${postID}` : `#p${postID}`;
-      return `${Redirect.protocol(archive)}${archive.domain}/${path}`;
-    },
-    threadJSON: (archive, { boardID, threadID }) => `${Redirect.protocol(archive)}${archive.domain}/_/api/chan/thread/?board=${boardID}&num=${threadID}`,
-    post(archive, { boardID, postID }) {
-      // For fuuka-based archives:
-      // https://github.com/eksopl/fuuka/issues/27
-      const protocol = Redirect.protocol(archive);
-      const url = `${protocol}${archive.domain}/_/api/chan/post/?board=${boardID}&num=${postID}`;
-      if (!Redirect.securityCheck(url))
-        return '';
-      return url;
-    },
-    file(archive, { boardID, filename }) {
-      if (!filename || /[sm]\.jpg$/.test(filename))
-        return '';
-      if (archive.name.endsWith('arch.b4k.co') || archive.name.endsWith('Desuarchive')) {
-        const [timeStamp, ext] = filename.split('.');
-        // remove last 3 digits
-        if (timeStamp.length > 13)
-          filename = `${timeStamp.slice(0, -3)}.${ext}`;
-      }
-      return `${Redirect.protocol(archive)}${archive.domain}/${boardID}/full_image/${filename}`;
-    },
-    board: (archive, { boardID }) => `${Redirect.protocol(archive)}${archive.domain}/${boardID}/`,
-    search(archive, { boardID, type, value }) {
-      type = type === 'name' ? 'username' : type === 'MD5' ? 'image' : type;
-      if (type === 'capcode') {
-        // https://github.com/pleebe/FoolFuuka/blob/bf4224eed04637a4d0bd4411c2bf5f9945dfec0b/src/Model/Search.php#L363
-        value = $.getOwn({
-          'Developer': 'dev',
-          'Verified': 'ver'
-        }, value) || value.toLowerCase();
-      } else if (type === 'image') {
-        value = value.replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
-      }
-      value = encodeURIComponent(value);
-      const path = archive.software === 'foolfuuka'
-        ? `${boardID}/search/${type}/${value}/` : type === 'image'
-        ? `${boardID}/image/${value}` : `${boardID}/?task=search2&search_${type}=${value}`;
-      return `${Redirect.protocol(archive)}${archive.domain}/${path}`;
+      return urlBuilders[dest](archive, data);
     },
     report(boardID) {
       const urls = [];
@@ -1928,23 +1835,21 @@
       if (!Redirect.data)
         Redirect.init();
       const url = Redirect.to(dest, data);
-      if (url && (Redirect.securityCheck(url) ||
-        confirm(`Redirect to ${url}?\n\nYour connection will not be encrypted.`))) {
+      if (url && (Redirect.securityCheck(url) || confirm(`Redirect to ${url}?\n\nYour connection will not be encrypted.`)))
         return location.replace(url);
-      } else if (alternative) {
+      else if (alternative)
         return location.replace(alternative);
-      }
     }
   };
 
   var BoardConfig = {
       cbs: [],
       init() {
-          let middle;
           if (g.SITE.software !== 'yotsuba')
               return;
+          let middle = Conf.boardConfig.lastChecked || 0;
           const now = Date.now();
-          if (now - (2 * HOUR) >= ((middle = Conf.boardConfig.lastChecked || 0)) || middle > now) {
+          if (now - (2 * HOUR) >= middle || middle > now) {
               $.ajax(`${location.protocol}//a.4cdn.org/boards.json`, { onloadend: this.load });
           }
           else {
@@ -1956,9 +1861,8 @@
           let boards;
           if ((this.status === 200) && this.response && this.response.boards) {
               boards = dict();
-              for (const board of this.response.boards) {
+              for (const board of this.response.boards)
                   boards[board.board] = board;
-              }
               $.set('boardConfig', { boards, lastChecked: Date.now() });
           }
           else {
@@ -1976,7 +1880,7 @@
               }
               new Notice('warning', `Failed to load board configuration. ${err}`, 20);
           }
-          return BoardConfig.set(boards);
+          BoardConfig.set(boards);
       },
       set(boards) {
           this.boards = boards;
@@ -1984,9 +1888,8 @@
               var board = g.boards[ID];
               board.config = this.boards[ID] || {};
           }
-          for (var cb of this.cbs) {
+          for (var cb of this.cbs)
               $.queueTask(cb);
-          }
       },
       ready(cb) { return this.boards ? cb() : this.cbs.push(cb); },
       sfwBoards(sfw) {
@@ -1994,19 +1897,11 @@
           const object = this.boards || Conf.boardConfig.boards;
           for (const board in object) {
               const data = object[board];
-              if (!!data.ws_board === sfw) {
+              if (!!data.ws_board === sfw)
                   result.push(board);
-              }
           }
           return result;
       },
-      // isSFW(board) {
-      //   return !!(this.boards || Conf.boardConfig.boards)[board]?.ws_board;
-      // },
-      //
-      // domain(board) {
-      //   return `boards.${BoardConfig.isSFW(board) ? '4channel' : '4chan'}.org`;
-      // },
       isArchived(board) {
           // assume archive exists if no data available to prevent cleaning of archived threads
           const data = (this.boards || Conf.boardConfig.boards)[board];
@@ -2029,9 +1924,8 @@
     }
     push(key, data) {
       key = `${key}`;
-      if (!this[key]) {
+      if (!this[key])
         this.keys.push(key);
-      }
       this[key] = data;
     }
     insert(key, data, compare = (lastKey, key) => (+lastKey) < (+key)) {
@@ -2067,16 +1961,11 @@
       }
     }
     forEach(fn) {
-      for (var key of this.keys) {
+      for (var key of this.keys)
         fn(this[key]);
-      }
     }
     get(key) {
-      if (key === 'keys') {
-        return undefined;
-      } else {
-        return $.getOwn(this, key);
-      }
+      return key === 'keys' ? undefined : $.getOwn(this, key);
     }
     lastKey() {
       return this.keys[this.keys.length - 1];
@@ -2107,9 +1996,8 @@
       };
       // Pass users have reduced cooldowns.
       if (d.cookie.indexOf('pass_enabled=1') >= 0) {
-        for (var key of ['reply', 'image']) {
+        for (var key of ['reply', 'image'])
           c[key] = Math.ceil(c[key] / 2);
-        }
       }
       return c;
     }
@@ -2141,9 +2029,8 @@
                   this[name]?.call(node);
               }
               catch (err) {
-                  if (!errors) {
+                  if (!errors)
                       errors = [];
-                  }
                   errors.push({
                       message: ['"', name, '" crashed on node ', this.type, ' No.', node.ID, ' (', node.board, ').'].join(''),
                       error: err,
@@ -2221,9 +2108,8 @@
       if (!status) {
         $.rm(icon.previousSibling);
         $.rm(icon);
-        if (this.catalogView) {
+        if (this.catalogView)
           $.rm($(`.${typeLC}Icon`, this.catalogView.nodes.icons));
-        }
         return;
       }
       icon = $.el('img', {
@@ -2244,15 +2130,11 @@
     collect() {
       let n = 0;
       this.posts.forEach((post) => {
-        if (post.clones.length) {
-          return n++;
-        } else {
-          return post.collect();
-        }
+        post.clones.length ? n++ : post.collect();
       });
       if (!n) {
         g.threads.rm(this.fullID);
-        return this.board.threads.rm(this);
+        this.board.threads.rm(this);
       }
     }
   }
@@ -2267,7 +2149,7 @@
           this.siteID = g.SITE.ID;
           this.boardID = this.nodes.thumb.parentNode.pathname.split(/\/+/)[1];
           this.board = g.boards[this.boardID] || new Board(this.boardID);
-          this.ID = (this.threadID = +(root.dataset.id || root.id).match(/\d*$/)[0]);
+          this.ID = this.threadID = +(root.dataset.id || root.id).match(/\d*$/)[0];
           this.thread = this.board.threads.get(this.ID) || new Thread(this.ID, this.board);
       }
   }
@@ -2317,9 +2199,8 @@
         const needSync = ((items[this.key].version || 0) > (this.data.version || 0));
         if (needSync) {
           this.initData(items[this.key]);
-          for (change of this.changes) {
+          for (change of this.changes)
             change();
-          }
         }
         this.changes = [];
         this.data.version = (this.data.version || 0) + 1;
@@ -2334,9 +2215,8 @@
       return $.get(this.key, { boards: dict() }, (items) => {
         if ((items[this.key].version || 0) > (this.data.version || 0)) {
           this.initData(items[this.key]);
-          for (var change of this.changes) {
+          for (var change of this.changes)
             change();
-          }
           this.sync?.();
         }
         return cb?.();
@@ -2397,12 +2277,9 @@
       this.save(() => {
         const oldVal = this.get({ siteID, boardID, threadID, postID, defaultValue: dict() });
         for (var key in val) {
-          var subVal = val[key];
-          if (typeof subVal === 'undefined') {
-            delete oldVal[key];
-          } else {
-            oldVal[key] = subVal;
-          }
+          const subVal = val[key];
+          typeof subVal === 'undefined'
+            ? delete oldVal[key] : (oldVal[key] = subVal);
         }
         this.setUnsafe({ siteID, boardID, threadID, postID, val: oldVal });
       }, cb);
@@ -2435,15 +2312,13 @@
     clean() {
       let boardID, middle;
       const siteID = g.SITE.ID;
-      for (boardID in this.data[siteID].boards) {
+      for (boardID in this.data[siteID].boards)
         this.deleteIfEmpty({ siteID, boardID });
-      }
       const now = Date.now();
       if (now - (2 * HOUR) >= ((middle = this.data[siteID].lastChecked || 0)) || middle > now) {
         this.data[siteID].lastChecked = now;
-        for (boardID in this.data[siteID].boards) {
+        for (boardID in this.data[siteID].boards)
           this.ajaxClean(boardID);
-        }
       }
     }
     ajaxClean(boardID) {
@@ -2511,23 +2386,18 @@
 
   var Get = {
       url(type, IDs, ...args) {
-          let f, site;
-          if ((site = g.sites[IDs.siteID]) && (f = $.getOwn(site.urls, type))) {
-              return f(IDs, ...args);
-          }
-          else {
-              return undefined;
-          }
+          let site = g.sites[IDs.siteID];
+          let f = $.getOwn(site.urls, type);
+          return site && f ? f(IDs, ...args) : undefined;
       },
       threadExcerpt(thread) {
           const { OP } = thread;
-          const excerpt = (`/${decodeURIComponent(thread.board.ID)}/ - `) + (OP.info.subject?.trim() ||
+          const excerpt = `/${decodeURIComponent(thread.board.ID)}/ - ` + (OP.info.subject?.trim() ||
               OP.commentDisplay().replace(/\n+/g, ' // ') ||
               OP.file?.name ||
               `No.${OP}`);
-          if (excerpt.length > 73) {
+          if (excerpt.length > 73)
               return `${excerpt.slice(0, 70)}...`;
-          }
           return excerpt;
       },
       threadFromRoot(root) {
@@ -2541,12 +2411,7 @@
               return null;
           const post = g.posts.get(root.dataset.fullID);
           const index = root.dataset.clone;
-          if (index) {
-              return post.clones[+index];
-          }
-          else {
-              return post;
-          }
+          return index ? post.clones[+index] : post;
       },
       threadFromNode: (node) => Get.threadFromRoot($.x(`ancestor-or-self::${g.SITE.xpath.thread}`, node)),
       postFromNode: (root) => Get.postFromRoot($.x(`ancestor-or-self::${g.SITE.xpath.postContainer}[1]`, root)),
@@ -2575,15 +2440,14 @@
           const { posts } = g;
           const { fullID } = post;
           const handleQuotes = (qPost, type) => {
-              quotelinks.push(...(qPost.nodes[type] || []));
-              for (var clone of qPost.clones) {
-                  quotelinks.push(...(clone.nodes[type] || []));
-              }
+              quotelinks.push(...qPost.nodes[type] || []);
+              for (var clone of qPost.clones)
+                  quotelinks.push(...clone.nodes[type] || []);
           };
           // First: In every posts, if it did quote this post, get all their backlinks.
           posts.forEach((qPost) => {
               if (qPost.quotes.includes(fullID))
-                  return handleQuotes(qPost, 'quotelinks');
+                  handleQuotes(qPost, 'quotelinks');
           });
           // Second: If we have quote backlinks: in all posts this post quoted and their clones, get all of their backlinks.
           if (Conf['Quote Backlinks']) {
@@ -2762,7 +2626,7 @@ div.boardTitle {
                   true,
                   'Mark your posts and replies to them on the scroll bar. Relies on the "Highlight Posts Quoting You" and ' +
                       '"Highlight Own Posts" settings'
-              ],
+              ]
           },
           'Linkification': {
               'Linkify': [
@@ -2804,7 +2668,7 @@ div.boardTitle {
                   false,
                   'Embed content in a frame that remains in place when the page is scrolled.',
                   2
-              ],
+              ]
           },
           'Filtering': {
               'Anonymize': [
@@ -2863,7 +2727,7 @@ div.boardTitle {
               'Filter Reason': [
                   true,
                   'Show the reason the post was hidden in the stub. If disabled, you can hover over the stub to see the reason.'
-              ],
+              ]
           },
           'Images and Videos': {
               'Image Expansion': [
@@ -2905,10 +2769,6 @@ div.boardTitle {
                   true,
                   'Add sauce links to images.'
               ],
-              // 'WEBM Metadata': [
-              //   true,
-              //   'Add link to fetch title metadata from webm videos.'
-              // ],
               'Reveal Spoiler Thumbnails': [
                   false,
                   'Replace spoiler thumbnails with the original image.'
@@ -2977,7 +2837,7 @@ div.boardTitle {
               'Enable sound posts': [
                   true,
                   'Enable loading audio from [sound=] file names. This audio is fetched from third parties.'
-              ],
+              ]
           },
           'Menu': {
               'Menu': [
@@ -2988,6 +2848,13 @@ div.boardTitle {
                   true,
                   'Add a report link to the menu.',
                   1
+              ],
+              'Inline Report': [
+                  false,
+                  'Show the report form in a floating window on the page instead of a popup. ' +
+                      'CSP, Enhanced Tracking Protection, and JS blockers may interfere with this feature, ' +
+                      'so check those before filing a bug report.',
+                  2
               ],
               'Copy Text Link': [
                   true,
@@ -3185,11 +3052,7 @@ div.boardTitle {
                   false,
                   'Submit the post immediately when the captcha is completed.',
                   1
-              ],
-              // 'Force Noscript Captcha': [
-              //   false,
-              //   'Use the non-Javascript fallback captcha even if Javascript is enabled.'
-              // ],
+              ]
           },
           'Quote Links': {
               'Quote Backlinks': [
@@ -3791,7 +3654,7 @@ current-archive-text:"Archive"]
       fxtUrl: 'https://api.fxtwitter.com',
       fxtMaxReplies: 5,
       beepSource: '',
-      beepVolume: 1,
+      beepVolume: 1
   };
 
   const PageReady = {
@@ -3824,17 +3687,15 @@ current-archive-text:"Archive"]
           return boards;
       boards = dict();
       let siteFilter = '';
-      for (const boardID_ of boardsRaw.split(',')) {
-          let boardID = boardID_;
+      for (let boardID of boardsRaw.split(',')) {
           if (boardID.includes(':'))
               [siteFilter, boardID] = boardID.split(':').slice(-2);
           for (const siteID in g.sites) {
               const site = g.sites[siteID];
               if (siteID.slice(0, siteFilter.length) === siteFilter) {
                   if (['nsfw', 'sfw'].includes(boardID)) {
-                      for (const boardID2 of site.sfwBoards?.(boardID === 'sfw') || []) {
+                      for (const boardID2 of site.sfwBoards?.(boardID === 'sfw') || [])
                           boards[`${siteID}/${boardID2}`] = true;
-                      }
                   }
                   else {
                       boards[`${siteID}/${encodeURIComponent(boardID)}`] = true;
@@ -3951,9 +3812,8 @@ current-archive-text:"Archive"]
               const boards = parseBoards(line.match(/;boards:([^;]+)/)?.[1] || '*');
               const excludes = parseBoards(line.match(/;exclude:([^;]+)/)?.[1]) || dict();
               for (const board in boards) {
-                  if (!excludes[board] && !excludes[board.split('/')[0] + '/*']) {
+                  if (!excludes[board] && !excludes[board.split('/')[0] + '/*'])
                       CatalogLinks.externalList[board] = url;
-                  }
               }
           }
       },
@@ -3961,35 +3821,22 @@ current-archive-text:"Archive"]
           if (!CatalogLinks.externalList)
               CatalogLinks.externalParse();
           const external = (CatalogLinks.externalList[`${siteID}/${boardID}`] || CatalogLinks.externalList[`${siteID}/*`]);
-          if (external) {
-              return external.replace(/%board/g, boardID);
-          }
-          else {
-              return undefined;
-          }
+          return external ? external.replace(/%board/g, boardID) : undefined;
       },
       jsonIndex(board, hash) {
-          if ((g.SITE.ID === board.siteID) && (g.BOARD.ID === board.boardID) && (g.VIEW === 'index')) {
-              return hash;
-          }
-          else {
-              return Get.url('index', board) + hash;
-          }
+          const sameIndex = (g.SITE.ID === board.siteID) && (g.BOARD.ID === board.boardID) && (g.VIEW === 'index');
+          return sameIndex ? hash : Get.url('index', board) + hash;
       },
       catalog(board = g.BOARD) {
           let external, nativeCatalog;
-          if (Conf['External Catalog'] && (external = CatalogLinks.external(board))) {
+          if (Conf['External Catalog'] && (external = CatalogLinks.external(board)))
               return external;
-          }
-          else if (indexEnabledOn(board) && Conf[`Use ${meta.name} Catalog`]) {
+          else if (indexEnabledOn(board) && Conf[`Use ${meta.name} Catalog`])
               return CatalogLinks.jsonIndex(board, '#catalog');
-          }
-          else if (nativeCatalog = Get.url('catalog', board)) {
+          else if (nativeCatalog = Get.url('catalog', board))
               return nativeCatalog;
-          }
-          else {
+          else
               return CatalogLinks.external(board);
-          }
       },
       index: (board = g.BOARD) => indexEnabledOn(board)
           ? CatalogLinks.jsonIndex(board, '#index') : Get.url('index', board)
@@ -4008,78 +3855,12 @@ current-archive-text:"Archive"]
       }
       return el;
   };
-  var Menu$1 = (function () {
-      let currentMenu = undefined;
-      let lastToggledButton = undefined;
-      Menu$1 = class Menu {
-          static initClass() {
-              currentMenu = null;
-              lastToggledButton = null;
-          }
-          constructor(type) {
-              // XXX AddMenuEntry event is deprecated
-              this.setPosition = this.setPosition.bind(this);
-              this.close = this.close.bind(this);
-              this.keybinds = this.keybinds.bind(this);
-              this.onFocus = this.onFocus.bind(this);
-              this.addEntry = this.addEntry.bind(this);
-              this.type = type;
-              $.on(d, 'AddMenuEntry', ({ detail }) => {
-                  if (detail.type !== this.type)
-                      return;
-                  delete detail.open;
-                  return this.addEntry(detail);
-              });
-              this.entries = [];
-          }
-          makeMenu() {
-              const menu = $.el('div', {
-                  className: 'dialog',
-                  id: 'menu',
-                  tabIndex: 0
-              });
-              menu.dataset.type = this.type;
-              $.on(menu, 'click', e => e.stopPropagation());
-              $.on(menu, 'keydown', this.keybinds);
-              return menu;
-          }
-          toggle(e, button, data) {
-              e.preventDefault();
-              e.stopPropagation();
-              if (currentMenu) {
-                  // Close if it's already opened.
-                  // Reopen if we clicked on another button.
-                  const previousButton = lastToggledButton;
-                  currentMenu.close();
-                  if (previousButton === button)
-                      return;
-              }
-              if (!this.entries.length)
-                  return;
-              this.open(button, data);
-          }
-          open(button, data) {
-              const menu = (this.menu = this.makeMenu());
-              currentMenu = this;
-              lastToggledButton = button;
-              this.entries.sort((first, second) => first.order - second.order);
-              for (const entry of this.entries) {
-                  this.insertEntry(entry, menu, data);
-              }
-              $.addClass(lastToggledButton, 'active');
-              $.on(d, 'click CloseMenu', this.close);
-              $.on(d, 'scroll', this.setPosition);
-              $.on(window, 'resize', this.setPosition);
-              $.after(button, menu);
-              this.setPosition();
-              let firstEntry = $('.entry', menu);
-              // We've removed flexbox, so we don't use order anymore.
-              // while prevEntry = @findNextEntry entry, -1
-              //   entry = prevEntry
-              this.focus(firstEntry);
-              menu.focus();
-          }
-          setPosition() {
+  let currentMenu = null;
+  let lastToggledButton = null;
+  let Menu$1 = class Menu {
+      constructor(type) {
+          this.entries = [];
+          this.setPosition = () => {
               const mRect = this.menu.getBoundingClientRect();
               const bRect = lastToggledButton.getBoundingClientRect();
               const cHeight = doc.clientHeight;
@@ -4090,35 +3871,8 @@ current-archive-text:"Archive"]
                   ? [`${bRect.left}px`, ''] : ['', `${cWidth - bRect.right}px`];
               $.extend(this.menu.style, { top, right, bottom, left });
               this.menu.classList.toggle('left', right);
-          }
-          insertEntry(entry, parent, data) {
-              if (typeof entry.open === 'function') {
-                  try {
-                      if (!entry.open(data))
-                          return;
-                  }
-                  catch (err) {
-                      Main.handleErrors({
-                          message: `Error in building the ${this.type} menu.`,
-                          error: err
-                      });
-                      return;
-                  }
-              }
-              $.add(parent, entry.el);
-              if (!entry.subEntries)
-                  return;
-              let submenu = $('.submenu', entry.el);
-              // Reset sub menu, remove irrelevant entries.
-              if (submenu)
-                  $.rm(submenu);
-              submenu = $.el('div', { className: 'dialog submenu' });
-              for (var subEntry of entry.subEntries) {
-                  this.insertEntry(subEntry, submenu, data);
-              }
-              $.add(entry.el, submenu);
-          }
-          close() {
+          };
+          this.close = () => {
               $.rm(this.menu);
               delete this.menu;
               $.rmClass(lastToggledButton, 'active');
@@ -4127,16 +3881,11 @@ current-archive-text:"Archive"]
               $.off(d, 'click scroll CloseMenu', this.close);
               $.off(d, 'scroll', this.setPosition);
               $.off(window, 'resize', this.setPosition);
-          }
-          findNextEntry(entry, direction) {
-              const entries = [...entry.parentNode.children];
-              entries.sort((first, second) => first.style.order - second.style.order);
-              return entries[entries.indexOf(entry) + direction];
-          }
-          keybinds(e) {
+          };
+          this.keybinds = (e) => {
               let subEntry, next, submenu;
               let entry = $('.focused', this.menu);
-              while ((subEntry = $('.focused', entry))) {
+              while (subEntry = $('.focused', entry)) {
                   entry = subEntry;
               }
               switch (e.keyCode) {
@@ -4149,19 +3898,17 @@ current-archive-text:"Archive"]
                       entry.click();
                       break;
                   case 38: // Up
-                      if (next = this.findNextEntry(entry, -1)) {
+                      if (next = this.findNextEntry(entry, -1))
                           this.focus(next);
-                      }
                       break;
                   case 40: // Down
-                      if (next = this.findNextEntry(entry, 1)) {
+                      if (next = this.findNextEntry(entry, 1))
                           this.focus(next);
-                      }
                       break;
                   case 39: // Right
                       if ((submenu = $('.submenu', entry)) && (next = submenu.firstElementChild)) {
                           let nextPrev;
-                          while ((nextPrev = this.findNextEntry(next, -1))) {
+                          while (nextPrev = this.findNextEntry(next, -1)) {
                               next = nextPrev;
                           }
                           this.focus(next);
@@ -4175,60 +3922,131 @@ current-archive-text:"Archive"]
               }
               e.preventDefault();
               e.stopPropagation();
-          }
-          onFocus(e) {
+          };
+          this.onFocus = (e) => {
               e.stopPropagation();
               this.focus(e.target);
-          }
-          focus(entry) {
-              let focused, submenu;
-              while ((focused = $.x('parent::*/child::*[contains(@class,"focused")]', entry))) {
-                  $.rmClass(focused, 'focused');
-              }
-              for (focused of $$('.focused', entry)) {
-                  $.rmClass(focused, 'focused');
-              }
-              $.addClass(entry, 'focused');
-              // Submenu positioning.
-              if (!(submenu = $('.submenu', entry)))
-                  return;
-              const sRect = submenu.getBoundingClientRect();
-              const eRect = entry.getBoundingClientRect();
-              const cHeight = doc.clientHeight;
-              const cWidth = doc.clientWidth;
-              const [top, bottom] = (eRect.top + sRect.height) < cHeight
-                  ? ['0px', 'auto'] : ['auto', '0px'];
-              const [left, right] = (eRect.right + sRect.width) < (cWidth - 150)
-                  ? ['100%', 'auto'] : ['auto', '100%'];
-              const { style } = submenu;
-              style.top = top;
-              style.bottom = bottom;
-              style.left = left;
-              style.right = right;
-          }
-          addEntry(entry) {
+          };
+          this.addEntry = (entry) => {
               this.parseEntry(entry);
               this.entries.push(entry);
-          }
-          parseEntry(entry) {
-              const { el, subEntries } = entry;
-              $.addClass(el, 'entry');
-              $.on(el, 'focus mouseover', this.onFocus);
-              el.style.order = entry.order || 100;
-              if (!subEntries)
+          };
+          this.type = type;
+      }
+      makeMenu() {
+          const menu = $.el('div', {
+              className: 'dialog',
+              id: 'menu',
+              tabIndex: 0
+          });
+          menu.dataset.type = this.type;
+          $.on(menu, 'click', e => e.stopPropagation());
+          $.on(menu, 'keydown', this.keybinds);
+          return menu;
+      }
+      toggle(e, button, data) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (currentMenu) {
+              // Close if it's already opened.
+              // Reopen if we clicked on another button.
+              const previousButton = lastToggledButton;
+              currentMenu.close();
+              if (previousButton === button)
                   return;
-              $.addClass(el, 'has-submenu');
-              for (var subEntry of subEntries) {
-                  this.parseEntry(subEntry);
-              }
-              const span = $.el('span', { className: 'menu-indicator' });
-              Icon.set(span, 'caretRight');
-              $.add(el, span);
           }
-      };
-      Menu$1.initClass();
-      return Menu$1;
-  })();
+          if (!this.entries.length)
+              return;
+          this.open(button, data);
+      }
+      open(button, data) {
+          const menu = this.menu = this.makeMenu();
+          currentMenu = this;
+          lastToggledButton = button;
+          this.entries.sort((first, second) => first.order - second.order);
+          for (const entry of this.entries)
+              this.insertEntry(entry, menu, data);
+          $.addClass(lastToggledButton, 'active');
+          $.on(d, 'click CloseMenu', this.close);
+          $.on(d, 'scroll', this.setPosition);
+          $.on(window, 'resize', this.setPosition);
+          $.after(button, menu);
+          this.setPosition();
+          let firstEntry = $('.entry', menu);
+          this.focus(firstEntry);
+          menu.focus();
+      }
+      insertEntry(entry, parent, data) {
+          if (typeof entry.open === 'function') {
+              try {
+                  if (!entry.open(data))
+                      return;
+              }
+              catch (err) {
+                  Main.handleErrors({
+                      message: `Error in building the ${this.type} menu.`,
+                      error: err
+                  });
+                  return;
+              }
+          }
+          $.add(parent, entry.el);
+          if (!entry.subEntries)
+              return;
+          let submenu = $('.submenu', entry.el);
+          // Reset sub menu, remove irrelevant entries.
+          if (submenu)
+              $.rm(submenu);
+          submenu = $.el('div', { className: 'dialog submenu' });
+          for (var subEntry of entry.subEntries)
+              this.insertEntry(subEntry, submenu, data);
+          $.add(entry.el, submenu);
+      }
+      findNextEntry(entry, direction) {
+          const entries = [...entry.parentNode.children];
+          entries.sort((first, second) => first.style.order - second.style.order);
+          return entries[entries.indexOf(entry) + direction];
+      }
+      focus(entry) {
+          let focused, submenu;
+          while (focused = $.x('parent::*/child::*[contains(@class,"focused")]', entry)) {
+              $.rmClass(focused, 'focused');
+          }
+          for (focused of $$('.focused', entry))
+              $.rmClass(focused, 'focused');
+          $.addClass(entry, 'focused');
+          // Submenu positioning.
+          if (!(submenu = $('.submenu', entry)))
+              return;
+          const sRect = submenu.getBoundingClientRect();
+          const eRect = entry.getBoundingClientRect();
+          const cHeight = doc.clientHeight;
+          const cWidth = doc.clientWidth;
+          const [top, bottom] = (eRect.top + sRect.height) < cHeight
+              ? ['0px', 'auto'] : ['auto', '0px'];
+          const [left, right] = (eRect.right + sRect.width) < (cWidth - 150)
+              ? ['100%', 'auto'] : ['auto', '100%'];
+          const { style } = submenu;
+          style.top = top;
+          style.bottom = bottom;
+          style.left = left;
+          style.right = right;
+      }
+      parseEntry(entry) {
+          const { el, subEntries } = entry;
+          $.addClass(el, 'entry');
+          $.on(el, 'focus mouseover', this.onFocus);
+          el.style.order = entry.order || 100;
+          if (!subEntries)
+              return;
+          $.addClass(el, 'has-submenu');
+          for (var subEntry of subEntries)
+              this.parseEntry(subEntry);
+          const span = $.el('span', { className: 'menu-indicator' });
+          Icon.set(span, 'caretRight');
+          $.add(el, span);
+      }
+  };
   var dragstart = function (e) {
       if ((e.type === 'mousedown') && (e.button !== 0))
           return; // not LMB
@@ -4253,10 +4071,9 @@ current-archive-text:"Archive"]
           screenWidth,
           isTouching
       };
+      const barHeight = Header.bar.getBoundingClientRect().height;
       [o.topBorder, o.bottomBorder] = Conf['Header auto-hide'] || !Conf['Fixed Header']
-          ? [0, 0] : Conf['Bottom Header']
-          ? [0, Header.bar.getBoundingClientRect().height]
-          : [Header.bar.getBoundingClientRect().height, 0];
+          ? [0, 0] : Conf['Bottom Header'] ? [0, barHeight] : [barHeight, 0];
       if (isTouching) {
           o.identifier = e.identifier;
           o.move = touchmove.bind(o);
@@ -4271,13 +4088,15 @@ current-archive-text:"Archive"]
           $.on(d, 'mouseup', o.up);
       }
   };
-  var touchmove = function (e) {
-      for (var touch of e.changedTouches) {
-          if (touch.identifier === this.identifier) {
-              drag.call(this, touch);
-              return;
-          }
-      }
+  const matchingTouch = (e, id) => Array.from(e.changedTouches).find((t) => t.identifier === id);
+  const touchmove = function (e) {
+      const touch = matchingTouch(e, this.identifier);
+      if (touch)
+          drag.call(this, touch);
+  };
+  const touchend = function (e) {
+      if (matchingTouch(e, this.identifier))
+          dragend.call(this);
   };
   var drag = function (e) {
       const { clientX, clientY } = e;
@@ -4295,14 +4114,6 @@ current-archive-text:"Archive"]
       style.right = right;
       style.top = top;
       style.bottom = bottom;
-  };
-  var touchend = function (e) {
-      for (var touch of e.changedTouches) {
-          if (touch.identifier === this.identifier) {
-              dragend.call(this);
-              return;
-          }
-      }
   };
   var dragend = function () {
       if (this.isTouching) {
@@ -4360,16 +4171,16 @@ current-archive-text:"Archive"]
           $.on(d, 'keydown', o.hoverend);
       $.on(root, 'mousemove', o.hover);
       // Workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=674955
-      o.workaround = (e) => { if (!root.contains(e.target)) {
-          return o.hoverend(e);
-      } };
+      // Appears to be intended behavior in firefox
+      o.workaround = (e) => { if (!root.contains(e.target))
+          o.hoverend(e); };
       $.on(doc, 'mousemove', o.workaround);
   };
   hoverstart.padding = 25;
   var hover = function (e) {
       this.latestEvent = e;
       const height = (this.height || this.el.offsetHeight) + hoverstart.padding;
-      const width = (this.width || this.el.offsetWidth);
+      const width = this.width || this.el.offsetWidth;
       const { clientX, clientY } = Conf['Follow Cursor'] ? e : this;
       const top = this.isImage
           ? Math.max(0, (clientY * (this.clientHeight - height)) / this.clientHeight)
@@ -4395,7 +4206,6 @@ current-archive-text:"Archive"]
       $.off(this.root, this.endEvents, this.hoverend);
       $.off(d, 'keydown', this.hoverend);
       $.off(this.root, 'mousemove', this.hover);
-      // Workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=674955
       $.off(doc, 'mousemove', this.workaround);
       if (this.cb)
           return this.cb.call(this);
@@ -4415,6 +4225,26 @@ current-archive-text:"Archive"]
       checkbox
   };
 
+  const BOOLEANS = [
+    ['Fixed Header', 'Fixed Header', 'barFixedToggler', 'setBarFixed', 'toggleBarFixed', true],
+    ['Header auto-hide', 'Auto-hide header', 'headerToggler', 'setBarVisibility', 'toggleBarVisibility', true],
+    ['Header auto-hide on scroll', 'Auto-hide header on scroll', 'scrollHeaderToggler', 'setHideBarOnScroll', 'toggleHideBarOnScroll', true],
+    ['Bottom Header', 'Bottom header', 'barPositionToggler', 'setBarPosition', 'toggleBarPosition', false],
+    ['Centered links', 'Centered links', 'linkJustifyToggler', 'setLinkJustify', 'toggleLinkJustify', true],
+    ['Bottom Board List', 'Hide bottom board list', 'footerToggler', 'setFooterVisibility', 'toggleFooterVisibility', true],
+    ['Shortcut Icons', 'Shortcut Icons', 'shortcutToggler', 'setShortcutIcons', 'toggleShortcutIcons', true],
+    ['Custom Board Navigation', 'Custom board navigation', 'customNavToggler', 'setCustomNav', 'toggleCustomNav', false],
+  ];
+  const setConf = (key, value) => { Conf[key] = value; $.set(key, value); };
+  const makeToggle = (key, setter, { closeMenu = true, message } = {}) => function () {
+    if (closeMenu)
+      $.event('CloseMenu');
+    const value = this.nodeName === 'INPUT' ? this.checked : !Conf[key];
+    setter(value);
+    setConf(key, value);
+    if (message)
+      new Notice('info', message(value), 2);
+  };
   var Header = {
     init() {
       $.onExists(doc, 'body', () => {
@@ -4428,19 +4258,24 @@ current-archive-text:"Archive"]
       this.menu = new UI.Menu('header');
       const menuButton = $.el('span', { className: 'menu-button' });
       Icon.set(menuButton, 'caretDown', 'Menu');
-      const box = UI.checkbox;
-      const barFixedToggler = box('Fixed Header', 'Fixed Header');
-      const headerToggler = box('Header auto-hide', 'Auto-hide header');
-      const scrollHeaderToggler = box('Header auto-hide on scroll', 'Auto-hide header on scroll');
-      const barPositionToggler = box('Bottom Header', 'Bottom header');
-      const linkJustifyToggler = box('Centered links', 'Centered links');
-      const customNavToggler = box('Custom Board Navigation', 'Custom board navigation');
-      const footerToggler = box('Bottom Board List', 'Hide bottom board list');
-      const shortcutToggler = box('Shortcut Icons', 'Shortcut Icons');
+      $.on(menuButton, 'click', this.menuToggle);
+      const subEntries = [];
+      for (const [key, label, field, setter, handler] of BOOLEANS) {
+        const el = UI.checkbox(key, label);
+        this[field] = el.firstElementChild;
+        $.on(this[field], 'change', this[handler]);
+        subEntries.push({ el });
+      }
+      for (const [key, , , setter, , applyNow] of BOOLEANS) {
+        if (applyNow)
+          this[setter](Conf[key]);
+        $.sync(key, this[setter]);
+      }
       const editCustomNav = $.el('a', {
         textContent: 'Edit custom board navigation',
         href: 'javascript:;'
       });
+      $.on(editCustomNav, 'click', this.editCustomNav);
       let catalogLinksToggler;
       if (Conf['Catalog Links']) {
         catalogLinksToggler = UI.checkbox('Header catalog links', 'Catalog Links');
@@ -4449,53 +4284,11 @@ current-archive-text:"Archive"]
         $.on($('input', catalogLinksToggler), 'change', this.toggleCatalogLinks);
         $.sync('Header catalog links', this.updateCatalogLinks);
       }
-      this.barFixedToggler = barFixedToggler.firstElementChild;
-      this.scrollHeaderToggler = scrollHeaderToggler.firstElementChild;
-      this.barPositionToggler = barPositionToggler.firstElementChild;
-      this.linkJustifyToggler = linkJustifyToggler.firstElementChild;
-      this.headerToggler = headerToggler.firstElementChild;
-      this.footerToggler = footerToggler.firstElementChild;
-      this.shortcutToggler = shortcutToggler.firstElementChild;
-      this.customNavToggler = customNavToggler.firstElementChild;
-      $.on(menuButton, 'click', this.menuToggle);
-      $.on(this.headerToggler, 'change', this.toggleBarVisibility);
-      $.on(this.barFixedToggler, 'change', this.toggleBarFixed);
-      $.on(this.barPositionToggler, 'change', this.toggleBarPosition);
-      $.on(this.scrollHeaderToggler, 'change', this.toggleHideBarOnScroll);
-      $.on(this.linkJustifyToggler, 'change', this.toggleLinkJustify);
-      $.on(this.footerToggler, 'change', this.toggleFooterVisibility);
-      $.on(this.shortcutToggler, 'change', this.toggleShortcutIcons);
-      $.on(this.customNavToggler, 'change', this.toggleCustomNav);
-      $.on(editCustomNav, 'click', this.editCustomNav);
-      this.setBarFixed(Conf['Fixed Header']);
-      this.setHideBarOnScroll(Conf['Header auto-hide on scroll']);
-      this.setBarVisibility(Conf['Header auto-hide']);
-      this.setLinkJustify(Conf['Centered links']);
-      this.setShortcutIcons(Conf['Shortcut Icons']);
-      this.setFooterVisibility(Conf['Bottom Board List']);
-      $.sync('Fixed Header', this.setBarFixed);
-      $.sync('Header auto-hide on scroll', this.setHideBarOnScroll);
-      $.sync('Bottom Header', this.setBarPosition);
-      $.sync('Shortcut Icons', this.setShortcutIcons);
-      $.sync('Header auto-hide', this.setBarVisibility);
-      $.sync('Centered links', this.setLinkJustify);
-      $.sync('Bottom Board List', this.setFooterVisibility);
       this.addShortcut('menu', menuButton, 900);
       this.menu.addEntry({
         el: $.el('span', { textContent: 'Header' }),
         order: 107,
-        subEntries: [
-          { el: barFixedToggler },
-          { el: headerToggler },
-          { el: scrollHeaderToggler },
-          { el: barPositionToggler },
-          { el: linkJustifyToggler },
-          { el: footerToggler },
-          { el: shortcutToggler },
-          { el: customNavToggler },
-          { el: editCustomNav },
-          ...(catalogLinksToggler ? [{ el: catalogLinksToggler }] : [])
-        ]
+        subEntries: [...subEntries, { el: editCustomNav }, ...(catalogLinksToggler ? [{ el: catalogLinksToggler }] : [])],
       });
       $.on(d, 'CreateNotification', this.createNotification);
       this.setBoardList();
@@ -4549,16 +4342,12 @@ current-archive-text:"Archive"]
       $.prepend(Header.bar, [Header.boardList, Header.shortcuts]);
       Header.setCustomNav(Conf['Custom Board Navigation']);
       Header.generateBoardList(Conf.boardnav);
-      $.sync('Custom Board Navigation', Header.setCustomNav);
       $.sync('boardnav', Header.generateBoardList);
     },
     generateFullBoardList() {
-      let nodes;
-      if (g.SITE.transformBoardList) {
-        nodes = g.SITE.transformBoardList();
-      } else {
-        nodes = [...$(g.SITE.selectors.boardList).cloneNode(true).childNodes];
-      }
+      const nodes = g.SITE.transformBoardList
+        ? g.SITE.transformBoardList()
+        : [...$(g.SITE.selectors.boardList).cloneNode(true).childNodes];
       const fullBoardList = $('.boardList', Header.boardList);
       $.add(fullBoardList, nodes);
       for (var a of $$('a', fullBoardList)) {
@@ -4568,10 +4357,10 @@ current-archive-text:"Archive"]
       CatalogLinks.setLinks(fullBoardList);
     },
     generateBoardList(boardnav) {
-      const list = $('#custom-board-list', Header.boardList);
-      $.rmAll(list);
       if (!boardnav)
         return;
+      const list = $('#custom-board-list', Header.boardList);
+      $.rmAll(list);
       boardnav = boardnav.replace(/(\r\n|\n|\r)/g, ' ');
       const segments = boardnav.split(/(\{\{(?:"[^"]+")?|\}\})/);
       const spanStack = [];
@@ -4597,9 +4386,9 @@ current-archive-text:"Archive"]
       CatalogLinks.setLinks(list);
     },
     mapCustomNavigation(t) {
-      let a, href, m, url, urlV;
       if (/^[^\w@]/.test(t))
         return $.tn(t);
+      let a, href, m, url, urlV;
       let text = (url = null);
       t = t.replace(/-text:"([^"]+)"(?:,"([^"]+)")?/g, (m0, m1, m2) => {
         text = m1;
@@ -4635,7 +4424,6 @@ current-archive-text:"Archive"]
       }
       let boardID = t.split('-')[0];
       if (boardID === 'current') {
-        // if (['boards.4chan.org', 'boards.4channel.org'].includes(location.hostname)) {
         if (location.hostname === 'boards.4chan.org') {
           boardID = g.BOARD.ID;
         } else {
@@ -4668,16 +4456,14 @@ current-archive-text:"Archive"]
         });
       } else {
         a = $.el('a', {
-          // href: `//${BoardConfig.domain(boardID)}/${boardID}/`,
           href: `//boards.4chan.org/${boardID}/`,
           textContent: boardID,
           title: BoardConfig.title(boardID)
         });
         if (['catalog', 'archive'].includes(g.VIEW) && (urlV = Get.url(g.VIEW, { siteID: '4chan.org', boardID })))
           a.href = urlV;
-        if ((a.hostname === location.hostname) && (boardID === g.BOARD.ID)) {
+        if ((a.hostname === location.hostname) && (boardID === g.BOARD.ID))
           a.className = 'current';
-        }
       }
       a.textContent = /-title/.test(t) || (/-replace/.test(t) && (a.hostname === location.hostname) && (boardID === g.BOARD.ID))
         ? a.title || a.textContent : /-full/.test(t)
@@ -4696,25 +4482,20 @@ current-archive-text:"Archive"]
       }
       if (Conf['JSON Index'] && indexOptions) {
         a.dataset.indexOptions = indexOptions;
-        // if (['boards.4chan.org', 'boards.4channel.org'].includes(a.hostname) && (a.pathname.split('/')[2] === '')) {
-        if (a.hostname === 'boards.4chan.org' && a.pathname.split('/')[2] === '') {
+        if (a.hostname === 'boards.4chan.org' && a.pathname.split('/')[2] === '')
           a.href += (a.hash ? '/' : '#') + indexOptions;
-        }
       }
       if (/-archive/.test(t)) {
-        if (href = Redirect.to('board', { boardID })) {
+        if (href = Redirect.to('board', { boardID }))
           a.href = href;
-        } else {
+        else
           return a.firstChild; // Its text node.
-        }
       }
       if (/-expired/.test(t)) {
-        if (BoardConfig.isArchived(boardID)) {
-          // a.href = `//${BoardConfig.domain(boardID)}/${boardID}/archive`;
+        if (BoardConfig.isArchived(boardID))
           a.href = `//boards.4chan.org/${boardID}/archive`;
-        } else {
+        else
           return a.firstChild; // Its text node.
-        }
       }
       if (/-nt/.test(t)) {
         a.target = '_blank';
@@ -4738,9 +4519,8 @@ current-archive-text:"Archive"]
       CatalogLinks.setLinks(Header.bottomBoardList);
     },
     applyToggle(condition, ...targets) {
-      for (const [el, ...classes] of targets) {
+      for (const [el, ...classes] of targets)
         condition ? $.addClass(el, ...classes) : $.rmClass(el, ...classes);
-      }
     },
     setShortcutIcons(show) {
       Header.shortcutToggler.checked = show;
@@ -4759,6 +4539,18 @@ current-archive-text:"Archive"]
       Header.applyToggle(offsetY > (Header.previousOffset || 0), [Header.bar, 'autohide', 'scroll']);
       return Header.previousOffset = offsetY;
     },
+    toggleBarFixed: makeToggle('Fixed Header', v => Header.setBarFixed(v)),
+    toggleShortcutIcons: makeToggle('Shortcut Icons', v => Header.setShortcutIcons(v)),
+    toggleLinkJustify: makeToggle('Centered links', v => Header.setLinkJustify(v)),
+    toggleBarPosition: makeToggle('Bottom Header', v => Header.setBarPosition(v)),
+    toggleHideBarOnScroll: makeToggle('Header auto-hide on scroll', v => Header.setHideBarOnScroll(v), { closeMenu: false }),
+    toggleCustomNav: makeToggle('Custom Board Navigation', v => Header.setCustomNav(v), { closeMenu: false }),
+    toggleBarVisibility: makeToggle('Header auto-hide', v => Header.setBarVisibility(v), {
+      message: hide => `The header bar will ${hide ? 'automatically hide itself.' : 'remain visible.'}`,
+    }),
+    toggleFooterVisibility: makeToggle('Bottom Board List', v => Header.setFooterVisibility(v), {
+      message: hide => hide ? 'The bottom navigation will now be hidden.' : 'The bottom navigation will remain visible.',
+    }),
     toggleBoardList() {
       const { bar } = Header;
       const custom = $('#custom-board-list', bar);
@@ -4766,40 +4558,6 @@ current-archive-text:"Archive"]
       const showBoardList = !full.hidden;
       custom.hidden = !showBoardList;
       full.hidden = showBoardList;
-    },
-    toggleLinkJustify() {
-      $.event('CloseMenu');
-      const centered = this.nodeName === 'INPUT' ? this.checked : undefined;
-      Header.setLinkJustify(centered);
-      $.set('Centered links', centered);
-    },
-    toggleBarFixed() {
-      $.event('CloseMenu');
-      Header.setBarFixed(this.checked);
-      Conf['Fixed Header'] = this.checked;
-      $.set('Fixed Header', this.checked);
-    },
-    toggleShortcutIcons() {
-      $.event('CloseMenu');
-      Header.setShortcutIcons(this.checked);
-      Conf['Shortcut Icons'] = this.checked;
-      $.set('Shortcut Icons', this.checked);
-    },
-    setBarVisibility(hide) {
-      Header.headerToggler.checked = hide;
-      $.event('CloseMenu');
-      (hide ? $.addClass : $.rmClass)(Header.bar, 'autohide');
-      (hide ? $.addClass : $.rmClass)(doc, 'autohide');
-    },
-    toggleBarVisibility() {
-      const hide = this.nodeName === 'INPUT'
-        ? this.checked : !$.hasClass(Header.bar, 'autohide');
-      Conf['Header auto-hide'] = hide;
-      $.set('Header auto-hide', hide);
-      Header.setBarVisibility(hide);
-      const message = `The header bar will ${hide
-      ? 'automatically hide itself.' : 'remain visible.'}`;
-      new Notice('info', message, 2);
     },
     setHideBarOnScroll(hide) {
       Header.scrollHeaderToggler.checked = hide;
@@ -4810,11 +4568,6 @@ current-archive-text:"Archive"]
       $.off(window, 'scroll', Header.hideBarOnScroll);
       $.rmClass(Header.bar, 'scroll');
       Header.bar.classList.toggle('autohide', Conf['Header auto-hide']);
-    },
-    toggleHideBarOnScroll() {
-      const hide = this.checked;
-      $.cb.checked.call(this);
-      Header.setHideBarOnScroll(hide);
     },
     setBarPosition(bottom) {
       if (Header.barPositionToggler)
@@ -4833,24 +4586,14 @@ current-archive-text:"Archive"]
       $.rmClass(doc, args[1]);
       return $[args[2]](Header.bar, noticesRoot);
     },
-    toggleBarPosition() {
-      $.cb.checked.call(this);
-      Header.setBarPosition(this.checked);
+    setBarVisibility(hide) {
+      Header.headerToggler.checked = hide;
+      $.event('CloseMenu');
+      Header.applyToggle(hide, [Header.bar, 'autohide'], [doc, 'autohide']);
     },
     setFooterVisibility(hide) {
       Header.footerToggler.checked = hide;
       doc.classList.toggle('hide-bottom-board-list', hide);
-    },
-    toggleFooterVisibility() {
-      $.event('CloseMenu');
-      const hide = this.nodeName === 'INPUT'
-        ? this.checked : $.hasClass(doc, 'hide-bottom-board-list');
-      Header.setFooterVisibility(hide);
-      $.set('Bottom Board List', hide);
-      const message = hide
-        ? 'The bottom navigation will now be hidden.'
-        : 'The bottom navigation will remain visible.';
-      return new Notice('info', message, 2);
     },
     setCustomNav(show) {
       Header.customNavToggler.checked = show;
@@ -4860,10 +4603,6 @@ current-archive-text:"Archive"]
       return [cust.hidden, full.hidden, btn.hidden] = show
         ? [false, true, false] : [true, false, true];
     },
-    toggleCustomNav() {
-      $.cb.checked.call(this);
-      Header.setCustomNav(this.checked);
-    },
     async editCustomNav() {
       const { default: Settings } = await Promise.resolve().then(function () { return Settings$1; });
       Settings.open('Advanced');
@@ -4871,34 +4610,21 @@ current-archive-text:"Archive"]
       $('[name=boardnav]', settings).focus();
     },
     scrollTo(root, down = false, needed = false) {
-      let height, x;
       if (!root.offsetParent)
         return; // hidden or fixed
-      if (down) {
-        x = Header.getBottomOf(root);
-        if (Conf['Fixed Header'] && Conf['Header auto-hide on scroll'] && Conf['Bottom header']) {
-          ({ height } = Header.bar.getBoundingClientRect());
-          const isHidden = Header.isHidden();
-          if (x <= 0 && !isHidden)
-            x += height;
-          else if (x > 0 && isHidden)
-            x -= height;
-        }
-        if (!needed || (x < 0))
-          return window.scrollBy(0, -x);
-      } else {
-        x = Header.getTopOf(root);
-        if (Conf['Fixed Header'] && Conf['Header auto-hide on scroll'] && !Conf['Bottom header']) {
-          ({ height } = Header.bar.getBoundingClientRect());
-          const isHidden = Header.isHidden();
-          if (x >= 0 && !isHidden)
-            x += height;
-          else if (x < 0 && isHidden)
-            x -= height;
-        }
-        if (!needed || (x < 0))
-          return window.scrollBy(0, x);
+      let x = down ? Header.getBottomOf(root) : Header.getTopOf(root);
+      const bottomHeader = !!Conf['Bottom Header']; // key fixed per #0
+      if (Conf['Fixed Header'] && Conf['Header auto-hide on scroll'] && bottomHeader === down) {
+        const { height } = Header.bar.getBoundingClientRect();
+        const isHidden = Header.isHidden();
+        const inZone = down ? x <= 0 : x >= 0;
+        if (inZone && !isHidden)
+          x += height;
+        else if (!inZone && isHidden)
+          x -= height;
       }
+      if (!needed || x < 0)
+        window.scrollBy(0, down ? -x : x);
     },
     scrollToIfNeeded(root, down) { Header.scrollTo(root, down, true); },
     getTopOf(root) {
@@ -4926,7 +4652,7 @@ current-archive-text:"Archive"]
     },
     isHidden() {
       const { top } = Header.bar.getBoundingClientRect();
-      return Conf['Bottom header'] ? top === doc.clientHeight : top < 0;
+      return Conf['Bottom Header'] ? top === doc.clientHeight : top < 0;
     },
     addShortcut(id, el, index) {
       const shortcut = $.el('span', {
@@ -4952,14 +4678,14 @@ current-archive-text:"Archive"]
     },
     areNotificationsEnabled: false,
     enableDesktopNotifications() {
-      let notice;
       if (!window.Notification || !Conf['Desktop Notifications'])
         return;
-      switch (Notification.permission) {
-        case 'granted':
-          Header.areNotificationsEnabled = true;
-          return;
-        case 'denied': return; // requestPermission doesn't work if status is 'denied', but it'll still work if status is 'default'.
+      let notice;
+      if (Notification.permission === 'denied')
+        return; // requestPermission doesn't work if status is 'denied', but it'll still work if status is 'default'.
+      if (Notification.permission === 'granted') {
+        Header.areNotificationsEnabled = true;
+        return;
       }
       const el = $.el('span', { innerHTML: `${meta.name} needs your permission to show desktop notifications. ` +
           `[<a href=\"${E(meta.upstreamFaq)}#why-is-4chan-x-asking-for-permission-to-show-desktop-notifications\" target=\"_blank\">FAQ</a>]` +
@@ -5003,26 +4729,12 @@ current-archive-text:"Archive"]
           $.add(span, [prev, $.tn(' '), next]);
           const append = () => {
               $.off(d, '4chanXInitFinished', append);
-              return $.add(d.body, span);
+              $.add(d.body, span);
           };
           $.on(d, '4chanXInitFinished', append);
       },
-      prev() {
-          if (g.VIEW === 'thread') {
-              window.scrollTo(0, 0);
-          }
-          else {
-              Nav.scroll(-1);
-          }
-      },
-      next() {
-          if (g.VIEW === 'thread') {
-              window.scrollTo(0, d.body.scrollHeight);
-          }
-          else {
-              Nav.scroll(1);
-          }
-      },
+      prev() { g.VIEW === 'thread' ? window.scrollTo(0, 0) : Nav.scroll(-1); },
+      next() { g.VIEW === 'thread' ? window.scrollTo(0, d.body.scrollHeight) : Nav.scroll(1); },
       getThread() {
           if (g.VIEW === 'thread')
               return g.threads.get(`${g.BOARD}.${g.THREADID}`).nodes.root;
@@ -5075,7 +4787,7 @@ current-archive-text:"Archive"]
 
   const ImageHost = {
       init() {
-          if ((!(this.useFaster = /\S/.test(Conf.fourchanImageHost))) || (g.SITE.software !== 'yotsuba') || !['index', 'thread'].includes(g.VIEW))
+          if (!(this.useFaster = /\S/.test(Conf.fourchanImageHost)) || (g.SITE.software !== 'yotsuba') || !['index', 'thread'].includes(g.VIEW))
               return;
           Callbacks.Post.push({
               name: 'Image Host Rewriting',
@@ -5086,7 +4798,6 @@ current-archive-text:"Archive"]
       thumbHost: () => 'i.4cdn.org',
       host: () => Conf.fourchanImageHost.trim() || 'i.4cdn.org',
       test: (hostname) => (hostname === 'i.4cdn.org') || ImageHost.regex.test(hostname),
-      // regex: /^is\d*\.4chan(?:nel)?\.org$/,
       regex: /^is\d*\.4chan\.org$/,
       node() {
           if (this.isClone)
@@ -5183,7 +4894,7 @@ current-archive-text:"Archive"]
               if (file.isVideo) {
                   if (file.thumb)
                       $.on(file.thumb, 'wheel', Volume.wheel.bind(Header.hover));
-                  $.on(($('.file-info', file.text) || file.link), 'wheel', Volume.wheel.bind(file.thumbLink));
+                  $.on($('.file-info', file.text) || file.link, 'wheel', Volume.wheel.bind(file.thumbLink));
               }
           }
       },
@@ -5268,7 +4979,7 @@ current-archive-text:"Archive"]
               return cb(url);
           let timeoutID;
           if (delay)
-              timeoutID = setTimeout((() => cb(url)), delay);
+              timeoutID = setTimeout(() => cb(url), delay);
           if (post.isDead || fileObj.isDead)
               return;
           const redirect = () => {
@@ -5284,13 +4995,10 @@ current-archive-text:"Archive"]
           var parseJSON = function (isArchiveURL) {
               let needle, postObj;
               if (this.status === 404) {
-                  let archivedThreadJSON;
-                  if (!isArchiveURL && (archivedThreadJSON = g.SITE.urls.archivedThreadJSON?.(post))) {
-                      $.ajax(archivedThreadJSON, { onloadend() { return parseJSON.call(this, true); } });
-                  }
-                  else {
-                      post.kill(!post.isClone, fileObj.index);
-                  }
+                  let archivedThreadJSON = g.SITE.urls.archivedThreadJSON?.(post);
+                  !isArchiveURL && archivedThreadJSON
+                      ? $.ajax(archivedThreadJSON, { onloadend() { return parseJSON.call(this, true); } })
+                      : post.kill(!post.isClone, fileObj.index);
               }
               if (this.status !== 200)
                   return redirect();
@@ -5302,7 +5010,7 @@ current-archive-text:"Archive"]
                   post.kill();
                   return redirect();
               }
-              else if ((needle = fileObj.docIndex, g.SITE.Build.parseJSON(postObj, post.board).filesDeleted.includes(needle))) {
+              else if (needle = fileObj.docIndex, g.SITE.Build.parseJSON(postObj, post.board).filesDeleted.includes(needle)) {
                   post.kill(true);
                   return redirect();
               }
@@ -5436,11 +5144,8 @@ current-archive-text:"Archive"]
         if (file.isExpanded && ImageCommon.onControls(e))
           return;
         e.preventDefault();
-        if (!Conf.Autoplay && file.fullImage?.paused) {
-          file.fullImage.play();
-        } else {
-          ImageExpand.toggle(post);
-        }
+        !Conf.Autoplay && file.fullImage?.paused
+          ? file.fullImage.play() : ImageExpand.toggle(post);
       },
       toggleAll() {
         let func;
@@ -5454,9 +5159,8 @@ current-archive-text:"Archive"]
             ((!Conf['Expand spoilers'] && file.isSpoiler) ||
               (!Conf['Expand videos'] && file.isVideo) ||
               (Conf['Expand from here'] && (Header.getTopOf(file.thumb) < 0)) ||
-              (Conf['Expand thread only'] && (g.VIEW === 'index') && !threadRoot?.contains(file.thumb)))) {
+              (Conf['Expand thread only'] && (g.VIEW === 'index') && !threadRoot?.contains(file.thumb))))
             return;
-          }
           return $.queueTask(func, post);
         };
         if (ImageExpand.on = $.hasClass(ImageExpand.EAI, 'expand-all-shortcut')) {
@@ -5471,9 +5175,8 @@ current-archive-text:"Archive"]
           func = ImageExpand.contract;
         }
         return g.posts.forEach((post) => {
-          for (post of [post, ...post.clones]) {
+          for (post of [post, ...post.clones])
             toggle(post);
-          }
         });
       },
       playVideos() {
@@ -5529,19 +5232,16 @@ current-archive-text:"Archive"]
       $.rm(file.videoControls);
       file.thumbLink.href = file.url;
       file.thumbLink.target = '_blank';
-      for (var x of ['isExpanding', 'isExpanded', 'videoControls', 'wasPlaying', 'scrollIntoView']) {
+      for (var x of ['isExpanding', 'isExpanded', 'videoControls', 'wasPlaying', 'scrollIntoView'])
         delete file[x];
-      }
       if (!el)
         return;
       if (doc.contains(el)) {
-        if (bottom <= 0) {
+        bottom <= 0
           // For images entirely above us, scroll to remain in place.
-          window.scrollBy(0, ((scrollY - window.scrollY) + d.body.clientHeight) - oldHeight);
-        } else {
+          ? window.scrollBy(0, ((scrollY - window.scrollY) + d.body.clientHeight) - oldHeight)
           // For images not above us that would be moved above us, scroll to the thumbnail.
-          Header.scrollToIfNeeded(post.nodes.root);
-        }
+          : Header.scrollToIfNeeded(post.nodes.root);
         // If we have scrolled right viewing an expanded image, return to the left.
         if (window.scrollX > 0)
           window.scrollBy(-window.scrollX, 0);
@@ -5550,10 +5250,7 @@ current-archive-text:"Archive"]
       ImageCommon.pushCache(el);
       if (file.isVideo) {
         ImageCommon.pause(el);
-        for (var eventName in ImageExpand.videoCB) {
-          var cb = ImageExpand.videoCB[eventName];
-          $.off(el, eventName, cb);
-        }
+        $.off(el, 'mouseout', ImageExpand.videoCB);
       }
       if (Conf['Restart when Opened'])
         ImageCommon.rewind(file.thumb);
@@ -5586,22 +5283,22 @@ current-archive-text:"Archive"]
       // Do not expand images of hidden/filtered replies, or already expanded pictures.
       if (post.isHidden || file.isExpanding || file.isExpanded)
         return;
-      let el;
       $.addClass(thumb, 'expanding');
       file.isExpanding = true;
-      if (file.fullImage) {
-        el = file.fullImage;
-      } else if (ImageCommon.cache?.dataset.fileID === `${post.fullID}.${file.index}`) {
-        el = (file.fullImage = ImageCommon.popCache());
+      let el = file.fullImage;
+      if (!el) {
+        if (ImageCommon.cache?.dataset.fileID === `${post.fullID}.${file.index}`) {
+          el = ImageCommon.popCache();
+          if (Conf['Restart when Opened'] && el.id !== 'ihover')
+            ImageCommon.rewind(el);
+          el.removeAttribute('id');
+        } else {
+          el = $.el(isVideo ? 'video' : 'img');
+          el.dataset.fileID = `${post.fullID}.${file.index}`;
+          el.src = src || file.url;
+        }
         $.on(el, 'error', ImageExpand.error);
-        if (Conf['Restart when Opened'] && (el.id !== 'ihover'))
-          ImageCommon.rewind(el);
-        el.removeAttribute('id');
-      } else {
-        el = (file.fullImage = $.el((isVideo ? 'video' : 'img')));
-        el.dataset.fileID = `${post.fullID}.${file.index}`;
-        $.on(el, 'error', ImageExpand.error);
-        el.src = src || file.url;
+        file.fullImage = el;
       }
       el.className = 'full-image';
       $.after(thumb, el);
@@ -5618,13 +5315,12 @@ current-archive-text:"Archive"]
         Volume.setup(el);
         ImageExpand.setupVideoCB(post);
       }
-      if (!isVideo) {
+      if (!isVideo)
         $.asap((() => el.naturalHeight), () => ImageExpand.completeExpand(post));
-      } else if (el.readyState >= el.HAVE_METADATA) {
+      else if (el.readyState >= el.HAVE_METADATA)
         ImageExpand.completeExpand(post);
-      } else {
+      else
         $.on(el, 'loadedmetadata', () => ImageExpand.completeExpand(post));
-      }
       if (Conf['Enable sound posts'] && Conf['Allow Sound'])
         Sound.setupSoundpost(el, file);
       if (Conf['Image Media Controls']) {
@@ -5645,11 +5341,8 @@ current-archive-text:"Archive"]
         const compensateTransformedSize = () => {
           const rotationState = positiveModulo(currentRotationState, totalRotationStates);
           const { width, height } = wrapper.getBoundingClientRect();
-          if (rotationState === 1 || rotationState === 3) {
-            el.style.maxHeight = `${initialImageContentWidth}px`;
-          } else {
-            el.style.maxHeight = '';
-          }
+          el.style.maxHeight = (rotationState === 1 || rotationState === 3)
+            ? `${initialImageContentWidth}px` : '';
           Object.assign(container.style, { width: `${width}px`, height: `${height}px` });
         };
         const compensateTransformedSizeObserver = new ResizeObserver(compensateTransformedSize);
@@ -5718,36 +5411,19 @@ current-archive-text:"Archive"]
         return;
       }
       fullImage.controls = false;
-      $.asap((() => doc.contains(fullImage)), function () {
-        if (!d.hidden && Header.isNodeVisible(fullImage)) {
-          fullImage.play();
-        } else {
-          post.file.wasPlaying = true;
-        }
+      $.asap(() => doc.contains(fullImage), () => {
+        !d.hidden && Header.isNodeVisible(fullImage)
+          ? fullImage.play() : (post.file.wasPlaying = true);
       });
       fullImage.controls = controls && !audio;
     },
-    videoCB: (function () {
+    videoCB(e) {
       // dragging to the left contracts the video
-      let mousedown = false;
-      return {
-        mouseover: () => mousedown = false,
-        mousedown: (e) => { if (e.button === 0) {
-          return mousedown = true;
-        } },
-        mouseup: (e) => { if (e.button === 0) {
-          return mousedown = false;
-        } },
-        mouseout(e) { if (((e.buttons & 1) || mousedown) && (e.clientX <= this.getBoundingClientRect().left)) {
-          ImageExpand.toggle(Get.postFromNode(this));
-        } }
-      };
-    })(),
+      if ((e.buttons & 1) && e.clientX <= this.getBoundingClientRect().left)
+        ImageExpand.toggle(Get.postFromNode(this));
+    },
     setupVideoCB(post) {
-      for (var eventName in ImageExpand.videoCB) {
-        var cb = ImageExpand.videoCB[eventName];
-        $.on(post.file.fullImage, eventName, cb);
-      }
+      $.on(post.file.fullImage, 'mouseout', ImageExpand.videoCB);
       if (post.file.videoControls)
         $.on(post.file.videoControls.firstElementChild, 'click', () => ImageExpand.toggle(post));
     },
@@ -5877,9 +5553,8 @@ current-archive-text:"Archive"]
       if (g.posts.get(this.fullID)) {
         this.isRebuilt = true;
         this.clones = g.posts.get(this.fullID).clones;
-        for (var clone of this.clones) {
+        for (var clone of this.clones)
           clone.origin = this;
-        }
       }
       if (!this.isFetchedQuote && (this.ID > this.thread.lastPost))
         this.thread.lastPost = this.ID;
@@ -5964,15 +5639,13 @@ current-archive-text:"Archive"]
     }
     cleanSpoilers(bq) {
       const spoilers = $$(g.SITE.selectors.spoiler, bq);
-      for (var node of spoilers) {
+      for (var node of spoilers)
         $.replace(node, $.tn('[spoiler]'));
-      }
     }
     parseQuotes() {
       this.quotes = [];
-      for (var quotelink of $$(g.SITE.selectors.quotelink, this.nodes.comment)) {
+      for (var quotelink of $$(g.SITE.selectors.quotelink, this.nodes.comment))
         this.parseQuote(quotelink);
-      }
     }
     parseQuote(quotelink) {
       // Only add quotes that link to posts on an imageboard.
@@ -6061,9 +5734,8 @@ current-archive-text:"Archive"]
       strong.textContent = file ? '[File deleted]' : '[Deleted]';
       if (this.isClone)
         return;
-      for (var clone of this.clones) {
+      for (var clone of this.clones)
         clone.kill(file, index);
-      }
       if (file)
         return;
       // Get quotelinks/backlinks to this post
@@ -6085,12 +5757,10 @@ current-archive-text:"Archive"]
       $.addClass(this.nodes.root, 'from-archive');
       if (this.isClone)
         return;
-      for (var clone of this.clones) {
+      for (var clone of this.clones)
         clone.markAsFromArchive();
-      }
-      for (var quotelink of Get.allQuotelinksLinkingTo(this)) {
+      for (var quotelink of Get.allQuotelinksLinkingTo(this))
         $.addClass(quotelink, 'from-archive-link');
-      }
     }
     // XXX Workaround for 4chan's racing condition
     // giving us false-positive dead posts.
@@ -6107,9 +5777,8 @@ current-archive-text:"Archive"]
       }
       if (this.isClone)
         return;
-      for (var clone of this.clones) {
+      for (var clone of this.clones)
         clone.resurrect();
-      }
       for (var quotelink of Get.allQuotelinksLinkingTo(this)) {
         if ($.hasClass(quotelink, 'deadlink'))
           $.rm($('.qmark-dead', quotelink));
@@ -6128,16 +5797,15 @@ current-archive-text:"Archive"]
     }
     rmClone(index) {
       this.clones.splice(index, 1);
-      for (var clone of this.clones.slice(index)) {
+      for (var clone of this.clones.slice(index))
         clone.nodes.root.dataset.clone = index++;
-      }
     }
     setCatalogOP(isCatalogOP) {
       this.nodes.root.classList.toggle('catalog-container', isCatalogOP);
       this.nodes.root.classList.toggle('opContainer', !isCatalogOP);
       this.nodes.post.classList.toggle('catalog-post', isCatalogOP);
       this.nodes.post.classList.toggle('op', !isCatalogOP);
-      this.nodes.post.style.left = (this.nodes.post.style.right = null);
+      this.nodes.post.style.left = this.nodes.post.style.right = null;
     }
   }
   // because of a circular dependency $ might not be initialized, so we can't use $.el
@@ -6155,23 +5823,19 @@ current-archive-text:"Archive"]
       let file, fileRoots, key;
       this.origin = origin;
       this.context = context;
-      for (key of ['ID', 'postID', 'threadID', 'boardID', 'siteID', 'fullID', 'board', 'thread', 'info', 'quotes', 'isReply']) {
+      for (key of ['ID', 'postID', 'threadID', 'boardID', 'siteID', 'fullID', 'board', 'thread', 'info', 'quotes', 'isReply'])
         // Copy or point to the origin's key value.
         this[key] = this.origin[key];
-      }
       const { nodes } = this.origin;
       const root = contractThumb ? this.cloneWithoutVideo(nodes.root) : nodes.root.cloneNode(true);
-      for (var node of [root, ...$$('[id]', root)]) {
+      for (var node of [root, ...$$('[id]', root)])
         node.id += `_${PostClone.suffix}`;
-      }
       PostClone.suffix++;
       // Remove inlined posts inside of this post.
-      for (var inline of $$('.inline', root)) {
+      for (var inline of $$('.inline', root))
         $.rm(inline);
-      }
-      for (var inlined of $$('.inlined', root)) {
+      for (var inlined of $$('.inlined', root))
         $.rmClass(inlined, 'inlined');
-      }
       this.nodes = this.parseNodes(root);
       root.hidden = false; // post hiding
       $.rmClass(root, 'forwarded'); // quote inlining
@@ -6220,9 +5884,8 @@ current-archive-text:"Archive"]
         return [];
       } else if ((node.nodeType === Node.ELEMENT_NODE) && $('video', node)) {
         const clone = node.cloneNode(false);
-        for (var child of node.childNodes) {
+        for (var child of node.childNodes)
           $.add(clone, this.cloneWithoutVideo(child));
-        }
         return clone;
       } else {
         return node.cloneNode(true);
@@ -6233,9 +5896,8 @@ current-archive-text:"Archive"]
 
   const Anonymize = {
       init() {
-          if (!Conf.Anonymize) {
+          if (!Conf.Anonymize)
               return;
-          }
           $.addClass(doc, 'anonymize');
       }
   };
@@ -6281,9 +5943,8 @@ current-archive-text:"Archive"]
       constructor(items) {
           this.length = 0;
           if (items) {
-              for (var item of items) {
+              for (var item of items)
                   this.push(item);
-              }
           }
       }
       push(data) {
@@ -6301,7 +5962,7 @@ current-archive-text:"Archive"]
           };
           this[ID] = item;
           item.prev = last;
-          this.last = last ? (last.next = item) : (this.first = item);
+          this.last = last ? last.next = item : this.first = item;
           return this.length++;
       }
       before(root, item) {
@@ -6312,12 +5973,7 @@ current-archive-text:"Archive"]
           root.prev = item;
           item.next = root;
           item.prev = prev;
-          if (prev) {
-              return prev.next = item;
-          }
-          else {
-              return this.first = item;
-          }
+          return prev ? prev.next = item : this.first = item;
       }
       after(root, item) {
           if ((item.prev === root) || (item === root))
@@ -6327,12 +5983,7 @@ current-archive-text:"Archive"]
           root.next = item;
           item.prev = root;
           item.next = next;
-          if (next) {
-              return next.prev = item;
-          }
-          else {
-              return this.last = item;
-          }
+          return next ? next.prev = item : this.last = item;
       }
       prepend(item) {
           const { first } = this;
@@ -6340,20 +5991,15 @@ current-archive-text:"Archive"]
               return;
           this.rmi(item);
           item.next = first;
-          if (first) {
-              first.prev = item;
-          }
-          else {
-              this.last = item;
-          }
+          first ? first.prev = item : this.last = item;
           this.first = item;
           delete item.prev;
       }
-      shift() { return this.rm(this.first.ID); }
+      shift() { this.rm(this.first.ID); }
       order() {
           let item = this.first;
           const order = [item];
-          while ((item = item.next)) {
+          while (item = item.next) {
               order.push(item);
           }
           return order;
@@ -6370,18 +6016,8 @@ current-archive-text:"Archive"]
       }
       rmi(item) {
           const { prev, next } = item;
-          if (prev) {
-              prev.next = next;
-          }
-          else {
-              this.first = next;
-          }
-          if (next) {
-              next.prev = prev;
-          }
-          else {
-              this.last = prev;
-          }
+          prev ? prev.next = next : this.first = next;
+          next ? next.prev = prev : this.last = prev;
       }
   }
 
@@ -6422,7 +6058,7 @@ current-archive-text:"Archive"]
           const a = $('.abbr > a', post.nodes.shortComment);
           a.textContent = 'here';
           $.replace(post.nodes.longComment, post.nodes.shortComment);
-          return post.nodes.comment = post.nodes.shortComment;
+          post.nodes.comment = post.nodes.shortComment;
       },
       parse(req, a, post) {
           const { status } = req;
@@ -6454,12 +6090,11 @@ current-archive-text:"Archive"]
           }
           post.nodes.shortComment = comment;
           $.replace(comment, clone);
-          post.nodes.comment = (post.nodes.longComment = clone);
+          post.nodes.comment = post.nodes.longComment = clone;
           post.parseComment();
           post.parseQuotes();
-          for (const callback of ExpandComment.callbacks) {
+          for (const callback of ExpandComment.callbacks)
               callback.call(post);
-          }
       }
   };
 
@@ -6487,11 +6122,10 @@ current-archive-text:"Archive"]
       g.posts?.forEach((post) => {
         const postEl = post.nodes.root;
         let isReply = false;
-        if ($.hasClass(postEl, 'quotesYou')) {
+        if ($.hasClass(postEl, 'quotesYou'))
           isReply = true;
-        } else if (!$.hasClass(postEl, 'yourPost')) {
+        else if (!$.hasClass(postEl, 'yourPost'))
           return;
-        }
         const postPosition = postEl.getBoundingClientRect();
         newMarkers.set(`${post.boardID}.${post.ID}`, {
           classList: `post-scroll-marker ${isReply ? 'reply' : 'you'}-scroll-marker`,
@@ -6506,11 +6140,9 @@ current-archive-text:"Archive"]
         let el = existing?.el;
         if (!el) {
           el = $.el('button', { type: 'button' });
-          if (previousEl) {
-            previousEl.insertAdjacentElement('afterend', el);
-          } else {
-            $.add(ScrollMarkers.container, el);
-          }
+          previousEl
+            ? previousEl.insertAdjacentElement('afterend', el)
+            : $.add(ScrollMarkers.container, el);
         }
         el.classList = marker.classList;
         el.style.setProperty('--top', marker.top);
@@ -6566,13 +6198,13 @@ current-archive-text:"Archive"]
               return;
           this.db = new DataBoard('yourPosts');
           $.sync('Remember Your Posts', enabled => Conf['Remember Your Posts'] = enabled);
-          $.on(d, 'QRPostSuccessful', function (e) {
+          $.on(d, 'QRPostSuccessful', e => {
               const cb = PostRedirect.delay();
-              return $.get('Remember Your Posts', Conf['Remember Your Posts'], function (items) {
+              $.get('Remember Your Posts', Conf['Remember Your Posts'], items => {
                   if (!items['Remember Your Posts'])
                       return;
                   const { boardID, threadID, postID } = e.detail;
-                  return QuoteYou.db.set({ boardID, threadID, postID, val: true }, cb);
+                  QuoteYou.db.set({ boardID, threadID, postID, val: true }, cb);
               });
           });
           if (!['index', 'thread', 'archive'].includes(g.VIEW))
@@ -6613,9 +6245,8 @@ current-archive-text:"Archive"]
               return;
           for (var quotelink of this.nodes.quotelinks) {
               if (QuoteYou.db.get(Get.postDataFromLink(quotelink))) {
-                  if (Conf['Mark Quotes of You']) {
+                  if (Conf['Mark Quotes of You'])
                       $.add(quotelink, QuoteYou.mark.cloneNode(true));
-                  }
                   $.addClass(quotelink, 'you');
                   $.addClass(this.nodes.root, 'quotesYou');
               }
@@ -6630,7 +6261,7 @@ current-archive-text:"Archive"]
                   el: label,
                   order: 80,
                   open(post) {
-                      QuoteYou.menu.post = (post.origin || post);
+                      QuoteYou.menu.post = post.origin || post;
                       input.checked = QuoteYou.isYou(post);
                       return true;
                   }
@@ -6639,12 +6270,7 @@ current-archive-text:"Archive"]
           toggle() {
               const { post } = QuoteYou.menu;
               const data = { boardID: post.board.ID, threadID: post.thread.ID, postID: post.ID, val: true };
-              if (this.checked) {
-                  QuoteYou.db.set(data);
-              }
-              else {
-                  QuoteYou.db.delete(data);
-              }
+              this.checked ? QuoteYou.db.set(data) : QuoteYou.db.delete(data);
               for (var clone of [post].concat(post.clones)) {
                   clone.nodes.root.classList.toggle('yourPost', this.checked);
               }
@@ -6672,7 +6298,7 @@ current-archive-text:"Archive"]
               if (highlighted = $(`.${highlight}`))
                   $.rmClass(highlighted, highlight);
               if (!QuoteYou.lastRead || !doc.contains(QuoteYou.lastRead) || !$.hasClass(QuoteYou.lastRead, 'quotesYou')) {
-                  if (!(post = (QuoteYou.lastRead = $('.quotesYou')))) {
+                  if (!(post = QuoteYou.lastRead = $('.quotesYou'))) {
                       new Notice('warning', 'No posts are currently quoting you, loser.', 20);
                       return;
                   }
@@ -6790,7 +6416,7 @@ current-archive-text:"Archive"]
 
   var Favicon = {
       init() {
-          $.asap((() => d.head && (Favicon.el = $('link[rel="shortcut icon"]', d.head))), Favicon.initAsap);
+          $.asap(() => d.head && (Favicon.el = $('link[rel="shortcut icon"]', d.head)), Favicon.initAsap);
       },
       set(status) {
           Favicon.status = status;
@@ -6817,7 +6443,7 @@ current-archive-text:"Archive"]
                   ferongr_unreadSFW,
                   ferongr_unreadSFWY,
                   ferongr_unreadNSFW,
-                  ferongr_unreadNSFWY,
+                  ferongr_unreadNSFWY
               ],
               'xat-': [
                   xat_unreadDead,
@@ -6825,7 +6451,7 @@ current-archive-text:"Archive"]
                   xat_unreadSFW,
                   xat_unreadSFWY,
                   xat_unreadNSFW,
-                  xat_unreadNSFWY,
+                  xat_unreadNSFWY
               ],
               Mayhem: [
                   Mayhem_unreadDead,
@@ -6833,7 +6459,7 @@ current-archive-text:"Archive"]
                   Mayhem_unreadSFW,
                   Mayhem_unreadSFWY,
                   Mayhem_unreadNSFW,
-                  Mayhem_unreadNSFWY,
+                  Mayhem_unreadNSFWY
               ],
               '4chanJS': [
                   fourChanJS_unreadDead,
@@ -6841,7 +6467,7 @@ current-archive-text:"Archive"]
                   fourChanJS_unreadSFW,
                   fourChanJS_unreadSFWY,
                   fourChanJS_unreadNSFW,
-                  fourChanJS_unreadNSFWY,
+                  fourChanJS_unreadNSFWY
               ],
               Original: [
                   Original_unreadDead,
@@ -6849,7 +6475,7 @@ current-archive-text:"Archive"]
                   Original_unreadSFW,
                   Original_unreadSFWY,
                   Original_unreadNSFW,
-                  Original_unreadNSFWY,
+                  Original_unreadNSFWY
               ],
               'Metro': [
                   Metro_unreadDead,
@@ -6857,7 +6483,7 @@ current-archive-text:"Archive"]
                   Metro_unreadSFW,
                   Metro_unreadSFWY,
                   Metro_unreadNSFW,
-                  Metro_unreadNSFWY,
+                  Metro_unreadNSFWY
               ]
           };
           items = $.getOwn(items, Conf.favicon);
@@ -6883,7 +6509,7 @@ current-archive-text:"Archive"]
       SFW: '//s.4cdn.org/image/favicon-ws.ico',
       NSFW: '//s.4cdn.org/image/favicon.ico',
       dead: `data:image/gif;base64,${dead}`,
-      logo: `data:image/png;base64,${empty}`,
+      logo: `data:image/png;base64,${empty}`
   };
 
   var Unread = {
@@ -6925,14 +6551,13 @@ current-archive-text:"Archive"]
           }) || 0;
           Unread.readCount = 0;
           for (var ID of this.posts.keys) {
-              if (+ID <= Unread.lastReadPost) {
+              if (+ID <= Unread.lastReadPost)
                   Unread.readCount++;
-              }
           }
           $.one(d, '4chanXInitFinished', Unread.ready);
           $.on(d, 'PostsInserted', Unread.onUpdate);
           $.on(d, 'ThreadUpdate', (e) => { if (e.detail[404]) {
-              return Unread.update();
+              Unread.update();
           } });
           const resetLink = $.el('a', {
               href: 'javascript:;',
@@ -6940,10 +6565,7 @@ current-archive-text:"Archive"]
               textContent: 'Mark all unread'
           });
           $.on(resetLink, 'click', Unread.reset);
-          Header.menu.addEntry({
-              el: resetLink,
-              order: 70
-          });
+          Header.menu.addEntry({ el: resetLink, order: 70 });
       },
       ready() {
           if (Conf['Remember Last Read Post'] && Conf['Scroll to Last Read Post'])
@@ -6956,12 +6578,7 @@ current-archive-text:"Archive"]
               $.on(d, 'visibilitychange', Unread.setLine);
       },
       positionPrev() {
-          if (Unread.position) {
-              return Unread.position.prev;
-          }
-          else {
-              return Unread.order.last;
-          }
+          return Unread.position ? Unread.position.prev : Unread.order.last;
       },
       scroll() {
           // Let the header's onload callback handle it.
@@ -7015,7 +6632,7 @@ current-archive-text:"Archive"]
               return;
           Unread.lastReadPost = lastReadPost;
           const postIDs = Unread.thread.posts.keys;
-          for (let i = Unread.readCount, end = postIDs.length; i < end; i++) {
+          for (let i = Unread.readCount; i < postIDs.length; i++) {
               var ID = +postIDs[i];
               if (!Unread.thread.posts.get(ID).isFetchedQuote) {
                   if (ID > Unread.lastReadPost)
@@ -7035,14 +6652,14 @@ current-archive-text:"Archive"]
           Unread.order.push(this);
           if ((this.ID <= Unread.lastReadPost) || this.isHidden || QuoteYou.isYou(this))
               return;
-          Unread.posts.add((Unread.posts.last = this.ID));
+          Unread.posts.add(Unread.posts.last = this.ID);
           Unread.addPostQuotingYou(this);
-          return Unread.position != null ? Unread.position : (Unread.position = Unread.order[this.ID]);
+          Unread.position != null ? Unread.position : Unread.position = Unread.order[this.ID];
       },
       addPostQuotingYou(post) {
           for (var quotelink of post.nodes.quotelinks) {
               if (QuoteYou.db?.get(Get.postDataFromLink(quotelink))) {
-                  Unread.postsQuotingYou.add((Unread.postsQuotingYou.last = post.ID));
+                  Unread.postsQuotingYou.add(Unread.postsQuotingYou.last = post.ID);
                   Unread.openNotification(post);
                   return;
               }
@@ -7101,7 +6718,7 @@ current-archive-text:"Archive"]
           Unread.updatePosition();
           Unread.saveLastReadPost();
           if (e)
-              return Unread.update();
+              Unread.update();
       }),
       updatePosition() {
           while (Unread.position && !Unread.posts.has(Unread.position.ID)) {
@@ -7113,7 +6730,7 @@ current-archive-text:"Archive"]
           if (!Conf['Remember Last Read Post'] || !Unread.db)
               return;
           const postIDs = Unread.thread.posts.keys;
-          for (let i = Unread.readCount, end = postIDs.length; i < end; i++) {
+          for (let i = Unread.readCount; i < postIDs.length; i++) {
               let ID = +postIDs[i];
               if (!Unread.thread.posts.get(ID).isFetchedQuote) {
                   if (Unread.posts.has(ID))
@@ -7124,7 +6741,7 @@ current-archive-text:"Archive"]
           }
           if (Unread.thread.isDead && !Unread.thread.isArchived)
               return;
-          return Unread.db.set({
+          Unread.db.set({
               boardID: Unread.thread.board.ID,
               threadID: Unread.thread.ID,
               val: Unread.lastReadPost
@@ -7147,7 +6764,7 @@ current-archive-text:"Archive"]
                   $.rm(Unread.hr);
               }
           }
-          return Unread.hr.hidden = Unread.linePosition === Unread.order.last;
+          Unread.hr.hidden = Unread.linePosition === Unread.order.last;
       },
       update() {
           const count = Unread.posts.size;
@@ -7156,16 +6773,15 @@ current-archive-text:"Archive"]
               const titleQuotingYou = Conf['Quoted Title'] && countQuotingYou ? '(!) ' : '';
               const titleCount = count || !Conf['Hide Unread Count at (0)'] ? `(${count}) ` : '';
               const titleDead = Unread.thread.isDead
-                  ? Unread.title.replace('-', (Unread.thread.isArchived
-                      ? '- Archived -' : '- 404 -'))
-                  : Unread.title;
+                  ? Unread.title.replace('-', Unread.thread.isArchived
+                      ? '- Archived -' : '- 404 -') : Unread.title;
               d.title = `${titleQuotingYou}${titleCount}${titleDead}`;
           }
           Unread.saveThreadWatcherCount();
           if (Conf['Unread Favicon'] && (g.SITE.software === 'yotsuba')) {
               const { isDead } = Unread.thread;
-              return Favicon.set((countQuotingYou ? (isDead ? 'unreadDeadY' : 'unreadY') : count
-                  ? (isDead ? 'unreadDead' : 'unread') : (isDead ? 'dead' : 'default')));
+              Favicon.set(countQuotingYou ? isDead ? 'unreadDeadY' : 'unreadY' : count
+                  ? isDead ? 'unreadDead' : 'unread' : isDead ? 'dead' : 'default');
           }
       },
       saveThreadWatcherCount: debounce(2 * SECOND, async function () {
@@ -7191,14 +6807,22 @@ current-archive-text:"Archive"]
                   isDead: Unread.thread.isDead,
                   isArchived: Unread.thread.isArchived,
                   unread: Unread.posts.size,
-                  quotingYou: (quotingYou.last || 0)
+                  quotingYou: quotingYou.last || 0
               });
           }
       })
   };
 
-  var Recursive = {
-    recursives: new Map(),
+  const recursives = new Map();
+  function addRec(recursive, post, ...args) {
+    const entry = [recursive, args];
+    const list = recursives.get(post.fullID);
+    if (list)
+      list.push(entry);
+    else
+      recursives.set(post.fullID, [entry]);
+  }
+  const Recursive = {
     init() {
       if (!['index', 'thread'].includes(g.VIEW))
         return;
@@ -7210,34 +6834,15 @@ current-archive-text:"Archive"]
     node() {
       if (this.isClone || this.isFetchedQuote)
         return;
-      for (var quote of this.quotes) {
-        const obj = Recursive.recursives.get(quote);
-        if (obj) {
-          for (var i = 0; i < obj.recursives.length; i++) {
-            obj.recursives[i](this, ...obj.args[i]);
-          }
-        }
+      for (const quote of this.quotes) {
+        for (const [fn, args] of recursives.get(quote) ?? [])
+          fn(this, ...args);
       }
-    },
-    add(recursive, post, ...args) {
-      let obj = Recursive.recursives.get(post.fullID);
-      if (!obj) {
-        obj = { recursives: [], args: [] };
-        Recursive.recursives.set(post.fullID, obj);
-      }
-      obj.recursives.push(recursive);
-      obj.args.push(args);
     },
     rm(recursive, post) {
-      const obj = Recursive.recursives.get(post.fullID);
-      if (!obj)
-        return;
-      for (let i = obj.recursives.length - 1; i >= 0; --i) {
-        if (obj.recursives[i] === recursive) {
-          obj.recursives.splice(i, 1);
-          obj.args.splice(i, 1);
-        }
-      }
+      const list = recursives.get(post.fullID);
+      if (list)
+        recursives.set(post.fullID, list.filter(([fn]) => fn !== recursive));
     },
     apply(recursive, post, ...args) {
       const { fullID } = post;
@@ -7248,34 +6853,198 @@ current-archive-text:"Archive"]
     },
     applyAndAdd(recursive, post, ...args) {
       Recursive.apply(recursive, post, ...args);
-      this.add(recursive, post, ...args);
+      addRec(recursive, post, ...args);
     },
   };
 
-  var PostHiding = {
-    db: undefined,
-    /** poster Ids to filter */
-    posterIdDb: undefined,
+  function makeToggleButton(type, kind, onClick) {
+    const span = $.el('span', { className: 'stub-icon' });
+    const a = $.el('a', {
+      className: `${type}-post-button ${type}-${kind}-button`,
+      href: 'javascript:;'
+    });
+    Icon.set(span, type === 'hide' ? 'squareMinus' : 'squarePlus');
+    $.add(a, span);
+    $.on(a, 'click', onClick);
+    return a;
+  }
+  function addReasons(stub, a, reasons, reason) {
+    reasons || (reasons = []);
+    if (reason)
+      reasons = [...reasons, reason];
+    if (!Conf['Filter Reason']) {
+      stub.title = reasons.join(' & ');
+    } else if (reasons.length) {
+      const span = $.el('span', { className: 'stub-reasons' });
+      $.add(span, reasons.map(re => $.el('span', { className: 'stub-reason', textContent: re })));
+      $.add(a, span);
+    }
+  }
+
+  let hiddenPostsDB;
+  /** poster Ids to filter */
+  let posterIdDB;
+  let menuPost;
+  function saveHiddenState(post, isHiding, thisPost, makeStub, hideRecursively, byId) {
+    const data = {
+      boardID: post.board.ID,
+      threadID: post.thread.ID,
+      postID: post.ID
+    };
+    if (isHiding) {
+      data.val = {
+        thisPost: thisPost !== false, // undefined -> true
+        makeStub,
+        hideRecursively,
+        byId
+      };
+      hiddenPostsDB.set(data);
+    } else {
+      hiddenPostsDB.delete(data);
+    }
+  }
+  const getHiddenData = (post) => hiddenPostsDB.get({ boardID: post.board.ID, threadID: post.thread.ID, postID: post.ID });
+  function togglePost() {
+    const post = Get.postFromNode(this);
+    post.isHidden ? showPost(post)
+      : hidePost(post, undefined, undefined, 'Hidden manually');
+    saveHiddenState(post, post.isHidden);
+  }
+  function hidePost(post, makeStub = Conf.Stubs, hideRecursively = Conf['Recursive Hiding'], reason) {
+    if (post.isHidden)
+      return;
+    post.isHidden = true;
+    if (hideRecursively)
+      hidePostReplies(post, makeStub);
+    for (const quotelink of Get.allQuotelinksLinkingTo(post))
+      $.addClass(quotelink, 'filtered');
+    if (!makeStub) {
+      post.nodes.root.hidden = true;
+      return;
+    }
+    post.nodes.stub = $.el('div', { className: 'stub' });
+    const a = makeToggleButton('show', 'reply', togglePost);
+    $.add(a, $.el('span', { className: 'stub-name', textContent: post.info.nameBlock }));
+    addReasons(post.nodes.stub, a, post.filterResults?.reasons, reason);
+    $.add(post.nodes.stub, a);
+    if (Conf.Menu)
+      $.add(post.nodes.stub, Menu.makeButton(post));
+    $.prepend(post.nodes.root, post.nodes.stub);
+  }
+  function hidePostReplies(post, makeStub) {
+    Recursive.applyAndAdd(hidePost, post, makeStub, true, `Hidden recursively from ${post.ID}`);
+  }
+  function showPost(post, showRecursively = Conf['Recursive Hiding']) {
+    if (post.nodes.stub) {
+      $.rm(post.nodes.stub);
+      delete post.nodes.stub;
+    } else {
+      post.nodes.root.hidden = false;
+    }
+    post.isHidden = false;
+    if (showRecursively) {
+      Recursive.apply(showPost, post, true);
+      Recursive.rm(hidePost, post);
+    }
+    for (const quotelink of Get.allQuotelinksLinkingTo(post))
+      $.rmClass(quotelink, 'filtered');
+  }
+  function menuHidePost() {
+    const parent = this.parentNode;
+    const thisPost = $('input[name=thisPost]', parent).checked;
+    const replies = $('input[name=replies]', parent).checked;
+    const makeStub = $('input[name=makeStub]', parent).checked;
+    const byId = $('input[name=byId]', parent)?.checked;
+    const post = menuPost;
+    if (!thisPost && !replies && !byId)
+      return;
+    if (thisPost)
+      hidePost(post, makeStub, replies, 'Hidden manually');
+    else if (replies)
+      hidePostReplies(post, makeStub);
+    if (byId) {
+      const msg = `Hidden because of poster ID ${post.info.uniqueID}`;
+      g.posts.forEach((p) => {
+        if (p.info.uniqueID === post.info.uniqueID && p !== post) {
+          hidePost(p, makeStub, replies, msg);
+          saveHiddenState(p, true, thisPost, makeStub, replies, byId);
+        }
+      });
+      const data = posterIdDB.get({ boardID: post.boardID, threadID: post.threadID, defaultValue: dict() });
+      if (!(post.info.uniqueID in data)) {
+        data[post.info.uniqueID] = { makeStub, hideRecursively: replies };
+        posterIdDB.set({ boardID: post.boardID, threadID: post.threadID, val: data });
+      }
+    }
+    saveHiddenState(post, true, thisPost, makeStub, replies, byId);
+    $.event('CloseMenu');
+  }
+  function menuShowPost() {
+    const parent = this.parentNode;
+    const thisPost = $('input[name=thisPost]', parent).checked;
+    const replies = $('input[name=replies]', parent).checked;
+    const byId = $('input[name=byId]', parent)?.checked;
+    const post = menuPost;
+    const { boardID, threadID } = post;
+    if (!thisPost && !replies && !byId)
+      return;
+    if (thisPost) {
+      showPost(post, replies);
+    } else if (replies) {
+      Recursive.apply(showPost, post, true);
+      Recursive.rm(hidePost, post);
+    }
+    if (byId) {
+      g.posts.forEach((p) => {
+        if (p.info.uniqueID === post.info.uniqueID && p !== post) {
+          showPost(p, replies);
+          const data = getHiddenData(p);
+          // p is now shown; only its replies may still need hiding
+          if (data)
+            saveHiddenState(p, !replies, false, data.makeStub, !replies, byId);
+        }
+      });
+      const byIdState = posterIdDB.get({ boardID, threadID });
+      if (byIdState && post.info.uniqueID in byIdState) {
+        delete byIdState[post.info.uniqueID];
+        posterIdDB.set({ boardID, threadID, val: byIdState });
+      }
+    }
+    const data = getHiddenData(post);
+    if (data)
+      saveHiddenState(post, !thisPost || !replies, !thisPost, data.makeStub, !replies, byId);
+    $.event('CloseMenu');
+  }
+  function menuHideStubPost() {
+    const post = menuPost;
+    const data = getHiddenData(post);
+    if (data) {
+      showPost(post, data.hideRecursively);
+      hidePost(post, false, data.hideRecursively);
+      saveHiddenState(post, true, true, false, data.hideRecursively, data.byId);
+    }
+    $.event('CloseMenu');
+  }
+  const PostHiding = {
     init() {
       if (!['index', 'thread'].includes(g.VIEW) || (!Conf['Reply Hiding Buttons'] && !(Conf.Menu && Conf['Reply Hiding Link'])))
         return;
-      if (Conf['Reply Hiding Buttons']) {
+      if (Conf['Reply Hiding Buttons'])
         $.addClass(doc, "reply-hide");
-      }
-      this.db = new DataBoard('hiddenPosts');
-      this.posterIdDb = new DataBoard('hiddenPosterIds');
+      hiddenPostsDB = new DataBoard('hiddenPosts');
+      posterIdDB = new DataBoard('hiddenPosterIds');
       Callbacks.Post.push({
         name: 'Reply Hiding',
         cb: this.node
       });
     },
-    isHidden: (boardID, threadID, postID) => !!(PostHiding.db && PostHiding.db.get({ boardID, threadID, postID })),
+    isHidden: (boardID, threadID, postID) => !!hiddenPostsDB?.get({ boardID, threadID, postID }),
     node() {
       if (!this.isReply || this.isClone || this.isFetchedQuote)
         return;
-      let data = PostHiding.db.get({ boardID: this.board.ID, threadID: this.thread.ID, postID: this.ID });
+      let data = getHiddenData(this);
       if (!data && this.info.uniqueID) {
-        const hiddenPosterIds = PostHiding.posterIdDb.get({ boardID: this.board.ID, threadID: this.thread.ID });
+        const hiddenPosterIds = posterIdDB.get({ boardID: this.board.ID, threadID: this.thread.ID });
         if (hiddenPosterIds && this.info.uniqueID in hiddenPosterIds) {
           data = hiddenPosterIds[this.info.uniqueID];
           // thisPost is only on the first hidden posts, it shouldn't apply when hiding on poster ID
@@ -7283,15 +7052,13 @@ current-archive-text:"Archive"]
         }
       }
       if (data) {
-        if (data.thisPost) {
-          PostHiding.hide(this, data.makeStub, data.hideRecursively, 'Hidden manually');
-        } else {
-          PostHiding.hideRecursive(this, data.makeStub);
-        }
+        data.thisPost
+          ? hidePost(this, data.makeStub, data.hideRecursively, 'Hidden manually')
+          : hidePostReplies(this, data.makeStub);
       }
       if (!Conf['Reply Hiding Buttons'])
         return;
-      const button = PostHiding.makeButton(this, 'hide');
+      const button = makeToggleButton('hide', 'reply', togglePost);
       const sa = g.SITE.selectors.sideArrows;
       if (sa) {
         const sideArrows = $(sa, this.nodes.root);
@@ -7302,17 +7069,16 @@ current-archive-text:"Archive"]
       }
     },
     menu: {
-      post: undefined,
       async init() {
         if (!['index', 'thread'].includes(g.VIEW) || !Conf.Menu || !Conf['Reply Hiding Link'])
           return;
         await new Promise(res => BoardConfig.ready(res));
         // Hide
-        let applyHide = $.el('a', {
+        const applyHide = $.el('a', {
           textContent: 'Apply',
           href: 'javascript:;'
         });
-        $.on(applyHide, 'click', PostHiding.menu.hide);
+        $.on(applyHide, 'click', menuHidePost);
         const hideOptions = [
           { el: applyHide },
           { el: UI.checkbox('thisPost', 'This post', true) },
@@ -7328,10 +7094,9 @@ current-archive-text:"Archive"]
           }),
           order: 20,
           open(post) {
-            if (!post.isReply || post.isClone || post.isHidden) {
+            if (!post.isReply || post.isClone || post.isHidden)
               return false;
-            }
-            PostHiding.menu.post = post;
+            menuPost = post;
             return true;
           },
           subEntries: hideOptions
@@ -7341,14 +7106,14 @@ current-archive-text:"Archive"]
           textContent: 'Apply',
           href: 'javascript:;'
         });
-        $.on(applyShow, 'click', PostHiding.menu.show);
+        $.on(applyShow, 'click', menuShowPost);
         const thisPost = UI.checkbox('thisPost', 'This post', false);
         const replies = UI.checkbox('replies', 'Show replies', false);
         const hideStubLink = $.el('a', {
           textContent: 'Hide stub',
           href: 'javascript:;'
         });
-        $.on(hideStubLink, 'click', PostHiding.menu.hideStub);
+        $.on(hideStubLink, 'click', menuHideStubPost);
         const showOptions = [
           { el: applyShow },
           { el: thisPost },
@@ -7368,10 +7133,10 @@ current-archive-text:"Archive"]
           open(post) {
             if (!post.isReply || post.isClone || !post.isHidden)
               return false;
-            const data = PostHiding.db.get({ boardID: post.board.ID, threadID: post.thread.ID, postID: post.ID });
+            const data = getHiddenData(post);
             if (!data)
               return false;
-            PostHiding.menu.post = post;
+            menuPost = post;
             thisPost.firstChild.checked = post.isHidden;
             replies.firstChild.checked = data.hideRecursively ?? Conf['Recursive Hiding'];
             if (byId)
@@ -7384,179 +7149,15 @@ current-archive-text:"Archive"]
           el: hideStubLink,
           order: 15,
           open(post) {
-            if (!post.isReply || post.isClone || !post.isHidden)
+            if (!post.isReply || post.isClone || !post.isHidden || !getHiddenData(post))
               return false;
-            let data = PostHiding.db.get({ boardID: post.board.ID, threadID: post.thread.ID, postID: post.ID });
-            if (!data)
-              return false;
-            return PostHiding.menu.post = post;
+            return menuPost = post;
           }
         });
-      },
-      hide() {
-        const parent = this.parentNode;
-        const thisPost = $('input[name=thisPost]', parent).checked;
-        const replies = $('input[name=replies]', parent).checked;
-        const makeStub = $('input[name=makeStub]', parent).checked;
-        const byId = $('input[name=byId]', parent)?.checked;
-        const { post } = PostHiding.menu;
-        if (!thisPost && !replies && !byId)
-          return;
-        if (thisPost) {
-          PostHiding.hide(post, makeStub, replies, 'Hidden manually');
-        } else if (replies) {
-          PostHiding.hideRecursive(post, makeStub);
-        }
-        if (byId) {
-          const msg = `Hidden because of poster ID ${post.info.uniqueID}`;
-          g.posts.forEach((p) => {
-            if (p.info.uniqueID === post.info.uniqueID && p !== post) {
-              PostHiding.hide(p, makeStub, replies, msg);
-              PostHiding.saveHiddenState(p, true, thisPost, makeStub, replies, byId);
-            }
-          });
-          const data = PostHiding.posterIdDb.get({ boardID: post.boardID, threadID: post.threadID, defaultValue: dict() });
-          if (!(post.info.uniqueID in data)) {
-            data[post.info.uniqueID] = { makeStub, hideRecursively: replies };
-            PostHiding.posterIdDb.set({ boardID: post.boardID, threadID: post.threadID, val: data });
-          }
-        }
-        PostHiding.saveHiddenState(post, true, thisPost, makeStub, replies, byId);
-        $.event('CloseMenu');
-      },
-      show() {
-        const parent = this.parentNode;
-        const thisPost = $('input[name=thisPost]', parent).checked;
-        const replies = $('input[name=replies]', parent).checked;
-        const byId = $('input[name=byId]', parent)?.checked;
-        const { post } = PostHiding.menu;
-        const { boardID, threadID, postID } = post;
-        if (!thisPost && !replies && !byId)
-          return;
-        if (thisPost) {
-          PostHiding.show(post, replies);
-        } else if (replies) {
-          Recursive.apply(PostHiding.show, post, true);
-          Recursive.rm(PostHiding.hide, post);
-        }
-        if (byId) {
-          g.posts.forEach((p) => {
-            if (p.info.uniqueID === post.info.uniqueID && p !== post) {
-              PostHiding.show(p, replies);
-              const data = PostHiding.db.get({ boardID, threadID, postID });
-              if (data) {
-                PostHiding.saveHiddenState(post, !(thisPost && replies), !thisPost, data.makeStub, !replies, byId);
-              }
-            }
-          });
-          const byIdState = PostHiding.posterIdDb.get({ boardID, threadID });
-          if (byIdState && post.info.uniqueID in byIdState) {
-            delete byIdState[post.info.uniqueID];
-            PostHiding.posterIdDb.set({ boardID, threadID, val: byIdState });
-          }
-        }
-        const data = PostHiding.db.get({ boardID, threadID, postID });
-        if (data)
-          PostHiding.saveHiddenState(post, !(thisPost && replies), !thisPost, data.makeStub, !replies, byId);
-        $.event('CloseMenu');
-      },
-      hideStub() {
-        let data = PostHiding.db.get({ boardID: post.board.ID, threadID: post.thread.ID, postID: post.ID });
-        const { post } = PostHiding.menu;
-        if (data) {
-          PostHiding.show(post, data.hideRecursively);
-          PostHiding.hide(post, false, data.hideRecursively);
-          PostHiding.saveHiddenState(post, true, true, false, data.hideRecursively, data.byId);
-        }
-        $.event('CloseMenu');
       }
     },
-    makeButton(post, type) {
-      const span = $.el('span', { className: 'stub-icon', });
-      const a = $.el('a', {
-        className: `${type}-post-button ${type}-reply-button`,
-        href: 'javascript:;'
-      });
-      Icon.set(span, type === 'hide' ? 'squareMinus' : 'squarePlus');
-      $.add(a, span);
-      $.on(a, 'click', PostHiding.toggle);
-      return a;
-    },
-    saveHiddenState(post, isHiding, thisPost, makeStub, hideRecursively, byId) {
-      const data = {
-        boardID: post.board.ID,
-        threadID: post.thread.ID,
-        postID: post.ID
-      };
-      if (isHiding) {
-        data.val = {
-          thisPost: thisPost !== false, // undefined -> true
-          makeStub,
-          hideRecursively,
-          byId
-        };
-        PostHiding.db.set(data);
-      } else {
-        PostHiding.db.delete(data);
-      }
-    },
-    toggle() {
-      const post = Get.postFromNode(this);
-      post.isHidden ? PostHiding.show(post)
-        : PostHiding.hide(post, undefined, undefined, 'Hidden manually');
-      PostHiding.saveHiddenState(post, post.isHidden);
-    },
-    hide(post, makeStub = Conf.Stubs, hideRecursively = Conf['Recursive Hiding'], reason) {
-      if (post.isHidden)
-        return;
-      post.isHidden = true;
-      if (hideRecursively) {
-        PostHiding.hideRecursive(post, makeStub);
-      }
-      for (var quotelink of Get.allQuotelinksLinkingTo(post)) {
-        $.addClass(quotelink, 'filtered');
-      }
-      if (!makeStub) {
-        post.nodes.root.hidden = true;
-        return;
-      }
-      post.nodes.stub = $.el('div', { className: 'stub' });
-      const a = PostHiding.makeButton(post, 'show');
-      $.add(a, $.el('span', { className: 'stub-name', textContent: post.info.nameBlock }));
-      let reasons = post.filterResults?.reasons || [];
-      if (reason)
-        reasons = [...reasons, reason];
-      if (Conf['Filter Reason'] && reasons.length) {
-        const reasonsSpan = $.el('span', { className: 'stub-reasons' });
-        $.add(reasonsSpan, reasons.map(re => $.el('span', { className: 'stub-reason', textContent: re })));
-        a.appendChild(reasonsSpan);
-      }
-      $.add(post.nodes.stub, a);
-      if (!Conf['Filter Reason'] && reasons)
-        post.nodes.stub.title = reasons.join(' & ');
-      if (Conf.Menu)
-        $.add(post.nodes.stub, Menu.makeButton(post));
-      $.prepend(post.nodes.root, post.nodes.stub);
-    },
-    hideRecursive(post, makeStub) {
-      Recursive.applyAndAdd(PostHiding.hide, post, makeStub, true, `Hidden recursively from ${post.ID}`);
-    },
-    show(post, showRecursively = Conf['Recursive Hiding']) {
-      if (post.nodes.stub) {
-        $.rm(post.nodes.stub);
-        delete post.nodes.stub;
-      } else {
-        post.nodes.root.hidden = false;
-      }
-      post.isHidden = false;
-      if (showRecursively) {
-        Recursive.apply(PostHiding.show, post, true);
-        Recursive.rm(PostHiding.hide, post);
-      }
-      for (var quotelink of Get.allQuotelinksLinkingTo(post)) {
-        $.rmClass(quotelink, 'filtered');
-      }
-    }
+    hide: hidePost,
+    show: showPost
   };
 
   class CatalogThread {
@@ -7578,9 +7179,6 @@ current-archive-text:"Archive"]
           this.thread.catalogView = this;
       }
   }
-
-  let indexEnabled = false;
-  function setIndexEnabled(val) { indexEnabled = val; }
 
   const RelativeDates = {
     INTERVAL: 30000,
@@ -7653,15 +7251,10 @@ current-archive-text:"Archive"]
       if (abbrev) {
         unit = unit === 'month' ? 'mo' : unit[0];
       } else {
-        if (rounded !== 1) {
-          unit += 's';
-        } // pluralize
+        if (rounded !== 1)
+          unit += 's'; // pluralize
       }
-      if (abbrev) {
-        return `${rounded}${unit}`;
-      } else {
-        return `${rounded} ${unit} ago`;
-      }
+      return abbrev ? `${rounded}${unit}` : `${rounded} ${unit} ago`;
     },
     // Changing all relative dates as soon as possible incurs many annoying
     // redraws and scroll stuttering. Thus, sacrifice accuracy for UX/CPU economy,
@@ -7678,9 +7271,8 @@ current-archive-text:"Archive"]
       if (d.hidden)
         return;
       const now = new Date();
-      for (const data of RelativeDates.stale) {
+      for (const data of RelativeDates.stale)
         RelativeDates.update(data, now);
-      }
       RelativeDates.stale = [];
       // Reset automatic flush.
       clearTimeout(RelativeDates.timeout);
@@ -7810,7 +7402,7 @@ current-archive-text:"Archive"]
           $.rm(this); // remove before fixing bottom of thread position
           const { bottom } = thread.nodes.root.getBoundingClientRect();
           ExpandThread.toggle(thread);
-          window.scrollBy(0, (thread.nodes.root.getBoundingClientRect().bottom - bottom));
+          window.scrollBy(0, thread.nodes.root.getBoundingClientRect().bottom - bottom);
       },
       toggle(thread) {
           if (!thread.nodes.root)
@@ -7818,12 +7410,8 @@ current-archive-text:"Archive"]
           const a = $('a.summary', thread.nodes.root);
           if (!a)
               return;
-          if (thread.ID in ExpandThread.statuses) {
-              ExpandThread.contract(thread, a, thread.nodes.root);
-          }
-          else {
-              ExpandThread.expand(thread, a);
-          }
+          thread.ID in ExpandThread.statuses
+              ? ExpandThread.contract(thread, a, thread.nodes.root) : ExpandThread.expand(thread, a);
       },
       expand(thread, a) {
           let status = {};
@@ -7850,14 +7438,14 @@ current-archive-text:"Archive"]
           }
           let replies = $$('.thread > .replyContainer', threadRoot);
           if (status.numReplies)
-              replies = replies.slice(0, (-status.numReplies));
+              replies = replies.slice(0, -status.numReplies);
           let postsCount = 0;
           let filesCount = 0;
           for (var reply of replies) {
               // rm clones
               if (Conf['Quote Inlining']) {
                   var inlined;
-                  while ((inlined = $('.inlined', reply))) {
+                  while (inlined = $('.inlined', reply)) {
                       inlined.click();
                   }
               }
@@ -7882,14 +7470,12 @@ current-archive-text:"Archive"]
           let filesCount = 0;
           let root;
           for (var postData of req.response.posts) {
-              if (postData.no === thread.ID) {
+              if (postData.no === thread.ID)
                   continue;
-              }
               let post = thread.posts.get(postData.no);
               if (post && !post.isFetchedQuote) {
-                  if ('file' in post) {
+                  if ('file' in post)
                       filesCount++;
-                  }
                   ({ root } = post.nodes);
                   postsRoot.push(root);
                   continue;
@@ -7937,7 +7523,7 @@ current-archive-text:"Archive"]
               threadID: this.ID
           }) || 0;
           if (!indexEnabled)
-              return UnreadIndex.update(this); // let onIndexRefresh handle JSON Index
+              UnreadIndex.update(this); // let onIndexRefresh handle JSON Index
       },
       onIndexRefresh(e) {
           if (e.detail.isCatalog)
@@ -7957,12 +7543,11 @@ current-archive-text:"Archive"]
               return;
           const wasVisible = !!UnreadIndex.hr[thread.fullID]?.parentNode;
           UnreadIndex.update(thread);
-          if (Conf['Scroll to Last Read Post'] && (e.type === 'PostsInserted') && !wasVisible && UnreadIndex.hr[thread.fullID]?.parentNode) {
+          if (Conf['Scroll to Last Read Post'] && (e.type === 'PostsInserted') && !wasVisible && UnreadIndex.hr[thread.fullID]?.parentNode)
               Header.scrollToIfNeeded(UnreadIndex.hr[thread.fullID], true);
-          }
       },
       sync() {
-          return g.threads.forEach((thread) => {
+          g.threads.forEach((thread) => {
               const lastReadPost = UnreadIndex.db.get({
                   boardID: thread.board.ID,
                   threadID: thread.ID
@@ -7982,19 +7567,15 @@ current-archive-text:"Archive"]
           thread.posts.forEach((post) => {
               if (post.isReply && thread.nodes.root.contains(post.nodes.root)) {
                   repliesShown++;
-                  if (post.ID <= lastReadPost) {
-                      return repliesRead++;
-                  }
-                  else if ((!firstUnread || (post.ID < firstUnread.ID)) && !post.isHidden && !QuoteYou.isYou(post)) {
-                      return firstUnread = post;
-                  }
+                  if (post.ID <= lastReadPost)
+                      repliesRead++;
+                  else if ((!firstUnread || (post.ID < firstUnread.ID)) && !post.isHidden && !QuoteYou.isYou(post))
+                      firstUnread = post;
               }
           });
           let hr = UnreadIndex.hr[thread.fullID];
           if (firstUnread && (repliesRead || ((lastReadPost === thread.OP.ID) && (!$(g.SITE.selectors.summary, thread.nodes.root) || thread.ID in ExpandThread.statuses)))) {
-              if (!hr) {
-                  hr = (UnreadIndex.hr[thread.fullID] = $.el('hr', { className: 'unread-line' }));
-              }
+              hr ?? (hr = UnreadIndex.hr[thread.fullID] = $.el('hr', { className: 'unread-line' }));
               $.before(firstUnread.nodes.root, hr);
           }
           else {
@@ -8006,20 +7587,16 @@ current-archive-text:"Archive"]
           thread.nodes.root.classList.toggle('unread-thread', hasUnread);
           let link = UnreadIndex.markReadLink[thread.fullID];
           if (!link) {
-              link = (UnreadIndex.markReadLink[thread.fullID] = $.el('a', {
+              link = UnreadIndex.markReadLink[thread.fullID] = $.el('a', {
                   className: 'unread-mark-read brackets-wrap',
                   href: 'javascript:;',
                   textContent: 'Mark Read'
-              }));
+              });
               $.on(link, 'click', UnreadIndex.markRead);
           }
-          let divider = $(g.SITE.selectors.threadDivider, thread.nodes.root);
-          if (divider) { // divider inside thread as in Tinyboard
-              $.before(divider, link);
-          }
-          else {
-              $.add(thread.nodes.root, link);
-          }
+          // divider inside thread as in Tinyboard
+          const divider = $(g.SITE.selectors.threadDivider, thread.nodes.root);
+          divider ? $.before(divider, link) : $.add(thread.nodes.root, link);
       },
       markRead() {
           const thread = Get.threadFromNode(this);
@@ -8039,54 +7616,672 @@ current-archive-text:"Archive"]
       }
   };
 
+  let watchedDB, watcherLMDB, watcherReadDB, watcherUnreadEnabled;
+  let watcherShortcut, watcherDialog, watcherStatus, watcherList, watcherRefreshButton;
+  let watcherSyncing, watcherTimeout, sitePrefixes;
+  let watcherRequests = [];
+  let watcherFetched = 0;
+  const isThreadWatched = thread => !!watchedDB?.get({ boardID: thread.board.ID, threadID: thread.ID });
+  function setWatchToggler(toggler, isWatched) {
+      toggler.classList.toggle('watched', isWatched);
+      toggler.title = `${isWatched ? 'Unwatch' : 'Watch'} Thread`;
+  }
+  function addWatcherDialog() {
+      if (!PageReady.isThisPageLegit())
+          return;
+      buildWatcher();
+      $.prepend(d.body, watcherDialog);
+  }
+  const watchedOpener = selector => function () {
+      if ($.hasClass(this, 'disabled'))
+          return;
+      for (const a of $$(selector, watcherList))
+          $.open(a.href);
+      $.event('CloseMenu');
+  };
+  const watchedPruner = test => function () {
+      if ($.hasClass(this, 'disabled'))
+          return;
+      for (const { siteID, boardID, threadID, data } of getWatched()) {
+          if (test(data))
+              watchedDB.delete({ siteID, boardID, threadID });
+      }
+      refreshWatcher(true);
+      $.event('CloseMenu');
+  };
+  const openAllWatched = watchedOpener('a.watcher-link');
+  const openUnreadWatched = watchedOpener('.replies-unread > a.watcher-link');
+  const openDeadWatched = watchedOpener('.dead-thread.replies-unread > a.watcher-link');
+  const pruneDeadWatched = watchedPruner(data => data.isDead);
+  const pruneReadDeadWatched = watchedPruner(data => data.isDead && !data.unread);
+  function clearWatched() {
+      if (!confirm("Delete ALL threads from watcher?"))
+          return;
+      for (const { siteID, boardID, threadID } of getWatched()) {
+          watchedDB.delete({ siteID, boardID, threadID });
+      }
+      refreshWatcher(true);
+      $.event('CloseMenu');
+  }
+  function dismissWatcherQuotes() {
+      for (const { siteID, boardID, threadID, data } of getWatched()) {
+          if (data.quotingYou)
+              ThreadWatcher.update(siteID, boardID, threadID, { dismiss: data.quotingYou || 0 });
+      }
+      $.event('CloseMenu');
+  }
+  function onWatchClick() {
+      const { thread } = Get.postFromNode(this);
+      ThreadWatcher.toggle(thread, true);
+  }
+  function onUnwatchClick() {
+      const { siteID } = this.parentNode.dataset;
+      const [boardID, threadID] = this.parentNode.dataset.fullID.split('.');
+      removeWatched(siteID, boardID, +threadID, undefined, true);
+  }
+  function onWatcherPost(e) {
+      const { boardID, threadID, postID } = e.detail;
+      const cb = PostRedirect.delay();
+      if (postID === threadID) {
+          if (Conf['Auto Watch'])
+              addWatchedRaw(boardID, threadID, {}, cb, true);
+      }
+      else if (Conf['Auto Watch Reply']) {
+          addWatched(g.threads.get(boardID + '.' + threadID) || new Thread(threadID, g.boards[boardID] || new Board(boardID)), cb, true);
+      }
+  }
+  function onWatcherIndexUpdate(e) {
+      const siteID = g.SITE.ID;
+      const boardID = g.BOARD.ID;
+      let nKilled = 0;
+      for (var threadID in watchedDB.data[siteID]?.boards[boardID]) {
+          // Don't prune threads that have yet to appear in index.
+          var data = watchedDB.data[siteID].boards[boardID][threadID];
+          if (!data?.isDead && !e.detail.threads.includes(`${boardID}.${threadID}`)) {
+              if (!e.detail.threads.some(fullID => +fullID.split('.')[1] > threadID))
+                  continue;
+              if (Conf['Auto Prune'] || !(data && (typeof data === 'object'))) { // corrupt data
+                  watchedDB.delete({ boardID, threadID });
+                  nKilled++;
+              }
+              else {
+                  fetchThreadStatus({ siteID, boardID, threadID, data });
+              }
+          }
+      }
+      if (nKilled)
+          refreshWatcher();
+  }
+  function onWatcherThreadUpdate(e) {
+      const thread = g.threads.get(e.detail.threadID);
+      if (!e.detail[404] || !isThreadWatched(thread))
+          return;
+      // Update dead status.
+      addWatched(thread);
+  }
+  function queueWatcherFetch(url, { siteID, force }, args, cb) {
+      if (watcherRequests.length === 0) {
+          watcherStatus.textContent = '...';
+          $.addClass(watcherRefreshButton, 'spin');
+      }
+      const onloadend = function () {
+          if (this.finished)
+              return;
+          this.finished = true;
+          watcherFetched++;
+          watcherFetched === watcherRequests.length
+              ? clearWatcherRequests()
+              : watcherStatus.textContent = `${Math.round((watcherFetched / watcherRequests.length) * 100)}%`;
+          cb.apply(this, args);
+      };
+      const ajax = siteID === g.SITE.ID ? $.ajax : CrossOrigin.ajax;
+      if (force)
+          delete $.lastModified.ThreadWatcher?.[url];
+      const req = $.whenModified(url, 'ThreadWatcher', onloadend, { timeout: MINUTE, ajax });
+      watcherRequests.push(req);
+  }
+  function clearWatcherRequests() {
+      watcherRequests = [];
+      watcherFetched = 0;
+      watcherStatus.textContent = '';
+      $.rmClass(watcherRefreshButton, 'spin');
+  }
+  function abortWatcherRequests() {
+      watcherSyncing = false;
+      for (const req of watcherRequests) {
+          if (!req.finished) {
+              req.finished = true;
+              req.abort();
+          }
+      }
+      clearWatcherRequests();
+  }
+  function initWatcherLastModified() {
+      const lm = $.lastModified.ThreadWatcher || ($.lastModified.ThreadWatcher = dict());
+      for (var siteID in watcherLMDB.data) {
+          var boards = watcherLMDB.data[siteID];
+          for (var boardID in boards.boards) {
+              var data = boards.boards[boardID];
+              if (watchedDB.get({ siteID, boardID })) {
+                  for (var url in data) {
+                      lm[url] = data[url];
+                  }
+              }
+              else {
+                  watcherLMDB.delete({ siteID, boardID });
+              }
+          }
+      }
+  }
+  function fetchAutoWatcher() {
+      clearTimeout(watcherTimeout);
+      if (!Conf['Auto Update Thread Watcher'])
+          return;
+      const interval = Conf['Show Page'] || (watcherUnreadEnabled && Conf['Show Unread Count']) ? 5 * MINUTE : 2 * HOUR;
+      const now = Date.now();
+      let middle = watchedDB.data.lastChecked || 0;
+      if ((now - interval >= middle || middle > now) && !d.hidden && d.hasFocus())
+          fetchAllWatched(interval);
+      watcherTimeout = setTimeout(fetchAutoWatcher, interval);
+  }
+  function fetchAllWatched(interval = 0) {
+      watcherStatus.textContent = '...';
+      $.addClass(watcherRefreshButton, 'spin');
+      watcherSyncing = true;
+      const dbs = [watchedDB, watcherReadDB, QuoteYou.db].filter(x => x);
+      let n = 0;
+      dbs.map((dbi) => dbi.forceSync(function () {
+          if (++n === dbs.length) {
+              if (!watcherSyncing)
+                  return; // aborted
+              watcherSyncing = false;
+              let middle = Date.now() - (watchedDB.data.lastChecked || 0);
+              if (0 > middle || middle >= interval) { // not checked in another tab
+                  // XXX On vichan boards, last_modified field of threads.json does not account for sage posts.
+                  // Occasionally check replies field of catalog.json to find these posts.
+                  const now = Date.now();
+                  let middle1 = watchedDB.data.lastChecked2 || 0;
+                  const deep = !(now - (2 * HOUR) < middle1 && middle1 <= now);
+                  const boards = getWatched(true);
+                  for (var board of boards)
+                      fetchWatchedBoard(board, deep);
+                  watchedDB.setLastChecked();
+                  if (deep)
+                      watchedDB.setLastChecked('lastChecked2');
+              }
+              if (watcherFetched === watcherRequests.length)
+                  clearWatcherRequests();
+          }
+      }));
+  }
+  function fetchWatchedBoard(board, deep) {
+      if (!board.some(thread => !thread.data.isDead))
+          return;
+      let force = false;
+      for (var thread of board) {
+          var { data } = thread;
+          if (!data.isDead && (data.last !== -1)) {
+              if (Conf['Show Page'] && (data.page == null))
+                  force = true;
+              if (data.modified == null)
+                  force = thread.force = true;
+          }
+      }
+      const { siteID, boardID } = board[0];
+      const site = g.sites[siteID];
+      if (!site)
+          return;
+      const urlF = deep && site.threadModTimeIgnoresSage ? 'catalogJSON' : 'threadsListJSON';
+      const url = site.urls[urlF]?.({ siteID, boardID });
+      if (!url)
+          return;
+      queueWatcherFetch(url, { siteID, force }, [board, url], parseWatchedBoard);
+  }
+  function parseWatchedBoard(board, url) {
+      if (this.status !== 200)
+          return;
+      let page, thread;
+      const { siteID, boardID } = board[0];
+      const lmDate = this.getResponseHeader('Last-Modified');
+      watcherLMDB.extend({ siteID, boardID, val: $.item(url, lmDate) });
+      const threads = dict();
+      let pageLength = 0;
+      let nThreads = 0;
+      let oldest = null;
+      try {
+          pageLength = this.response[0]?.threads.length || 0;
+          for (let i = 0; i < this.response.length; i++) {
+              page = this.response[i];
+              for (var item of page.threads) {
+                  threads[item.no] = {
+                      page: i + 1,
+                      index: nThreads,
+                      modified: item.last_modified,
+                      replies: item.replies
+                  };
+                  nThreads++;
+                  if ((oldest == null) || (item.no < oldest))
+                      oldest = item.no;
+              }
+          }
+      }
+      catch (error) {
+          for (thread of board)
+              fetchThreadStatus(thread);
+          return;
+      }
+      for (thread of board) {
+          var { threadID, data } = thread;
+          if (threads[threadID]) {
+              var index, modified, replies;
+              ({ page, index, modified, replies } = threads[threadID]);
+              if (Conf['Show Page']) {
+                  const lastPage = index >= (nThreads - pageLength);
+                  ThreadWatcher.update(siteID, boardID, threadID, { page, lastPage });
+              }
+              if (watcherUnreadEnabled && Conf['Show Unread Count']) {
+                  if ((modified !== data.modified) || ((replies != null) && (replies !== data.replies))) {
+                      (thread.newData || (thread.newData = {})).modified = modified;
+                      fetchThreadStatus(thread);
+                  }
+              }
+          }
+          else {
+              fetchThreadStatus(thread);
+          }
+      }
+  }
+  function fetchThreadStatus(thread) {
+      const { siteID, boardID, threadID, data, force } = thread;
+      const url = g.sites[siteID]?.urls.threadJSON?.({ siteID, boardID, threadID });
+      if (!url)
+          return;
+      if (data.isDead && !force)
+          return;
+      if (data.last === -1)
+          return; // 404 or no JSON API
+      queueWatcherFetch(url, { siteID, force }, [thread], parseThreadStatus);
+  }
+  function parseThreadStatus(thread, isArchiveURL) {
+      let isDead, last;
+      let { siteID, boardID, threadID, data, newData, force } = thread;
+      const site = g.sites[siteID];
+      if ((this.status === 200) && this.response) {
+          last = this.response.posts[this.response.posts.length - 1].no;
+          const replies = this.response.posts.length - 1;
+          let isArchived = !!(this.response.posts[0].archived || isArchiveURL);
+          isDead = isArchived;
+          if (isDead && Conf['Auto Prune']) {
+              removeWatched(siteID, boardID, threadID);
+              return;
+          }
+          if ((last === data.last) && (isDead === data.isDead) && (isArchived === data.isArchived)) {
+              if (newData)
+                  ThreadWatcher.update(siteID, boardID, threadID, { ...newData, replies });
+              return;
+          }
+          const lastReadPost = watcherReadDB.get({ siteID, boardID, threadID, defaultValue: 0 });
+          let unread = data.unread || 0;
+          let quotingYou = data.quotingYou || 0;
+          const youOP = !!QuoteYou.db?.get({ siteID, boardID, threadID, postID: threadID });
+          for (var postObj of this.response.posts) {
+              if ((postObj.no <= (data.last || 0)) || (postObj.no <= lastReadPost))
+                  continue;
+              if (QuoteYou.db?.get({ siteID, boardID, threadID, postID: postObj.no }))
+                  continue;
+              var quotesYou = false;
+              if (!Conf['Require OP Quote Link'] && youOP) {
+                  quotesYou = true;
+              }
+              else if (QuoteYou.db && postObj.com) {
+                  var match;
+                  var regexp = site.regexp.quotelinkHTML;
+                  regexp.lastIndex = 0;
+                  while (match = regexp.exec(postObj.com)) {
+                      if (QuoteYou.db.get({
+                          siteID,
+                          boardID: match[1] ? encodeURIComponent(match[1]) : boardID,
+                          threadID: match[2] || threadID,
+                          postID: match[3] || match[2] || threadID
+                      })) {
+                          quotesYou = true;
+                          break;
+                      }
+                  }
+              }
+              if ((!unread || (!quotingYou && quotesYou)) && Filter.isHidden(site.Build.parseJSON(postObj, { siteID, boardID })))
+                  continue;
+              unread++;
+              if (quotesYou)
+                  quotingYou = postObj.no;
+          }
+          if (!newData)
+              newData = {};
+          $.extend(newData, { last, replies, isDead, isArchived, unread, quotingYou });
+          ThreadWatcher.update(siteID, boardID, threadID, newData);
+      }
+      else if (this.status === 404) {
+          const archiveURL = g.sites[siteID]?.urls.archivedThreadJSON?.({ siteID, boardID, threadID });
+          if (!isArchiveURL && archiveURL)
+              queueWatcherFetch(archiveURL, { siteID, force }, [thread, true], parseThreadStatus);
+          else if (site.mayLackJSON && (data.last == null))
+              ThreadWatcher.update(siteID, boardID, threadID, { last: -1 });
+          else
+              ThreadWatcher.update(siteID, boardID, threadID, { isDead: true });
+      }
+  }
+  function getWatched(groupByBoard) {
+      const all = [];
+      for (var siteID in watchedDB.data) {
+          var boards = watchedDB.data[siteID];
+          for (var boardID in boards.boards) {
+              var threads = boards.boards[boardID];
+              if (Conf['Current Board'] && ((siteID !== g.SITE.ID) || (boardID !== g.BOARD.ID)))
+                  continue;
+              var cont;
+              if (groupByBoard)
+                  all.push(cont = []);
+              for (var threadID in threads) {
+                  var data = threads[threadID];
+                  if (data && (typeof data === 'object'))
+                      (groupByBoard ? cont : all).push({ siteID, boardID, threadID, data });
+              }
+          }
+      }
+      return all;
+  }
+  function makeWatcherLine(siteID, boardID, threadID, data) {
+      const x = $.el('a', {
+          textContent: '✕',
+          href: 'javascript:;'
+      });
+      Icon.set(x, 'xmark');
+      $.on(x, 'click', onUnwatchClick);
+      let { excerpt, isArchived } = data;
+      if (!excerpt)
+          excerpt = `/${boardID}/ - No.${threadID}`;
+      if (Conf['Show Site Prefix'])
+          excerpt = sitePrefixes[siteID] + excerpt;
+      const link = $.el('a', {
+          href: g.sites[siteID]?.urls.thread({ siteID, boardID, threadID }, isArchived) || '',
+          title: excerpt,
+          className: 'watcher-link'
+      });
+      if (Conf['Show Page'] && (data.page != null))
+          $.add(link, $.el('span', {
+              textContent: `[${data.page}]`,
+              className: 'watcher-page'
+          }));
+      if (watcherUnreadEnabled && Conf['Show Unread Count'] && (data.unread != null))
+          $.add(link, $.el('span', {
+              textContent: `(${data.unread})`,
+              className: 'watcher-unread'
+          }));
+      $.add(link, $.el('span', {
+          textContent: excerpt,
+          className: 'watcher-title'
+      }));
+      const div = $.el('div');
+      const fullID = `${boardID}.${threadID}`;
+      div.dataset.fullID = fullID;
+      div.dataset.siteID = siteID;
+      if ((g.VIEW === 'thread') && (fullID === `${g.BOARD}.${g.THREADID}`))
+          $.addClass(div, 'current');
+      if (data.isDead)
+          $.addClass(div, 'dead-thread');
+      if (Conf['Show Page']) {
+          if (data.lastPage)
+              $.addClass(div, 'last-page');
+          if (data.page != null)
+              div.dataset.page = data.page;
+      }
+      if (watcherUnreadEnabled && Conf['Show Unread Count']) {
+          if (data.unread === 0)
+              $.addClass(div, 'replies-read');
+          if (data.unread)
+              $.addClass(div, 'replies-unread');
+          if ((data.quotingYou || 0) > (data.dismiss || 0))
+              $.addClass(div, 'replies-quoting-you');
+      }
+      $.add(div, [x, $.tn(' '), link]);
+      return div;
+  }
+  function setSitePrefixes(threads) {
+      const prefixes = dict();
+      for (var { siteID } of threads) {
+          if (siteID in prefixes)
+              continue;
+          var len = 0;
+          var prefix = '';
+          var conflicts = Object.keys(prefixes);
+          while (conflicts.length > 0) {
+              len++;
+              prefix = siteID.slice(0, len);
+              var conflicts2 = [];
+              for (var siteID2 of conflicts) {
+                  if (siteID2.slice(0, len) === prefix)
+                      conflicts2.push(siteID2);
+                  else if (prefixes[siteID2].length < len)
+                      prefixes[siteID2] = siteID2.slice(0, len);
+              }
+              conflicts = conflicts2;
+          }
+          prefixes[siteID] = prefix;
+      }
+      sitePrefixes = prefixes;
+  }
+  function buildWatcher() {
+      const nodes = [];
+      const threads = getWatched();
+      setSitePrefixes(threads);
+      for (var { siteID, boardID, threadID, data } of threads) {
+          // Add missing excerpt for threads added by Auto Watch
+          let thread = g.threads.get(`${boardID}.${threadID}`);
+          if ((data.excerpt == null) && (siteID === g.SITE.ID) && thread && thread.OP)
+              watchedDB.extend({ boardID, threadID, val: { excerpt: Get.threadExcerpt(thread) } });
+          nodes.push(makeWatcherLine(siteID, boardID, threadID, data));
+      }
+      $.rmAll(watcherList);
+      $.add(watcherList, nodes);
+      refreshWatcherIcon();
+  }
+  function refreshWatcher(manual) {
+      buildWatcher();
+      g.threads.forEach((thread) => {
+          const isWatched = isThreadWatched(thread);
+          if (thread.OP) {
+              for (var post of [thread.OP, ...thread.OP.clones]) {
+                  let toggler = $('.watch-thread-link', post.nodes.info);
+                  if (toggler)
+                      setWatchToggler(toggler, isWatched);
+              }
+          }
+          if (thread.catalogView)
+              thread.catalogView.nodes.root.classList.toggle('watched', isWatched);
+      });
+      if (Conf['Pin Watched Threads'])
+          $.event('SortIndex', { deferred: !(manual && Conf['Index Mode'] === 'catalog') });
+  }
+  function refreshWatcherIcon() {
+      for (const className of ['replies-unread', 'replies-quoting-you'])
+          watcherShortcut.classList.toggle(className, !!$(`.${className}`, watcherDialog));
+  }
+  function addWatched(thread, cb, manual) {
+      const data = {};
+      const siteID = g.SITE.ID;
+      const boardID = thread.board.ID;
+      const threadID = thread.ID;
+      if (thread.isDead) {
+          if (Conf['Auto Prune'] && watchedDB.get({ boardID, threadID })) {
+              removeWatched(siteID, boardID, threadID, cb);
+              return;
+          }
+          data.isDead = true;
+      }
+      if (thread.OP)
+          data.excerpt = Get.threadExcerpt(thread);
+      addWatchedRaw(boardID, threadID, data, cb, manual);
+  }
+  function addWatchedRaw(boardID, threadID, data, cb, manual) {
+      const oldData = watchedDB.get({ boardID, threadID, defaultValue: dict() });
+      delete oldData.last;
+      delete oldData.modified;
+      $.extend(oldData, data);
+      watchedDB.set({ boardID, threadID, val: oldData }, cb);
+      refreshWatcher(manual);
+      const thread = { siteID: g.SITE.ID, boardID, threadID, data, force: true };
+      if (Conf['Show Page'] && !data.isDead)
+          fetchWatchedBoard([thread]);
+      else if (watcherUnreadEnabled && Conf['Show Unread Count'])
+          fetchThreadStatus(thread);
+  }
+  function removeWatched(siteID, boardID, threadID, cb, manual) {
+      watchedDB.delete({ siteID, boardID, threadID }, cb);
+      refreshWatcher(manual);
+  }
+  function addWatcherHeaderEntry() {
+      if (g.VIEW !== 'thread')
+          return;
+      const entryEl = $.el('a', { href: 'javascript:;' });
+      Header.menu.addEntry({
+          el: entryEl,
+          order: 60,
+          open() {
+              const [addClass, rmClass, text] = !!watchedDB.get({ boardID: g.BOARD.ID, threadID: g.THREADID })
+                  ? ['unwatch-thread', 'watch-thread', 'Unwatch thread']
+                  : ['watch-thread', 'unwatch-thread', 'Watch thread'];
+              $.addClass(entryEl, addClass);
+              $.rmClass(entryEl, rmClass);
+              entryEl.textContent = text;
+              return true;
+          }
+      });
+      $.on(entryEl, 'click', () => ThreadWatcher.toggle(g.threads.get(`${g.BOARD}.${g.THREADID}`), true));
+  }
+  function addWatcherMenuEntries(menu) {
+      const enabledWhen = (test) => function () {
+          this.el.classList.toggle('disabled', !test());
+          return true;
+      };
+      const toggleDisabledDead = enabledWhen(() => $('.dead-thread', watcherList));
+      const hasThreads = enabledWhen(() => watcherList.firstElementChild);
+      const entries = [
+          {
+              text: 'Open all threads',
+              cb: openAllWatched,
+              open: hasThreads
+          },
+          {
+              text: 'Clear all threads',
+              cb: clearWatched,
+              open: hasThreads
+          },
+          {
+              text: 'Open unread threads',
+              cb: openUnreadWatched,
+              open: enabledWhen(() => $('.replies-unread', watcherList))
+          },
+          {
+              text: 'Open unread dead threads',
+              cb: openDeadWatched,
+              open: toggleDisabledDead
+          },
+          {
+              text: 'Prune all dead threads',
+              cb: pruneDeadWatched,
+              open: toggleDisabledDead
+          },
+          {
+              text: 'Prune read dead threads',
+              cb: pruneReadDeadWatched,
+              open: toggleDisabledDead
+          },
+          {
+              text: 'Dismiss posts quoting you',
+              title: 'Unhighlight the thread watcher icon and threads until there are new replies quoting you.',
+              cb: dismissWatcherQuotes,
+              open: enabledWhen(() => $.hasClass(watcherShortcut, 'replies-quoting-you'))
+          }
+      ];
+      for (var { text, title, cb, open } of entries) {
+          var entry = {
+              el: $.el('a', {
+                  textContent: text,
+                  href: 'javascript:;'
+              })
+          };
+          if (title)
+              entry.el.title = title;
+          $.on(entry.el, 'click', cb);
+          entry.open = open.bind(entry);
+          menu.addEntry(entry);
+      }
+      // Settings checkbox entries:
+      for (var name in Config.threadWatcher) {
+          addWatcherCheckbox(menu, name, Config.threadWatcher[name][1]);
+      }
+  }
+  function addWatcherCheckbox(menu, name, desc) {
+      const entry = {
+          type: 'thread watcher',
+          el: UI.checkbox(name, name.replace(' Thread Watcher', ''))
+      };
+      entry.el.title = desc;
+      const input = entry.el.firstElementChild;
+      if ((name === 'Show Unread Count') && !watcherUnreadEnabled) {
+          input.disabled = true;
+          $.addClass(entry.el, 'disabled');
+          entry.el.title += '\n[Remember Last Read Post is disabled.]';
+      }
+      $.on(input, 'change', $.cb.checked);
+      if (['Current Board', 'Show Page', 'Show Unread Count', 'Show Site Prefix'].includes(name))
+          $.on(input, 'change', () => refreshWatcher());
+      if (['Show Page', 'Show Unread Count', 'Auto Update Thread Watcher'].includes(name))
+          $.on(input, 'change', fetchAutoWatcher);
+      menu.addEntry(entry);
+  }
   var ThreadWatcher = {
       init() {
           if (!(this.enabled = Conf['Thread Watcher']))
               return;
-          let sc = $.el('a', {
+          const sc = watcherShortcut = $.el('a', {
               id: 'watcher-link',
               title: 'Thread Watcher',
-              href: 'javascript:;',
+              href: 'javascript:;'
           });
-          this.shortcut = sc;
-          Icon.set(this.shortcut, 'eye', 'Watcher');
-          this.db = new DataBoard('watchedThreads', this.refresh, true);
-          this.dbLM = new DataBoard('watcherLastModified', null, true);
-          this.dialog = UI.dialog('thread-watcher', { innerHTML: ThreadWatcherPage });
-          this.status = $('#watcher-status', this.dialog);
-          this.list = this.dialog.lastElementChild;
-          this.refreshButton = $('.refresh', this.dialog);
-          this.menuButton = $('.menu-button', this.dialog);
-          this.closeButton = $('.move > .close', this.dialog);
-          this.unreaddb = Unread.db || UnreadIndex.db || new DataBoard('lastReadPosts');
-          this.unreadEnabled = Conf['Remember Last Read Post'];
-          Icon.set(this.refreshButton, 'refresh');
-          Icon.set(this.menuButton, 'caretDown');
-          Icon.set(this.closeButton, 'xmark');
-          $.on(d, 'QRPostSuccessful', this.cb.post);
+          Icon.set(sc, 'eye', 'Watcher');
+          watchedDB = new DataBoard('watchedThreads', refreshWatcher, true);
+          watcherLMDB = new DataBoard('watcherLastModified', null, true);
+          watcherDialog = UI.dialog('thread-watcher', { innerHTML: ThreadWatcherPage });
+          watcherStatus = $('#watcher-status', watcherDialog);
+          watcherList = watcherDialog.lastElementChild;
+          watcherRefreshButton = $('.refresh', watcherDialog);
+          const closeButton = $('.move > .close', watcherDialog);
+          watcherReadDB = Unread.db || UnreadIndex.db || new DataBoard('lastReadPosts');
+          watcherUnreadEnabled = Conf['Remember Last Read Post'];
+          Icon.set(watcherRefreshButton, 'refresh');
+          Icon.set($('.menu-button', watcherDialog), 'caretDown');
+          Icon.set(closeButton, 'xmark');
+          $.on(d, 'QRPostSuccessful', onWatcherPost);
           $.on(sc, 'click', this.toggleWatcher);
-          $.on(this.refreshButton, 'click', this.buttonFetchAll);
-          $.on(this.closeButton, 'click', this.toggleWatcher);
-          this.menu.addHeaderMenuEntry();
-          $.onExists(doc, 'body', this.addDialog);
-          switch (g.VIEW) {
-              case 'index':
-                  $.on(d, 'IndexUpdate', this.cb.onIndexUpdate);
-                  break;
-              case 'thread':
-                  $.on(d, 'ThreadUpdate', this.cb.onThreadRefresh);
-                  break;
-          }
+          $.on(watcherRefreshButton, 'click', this.buttonFetchAll);
+          $.on(closeButton, 'click', this.toggleWatcher);
+          addWatcherHeaderEntry();
+          $.onExists(doc, 'body', addWatcherDialog);
+          if (g.VIEW === 'index')
+              $.on(d, 'IndexUpdate', onWatcherIndexUpdate);
+          else if (g.VIEW === 'thread')
+              $.on(d, 'ThreadUpdate', onWatcherThreadUpdate);
           if (Conf['Fixed Thread Watcher'])
               $.addClass(doc, 'fixed-watcher');
           if (!Conf['Persistent Thread Watcher']) {
-              $.addClass(ThreadWatcher.shortcut, 'disabled');
-              this.dialog.hidden = true;
+              $.addClass(sc, 'disabled');
+              watcherDialog.hidden = true;
           }
           Header.addShortcut('watcher', sc, 510);
-          ThreadWatcher.initLastModified();
-          ThreadWatcher.fetchAuto();
-          $.on(window, 'visibilitychange focus', () => $.queueTask(ThreadWatcher.fetchAuto));
+          initWatcherLastModified();
+          fetchAutoWatcher();
+          $.on(window, 'visibilitychange focus', () => $.queueTask(fetchAutoWatcher));
           if (Conf.Menu && indexEnabled) {
               Menu.menu.addEntry({
                   el: $.el('a', {
@@ -8097,13 +8292,13 @@ current-archive-text:"Archive"]
                   open({ thread }) {
                       if (Conf['Index Mode'] !== 'catalog')
                           return false;
-                      this.el.firstElementChild.textContent = ThreadWatcher.isWatched(thread)
+                      this.el.firstElementChild.textContent = isThreadWatched(thread)
                           ? 'Unwatch' : 'Watch';
                       if (this.cb)
                           $.off(this.el, 'click', this.cb);
                       this.cb = () => {
                           $.event('CloseMenu');
-                          return ThreadWatcher.toggle(thread, true);
+                          ThreadWatcher.toggle(thread, true);
                       };
                       $.on(this.el, 'click', this.cb);
                       return true;
@@ -8121,12 +8316,7 @@ current-archive-text:"Archive"]
               cb: this.catalogNode
           });
       },
-      isWatched: (thread) => !!ThreadWatcher.db?.get({ boardID: thread.board.ID, threadID: thread.ID }),
-      isWatchedRaw: (boardID, threadID) => !!ThreadWatcher.db?.get({ boardID, threadID }),
-      setToggler(toggler, isWatched) {
-          toggler.classList.toggle('watched', isWatched);
-          return toggler.title = `${isWatched ? 'Unwatch' : 'Watch'} Thread`;
-      },
+      isWatchedRaw: (boardID, threadID) => !!watchedDB?.get({ boardID, threadID }),
       node() {
           let toggler;
           if (this.isReply)
@@ -8145,18 +8335,17 @@ current-archive-text:"Archive"]
           const siteID = g.SITE.ID;
           const boardID = this.board.ID;
           const threadID = this.thread.ID;
-          const data = ThreadWatcher.db.get({ siteID, boardID, threadID });
-          ThreadWatcher.setToggler(toggler, !!data);
-          $.on(toggler, 'click', ThreadWatcher.cb.toggle);
+          const data = watchedDB.get({ siteID, boardID, threadID });
+          setWatchToggler(toggler, !!data);
+          $.on(toggler, 'click', onWatchClick);
           // Add missing excerpt for threads added by Auto Watch
-          if (data && (data.excerpt == null)) {
-              return $.queueTask(() => {
-                  return ThreadWatcher.update(siteID, boardID, threadID, { excerpt: Get.threadExcerpt(this.thread) });
+          if (data && (data.excerpt == null))
+              $.queueTask(() => {
+                  ThreadWatcher.update(siteID, boardID, threadID, { excerpt: Get.threadExcerpt(this.thread) });
               });
-          }
       },
       catalogNode() {
-          if (ThreadWatcher.isWatched(this.thread))
+          if (isThreadWatched(this.thread))
               $.addClass(this.nodes.root, 'watched');
           $.on(this.nodes.root, 'mousedown click', e => {
               if ((e.button !== 0) || !e.altKey)
@@ -8166,555 +8355,24 @@ current-archive-text:"Archive"]
               e.preventDefault();
           });
       }, // Also on mousedown to prevent highlighting thumbnail in Firefox.
-      addDialog() {
-          if (!PageReady.isThisPageLegit())
-              return;
-          ThreadWatcher.build();
-          $.prepend(d.body, ThreadWatcher.dialog);
-      },
       toggleWatcher() {
-          $.toggleClass(ThreadWatcher.shortcut, 'disabled');
-          return ThreadWatcher.dialog.hidden = !ThreadWatcher.dialog.hidden;
-      },
-      cb: {
-          openAll() {
-              if ($.hasClass(this, 'disabled'))
-                  return;
-              for (var a of $$('a.watcher-link', ThreadWatcher.list)) {
-                  $.open(a.href);
-              }
-              $.event('CloseMenu');
-          },
-          openUnread() {
-              if ($.hasClass(this, 'disabled'))
-                  return;
-              for (var a of $$('.replies-unread > a.watcher-link', ThreadWatcher.list)) {
-                  $.open(a.href);
-              }
-              $.event('CloseMenu');
-          },
-          openDeads() {
-              if ($.hasClass(this, 'disabled'))
-                  return;
-              for (var a of $$('.dead-thread.replies-unread > a.watcher-link', ThreadWatcher.list)) {
-                  $.open(a.href);
-              }
-              $.event('CloseMenu');
-          },
-          clear() {
-              if (!confirm("Delete ALL threads from watcher?"))
-                  return;
-              const ref = ThreadWatcher.getAll();
-              for (let i = 0, len = ref.length; i < len; i++) {
-                  const { siteID, boardID, threadID } = ref[i];
-                  ThreadWatcher.db.delete({ siteID, boardID, threadID });
-              }
-              ThreadWatcher.refresh(true);
-              $.event('CloseMenu');
-          },
-          pruneDeads() {
-              if ($.hasClass(this, 'disabled'))
-                  return;
-              for (var { siteID, boardID, threadID, data } of ThreadWatcher.getAll()) {
-                  if (data.isDead)
-                      ThreadWatcher.db.delete({ siteID, boardID, threadID });
-              }
-              ThreadWatcher.refresh(true);
-              $.event('CloseMenu');
-          },
-          pruneReadDeads() {
-              if ($.hasClass(this, 'disabled'))
-                  return;
-              for (var { siteID, boardID, threadID, data } of ThreadWatcher.getAll()) {
-                  if (data.isDead && !data.unread)
-                      ThreadWatcher.db.delete({ siteID, boardID, threadID });
-              }
-              ThreadWatcher.refresh(true);
-              $.event('CloseMenu');
-          },
-          dismiss() {
-              for (var { siteID, boardID, threadID, data } of ThreadWatcher.getAll()) {
-                  if (data.quotingYou)
-                      ThreadWatcher.update(siteID, boardID, threadID, { dismiss: data.quotingYou || 0 });
-              }
-              $.event('CloseMenu');
-          },
-          toggle() {
-              const { thread } = Get.postFromNode(this);
-              ThreadWatcher.toggle(thread, true);
-          },
-          rm() {
-              const { siteID } = this.parentNode.dataset;
-              const [boardID, threadID] = this.parentNode.dataset.fullID.split('.');
-              ThreadWatcher.rm(siteID, boardID, +threadID, undefined, true);
-          },
-          post(e) {
-              const { boardID, threadID, postID } = e.detail;
-              const cb = PostRedirect.delay();
-              if (postID === threadID) {
-                  if (Conf['Auto Watch'])
-                      ThreadWatcher.addRaw(boardID, threadID, {}, cb, true);
-              }
-              else if (Conf['Auto Watch Reply']) {
-                  ThreadWatcher.add((g.threads.get(boardID + '.' + threadID) || new Thread(threadID, g.boards[boardID] || new Board(boardID))), cb, true);
-              }
-          },
-          onIndexUpdate(e) {
-              const { db } = ThreadWatcher;
-              const siteID = g.SITE.ID;
-              const boardID = g.BOARD.ID;
-              let nKilled = 0;
-              for (var threadID in db.data[siteID].boards[boardID]) {
-                  // Don't prune threads that have yet to appear in index.
-                  var data = db.data[siteID].boards[boardID][threadID];
-                  if (!data?.isDead && !e.detail.threads.includes(`${boardID}.${threadID}`)) {
-                      if (!e.detail.threads.some(fullID => +fullID.split('.')[1] > threadID))
-                          continue;
-                      if (Conf['Auto Prune'] || !(data && (typeof data === 'object'))) { // corrupt data
-                          db.delete({ boardID, threadID });
-                          nKilled++;
-                      }
-                      else {
-                          ThreadWatcher.fetchStatus({ siteID, boardID, threadID, data });
-                      }
-                  }
-              }
-              if (nKilled)
-                  return ThreadWatcher.refresh();
-          },
-          onThreadRefresh(e) {
-              const thread = g.threads.get(e.detail.threadID);
-              if (!e.detail[404] || !ThreadWatcher.isWatched(thread))
-                  return;
-              // Update dead status.
-              ThreadWatcher.add(thread);
-          }
-      },
-      requests: [],
-      fetched: 0,
-      fetch(url, { siteID, force }, args, cb) {
-          if (ThreadWatcher.requests.length === 0) {
-              ThreadWatcher.status.textContent = '...';
-              $.addClass(ThreadWatcher.refreshButton, 'spin');
-          }
-          const onloadend = function () {
-              if (this.finished)
-                  return;
-              this.finished = true;
-              ThreadWatcher.fetched++;
-              if (ThreadWatcher.fetched === ThreadWatcher.requests.length) {
-                  ThreadWatcher.clearRequests();
-              }
-              else {
-                  ThreadWatcher.status.textContent = `${Math.round((ThreadWatcher.fetched / ThreadWatcher.requests.length) * 100)}%`;
-              }
-              return cb.apply(this, args);
-          };
-          const ajax = siteID === g.SITE.ID ? $.ajax : CrossOrigin.ajax;
-          if (force) {
-              delete $.lastModified.ThreadWatcher?.[url];
-          }
-          const req = $.whenModified(url, 'ThreadWatcher', onloadend, { timeout: MINUTE, ajax });
-          ThreadWatcher.requests.push(req);
-      },
-      clearRequests() {
-          ThreadWatcher.requests = [];
-          ThreadWatcher.fetched = 0;
-          ThreadWatcher.status.textContent = '';
-          $.rmClass(ThreadWatcher.refreshButton, 'spin');
-      },
-      abort() {
-          delete ThreadWatcher.syncing;
-          for (var req of ThreadWatcher.requests) {
-              if (!req.finished) {
-                  req.finished = true;
-                  req.abort();
-              }
-          }
-          ThreadWatcher.clearRequests();
-      },
-      initLastModified() {
-          const lm = ($.lastModified.ThreadWatcher || ($.lastModified.ThreadWatcher = dict()));
-          for (var siteID in ThreadWatcher.dbLM.data) {
-              var boards = ThreadWatcher.dbLM.data[siteID];
-              for (var boardID in boards.boards) {
-                  var data = boards.boards[boardID];
-                  if (ThreadWatcher.db.get({ siteID, boardID })) {
-                      for (var url in data) {
-                          var date = data[url];
-                          lm[url] = date;
-                      }
-                  }
-                  else {
-                      ThreadWatcher.dbLM.delete({ siteID, boardID });
-                  }
-              }
-          }
-      },
-      fetchAuto() {
-          clearTimeout(ThreadWatcher.timeout);
-          if (!Conf['Auto Update Thread Watcher'])
-              return;
-          const { db } = ThreadWatcher;
-          const interval = Conf['Show Page'] || (ThreadWatcher.unreadEnabled && Conf['Show Unread Count']) ? 5 * MINUTE : 2 * HOUR;
-          const now = Date.now();
-          let middle = db.data.lastChecked || 0;
-          if ((now - interval >= middle || middle > now) && !d.hidden && d.hasFocus())
-              ThreadWatcher.fetchAllStatus(interval);
-          return ThreadWatcher.timeout = setTimeout(ThreadWatcher.fetchAuto, interval);
+          $.toggleClass(watcherShortcut, 'disabled');
+          watcherDialog.hidden = !watcherDialog.hidden;
       },
       buttonFetchAll() {
-          if (ThreadWatcher.syncing || ThreadWatcher.requests.length) {
-              ThreadWatcher.abort();
-          }
-          else {
-              ThreadWatcher.fetchAllStatus();
-          }
-      },
-      fetchAllStatus(interval = 0) {
-          ThreadWatcher.status.textContent = '...';
-          $.addClass(ThreadWatcher.refreshButton, 'spin');
-          ThreadWatcher.syncing = true;
-          const dbs = [ThreadWatcher.db, ThreadWatcher.unreaddb, QuoteYou.db].filter(x => x);
-          let n = 0;
-          return dbs.map((dbi) => dbi.forceSync(function () {
-              if ((++n) === dbs.length) {
-                  if (!ThreadWatcher.syncing)
-                      return; // aborted
-                  delete ThreadWatcher.syncing;
-                  let middle = Date.now() - (ThreadWatcher.db.data.lastChecked || 0);
-                  if (0 > middle || middle >= interval) { // not checked in another tab
-                      // XXX On vichan boards, last_modified field of threads.json does not account for sage posts.
-                      // Occasionally check replies field of catalog.json to find these posts.
-                      const { db } = ThreadWatcher;
-                      const now = Date.now();
-                      let middle1 = db.data.lastChecked2 || 0;
-                      const deep = !(now - (2 * HOUR) < middle1 && middle1 <= now);
-                      const boards = ThreadWatcher.getAll(true);
-                      for (var board of boards) {
-                          ThreadWatcher.fetchBoard(board, deep);
-                      }
-                      db.setLastChecked();
-                      if (deep)
-                          db.setLastChecked('lastChecked2');
-                  }
-                  if (ThreadWatcher.fetched === ThreadWatcher.requests.length)
-                      return ThreadWatcher.clearRequests();
-              }
-          }));
-      },
-      fetchBoard(board, deep) {
-          if (!board.some(thread => !thread.data.isDead))
-              return;
-          let force = false;
-          for (var thread of board) {
-              var { data } = thread;
-              if (!data.isDead && (data.last !== -1)) {
-                  if (Conf['Show Page'] && (data.page == null))
-                      force = true;
-                  if ((data.modified == null))
-                      force = (thread.force = true);
-              }
-          }
-          const { siteID, boardID } = board[0];
-          const site = g.sites[siteID];
-          if (!site)
-              return;
-          const urlF = deep && site.threadModTimeIgnoresSage ? 'catalogJSON' : 'threadsListJSON';
-          const url = site.urls[urlF]?.({ siteID, boardID });
-          if (!url)
-              return;
-          return ThreadWatcher.fetch(url, { siteID, force }, [board, url], ThreadWatcher.parseBoard);
-      },
-      parseBoard(board, url) {
-          let page, thread;
-          if (this.status !== 200)
-              return;
-          const { siteID, boardID } = board[0];
-          const lmDate = this.getResponseHeader('Last-Modified');
-          ThreadWatcher.dbLM.extend({ siteID, boardID, val: $.item(url, lmDate) });
-          const threads = dict();
-          let pageLength = 0;
-          let nThreads = 0;
-          let oldest = null;
-          try {
-              pageLength = this.response[0]?.threads.length || 0;
-              for (let i = 0; i < this.response.length; i++) {
-                  page = this.response[i];
-                  for (var item of page.threads) {
-                      threads[item.no] = {
-                          page: i + 1,
-                          index: nThreads,
-                          modified: item.last_modified,
-                          replies: item.replies
-                      };
-                      nThreads++;
-                      if ((oldest == null) || (item.no < oldest))
-                          oldest = item.no;
-                  }
-              }
-          }
-          catch (error) {
-              for (thread of board) {
-                  ThreadWatcher.fetchStatus(thread);
-              }
-          }
-          for (thread of board) {
-              var { threadID, data } = thread;
-              if (threads[threadID]) {
-                  var index, modified, replies;
-                  ({ page, index, modified, replies } = threads[threadID]);
-                  if (Conf['Show Page']) {
-                      const lastPage = index >= (nThreads - pageLength);
-                      ThreadWatcher.update(siteID, boardID, threadID, { page, lastPage });
-                  }
-                  if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count']) {
-                      if ((modified !== data.modified) || ((replies != null) && (replies !== data.replies))) {
-                          (thread.newData || (thread.newData = {})).modified = modified;
-                          ThreadWatcher.fetchStatus(thread);
-                      }
-                  }
-              }
-              else {
-                  ThreadWatcher.fetchStatus(thread);
-              }
-          }
-      },
-      fetchStatus(thread) {
-          const { siteID, boardID, threadID, data, force } = thread;
-          const url = g.sites[siteID]?.urls.threadJSON?.({ siteID, boardID, threadID });
-          if (!url)
-              return;
-          if (data.isDead && !force)
-              return;
-          if (data.last === -1)
-              return; // 404 or no JSON API
-          ThreadWatcher.fetch(url, { siteID, force }, [thread], ThreadWatcher.parseStatus);
-      },
-      parseStatus(thread, isArchiveURL) {
-          let isDead, last;
-          let { siteID, boardID, threadID, data, newData, force } = thread;
-          const site = g.sites[siteID];
-          if ((this.status === 200) && this.response) {
-              last = this.response.posts[this.response.posts.length - 1].no;
-              const replies = this.response.posts.length - 1;
-              let isArchived = !!(this.response.posts[0].archived || isArchiveURL);
-              isDead = isArchived;
-              if (isDead && Conf['Auto Prune']) {
-                  ThreadWatcher.rm(siteID, boardID, threadID);
-                  return;
-              }
-              if ((last === data.last) && (isDead === data.isDead) && (isArchived === data.isArchived))
-                  return;
-              const lastReadPost = ThreadWatcher.unreaddb.get({ siteID, boardID, threadID, defaultValue: 0 });
-              let unread = data.unread || 0;
-              let quotingYou = data.quotingYou || 0;
-              const youOP = !!QuoteYou.db?.get({ siteID, boardID, threadID, postID: threadID });
-              for (var postObj of this.response.posts) {
-                  if ((postObj.no <= (data.last || 0)) || (postObj.no <= lastReadPost))
-                      continue;
-                  if (QuoteYou.db?.get({ siteID, boardID, threadID, postID: postObj.no }))
-                      continue;
-                  var quotesYou = false;
-                  if (!Conf['Require OP Quote Link'] && youOP) {
-                      quotesYou = true;
-                  }
-                  else if (QuoteYou.db && postObj.com) {
-                      var match;
-                      var regexp = site.regexp.quotelinkHTML;
-                      regexp.lastIndex = 0;
-                      while (match = regexp.exec(postObj.com)) {
-                          if (QuoteYou.db.get({
-                              siteID,
-                              boardID: match[1] ? encodeURIComponent(match[1]) : boardID,
-                              threadID: match[2] || threadID,
-                              postID: match[3] || match[2] || threadID
-                          })) {
-                              quotesYou = true;
-                              break;
-                          }
-                      }
-                  }
-                  if ((!unread || (!quotingYou && quotesYou)) && Filter.isHidden(site.Build.parseJSON(postObj, { siteID, boardID })))
-                      continue;
-                  unread++;
-                  if (quotesYou)
-                      quotingYou = postObj.no;
-              }
-              if (!newData)
-                  newData = {};
-              $.extend(newData, { last, replies, isDead, isArchived, unread, quotingYou });
-              ThreadWatcher.update(siteID, boardID, threadID, newData);
-          }
-          else if (this.status === 404) {
-              const archiveURL = g.sites[siteID]?.urls.archivedThreadJSON?.({ siteID, boardID, threadID });
-              if (!isArchiveURL && archiveURL) {
-                  ThreadWatcher.fetch(archiveURL, { siteID, force }, [thread, true], ThreadWatcher.parseStatus);
-              }
-              else if (site.mayLackJSON && (data.last == null)) {
-                  ThreadWatcher.update(siteID, boardID, threadID, { last: -1 });
-              }
-              else {
-                  ThreadWatcher.update(siteID, boardID, threadID, { isDead: true });
-              }
-          }
-      },
-      getAll(groupByBoard) {
-          const all = [];
-          for (var siteID in ThreadWatcher.db.data) {
-              var boards = ThreadWatcher.db.data[siteID];
-              for (var boardID in boards.boards) {
-                  var cont;
-                  var threads = boards.boards[boardID];
-                  if (Conf['Current Board'] && ((siteID !== g.SITE.ID) || (boardID !== g.BOARD.ID)))
-                      continue;
-                  if (groupByBoard)
-                      all.push((cont = []));
-                  for (var threadID in threads) {
-                      var data = threads[threadID];
-                      if (data && (typeof data === 'object'))
-                          (groupByBoard ? cont : all).push({ siteID, boardID, threadID, data });
-                  }
-              }
-          }
-          return all;
-      },
-      makeLine(siteID, boardID, threadID, data) {
-          const x = $.el('a', {
-              textContent: '✕',
-              href: 'javascript:;'
-          });
-          Icon.set(x, 'xmark');
-          $.on(x, 'click', ThreadWatcher.cb.rm);
-          let { excerpt, isArchived } = data;
-          if (!excerpt)
-              excerpt = `/${boardID}/ - No.${threadID}`;
-          if (Conf['Show Site Prefix'])
-              excerpt = ThreadWatcher.prefixes[siteID] + excerpt;
-          const link = $.el('a', {
-              href: g.sites[siteID]?.urls.thread({ siteID, boardID, threadID }, isArchived) || '',
-              title: excerpt,
-              className: 'watcher-link'
-          });
-          if (Conf['Show Page'] && (data.page != null)) {
-              let page = $.el('span', {
-                  textContent: `[${data.page}]`,
-                  className: 'watcher-page'
-              });
-              $.add(link, page);
-          }
-          if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count'] && (data.unread != null)) {
-              const count = $.el('span', {
-                  textContent: `(${data.unread})`,
-                  className: 'watcher-unread'
-              });
-              $.add(link, count);
-          }
-          const title = $.el('span', {
-              textContent: excerpt,
-              className: 'watcher-title'
-          });
-          $.add(link, title);
-          const div = $.el('div');
-          const fullID = `${boardID}.${threadID}`;
-          div.dataset.fullID = fullID;
-          div.dataset.siteID = siteID;
-          if ((g.VIEW === 'thread') && (fullID === `${g.BOARD}.${g.THREADID}`))
-              $.addClass(div, 'current');
-          if (data.isDead)
-              $.addClass(div, 'dead-thread');
-          if (Conf['Show Page']) {
-              if (data.lastPage)
-                  $.addClass(div, 'last-page');
-              if (data.page != null)
-                  div.dataset.page = data.page;
-          }
-          if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count']) {
-              if (data.unread === 0)
-                  $.addClass(div, 'replies-read');
-              if (data.unread)
-                  $.addClass(div, 'replies-unread');
-              if ((data.quotingYou || 0) > (data.dismiss || 0))
-                  $.addClass(div, 'replies-quoting-you');
-          }
-          $.add(div, [x, $.tn(' '), link]);
-          return div;
-      },
-      setPrefixes(threads) {
-          const prefixes = dict();
-          for (var { siteID } of threads) {
-              if (siteID in prefixes)
-                  continue;
-              var len = 0;
-              var prefix = '';
-              var conflicts = Object.keys(prefixes);
-              while (conflicts.length > 0) {
-                  len++;
-                  prefix = siteID.slice(0, len);
-                  var conflicts2 = [];
-                  for (var siteID2 of conflicts) {
-                      if (siteID2.slice(0, len) === prefix) {
-                          conflicts2.push(siteID2);
-                      }
-                      else if (prefixes[siteID2].length < len) {
-                          prefixes[siteID2] = siteID2.slice(0, len);
-                      }
-                  }
-                  conflicts = conflicts2;
-              }
-              prefixes[siteID] = prefix;
-          }
-          return ThreadWatcher.prefixes = prefixes;
-      },
-      build() {
-          const nodes = [];
-          const threads = ThreadWatcher.getAll();
-          ThreadWatcher.setPrefixes(threads);
-          for (var { siteID, boardID, threadID, data } of threads) {
-              // Add missing excerpt for threads added by Auto Watch
-              let thread = g.threads.get(`${boardID}.${threadID}`);
-              if ((data.excerpt == null) && (siteID === g.SITE.ID) && thread && thread.OP) {
-                  ThreadWatcher.db.extend({ boardID, threadID, val: { excerpt: Get.threadExcerpt(thread) } });
-              }
-              nodes.push(ThreadWatcher.makeLine(siteID, boardID, threadID, data));
-          }
-          const { list } = ThreadWatcher;
-          $.rmAll(list);
-          $.add(list, nodes);
-          ThreadWatcher.refreshIcon();
-      },
-      refresh(manual) {
-          ThreadWatcher.build();
-          g.threads.forEach((thread) => {
-              const isWatched = ThreadWatcher.isWatched(thread);
-              if (thread.OP) {
-                  for (var post of [thread.OP, ...thread.OP.clones]) {
-                      let toggler = $('.watch-thread-link', post.nodes.info);
-                      if (toggler)
-                          ThreadWatcher.setToggler(toggler, isWatched);
-                  }
-              }
-              if (thread.catalogView)
-                  return thread.catalogView.nodes.root.classList.toggle('watched', isWatched);
-          });
-          if (Conf['Pin Watched Threads'])
-              return $.event('SortIndex', { deferred: !(manual && Conf['Index Mode'] === 'catalog') });
-      },
-      refreshIcon() {
-          for (var className of ['replies-unread', 'replies-quoting-you']) {
-              ThreadWatcher.shortcut.classList.toggle(className, !!$(`.${className}`, ThreadWatcher.dialog));
-          }
+          watcherSyncing || watcherRequests.length
+              ? abortWatcherRequests() : fetchAllWatched();
       },
       update(siteID, boardID, threadID, newData) {
           let data, key, line, val;
-          if (!(data = ThreadWatcher.db?.get({ siteID, boardID, threadID })))
+          if (!(data = watchedDB?.get({ siteID, boardID, threadID })))
               return;
           if (newData.isDead && Conf['Auto Prune']) {
-              ThreadWatcher.rm(siteID, boardID, threadID);
+              removeWatched(siteID, boardID, threadID);
               return;
           }
           if (newData.isDead || (newData.last === -1)) {
-              for (key of ['isArchived', 'page', 'lastPage', 'unread', 'quotingyou']) {
+              for (key of ['isArchived', 'page', 'lastPage', 'unread', 'quotingYou']) {
                   if (!(key in newData))
                       newData[key] = undefined;
               }
@@ -8724,207 +8382,48 @@ current-archive-text:"Archive"]
           let n = 0;
           for (key in newData) {
               val = newData[key];
-              if (data[key] !== val) {
+              if (data[key] !== val)
                   n++;
-              }
           }
           if (!n)
               return;
-          ThreadWatcher.db.extend({ siteID, boardID, threadID, val: newData });
-          if (line = $(`#watched-threads > [data-site-i-d='${siteID}'][data-full-i-d='${boardID}.${threadID}']`, ThreadWatcher.dialog)) {
-              const newLine = ThreadWatcher.makeLine(siteID, boardID, threadID, data);
+          watchedDB.extend({ siteID, boardID, threadID, val: newData });
+          if (line = $(`#watched-threads > [data-site-i-d='${siteID}'][data-full-i-d='${boardID}.${threadID}']`, watcherDialog)) {
+              const newLine = makeWatcherLine(siteID, boardID, threadID, data);
               $.replace(line, newLine);
-              ThreadWatcher.refreshIcon();
+              refreshWatcherIcon();
           }
           else {
-              ThreadWatcher.refresh();
+              refreshWatcher();
           }
       },
       set404(boardID, threadID, cb) {
-          let data = ThreadWatcher.db?.get({ boardID, threadID });
+          let data = watchedDB?.get({ boardID, threadID });
           if (!data)
               return cb();
-          if (Conf['Auto Prune']) {
-              ThreadWatcher.db.delete({ boardID, threadID });
-              return cb();
-          }
+          if (Conf['Auto Prune'])
+              return watchedDB.delete({ boardID, threadID }, cb);
           if (data.isDead && data.isArchived == null && data.page == null && data.lastPage == null && data.unread == null && data.quotingYou == null)
               return cb();
-          return ThreadWatcher.db.extend({ boardID, threadID, val: { isDead: true, isArchived: undefined, page: undefined, lastPage: undefined, unread: undefined, quotingYou: undefined } }, cb);
+          watchedDB.extend({ boardID, threadID, val: { isDead: true, isArchived: undefined, page: undefined, lastPage: undefined, unread: undefined, quotingYou: undefined } }, cb);
       },
       toggle(thread, manual) {
           const siteID = g.SITE.ID;
           const boardID = thread.board.ID;
           const threadID = thread.ID;
-          if (ThreadWatcher.db.get({ boardID, threadID })) {
-              ThreadWatcher.rm(siteID, boardID, threadID, undefined, manual);
-          }
-          else {
-              ThreadWatcher.add(thread, undefined, manual);
-          }
-      },
-      add(thread, cb, manual) {
-          const data = {};
-          const siteID = g.SITE.ID;
-          const boardID = thread.board.ID;
-          const threadID = thread.ID;
-          if (thread.isDead) {
-              if (Conf['Auto Prune'] && ThreadWatcher.db.get({ boardID, threadID })) {
-                  ThreadWatcher.rm(siteID, boardID, threadID, cb);
-                  return;
-              }
-              data.isDead = true;
-          }
-          if (thread.OP)
-              data.excerpt = Get.threadExcerpt(thread);
-          ThreadWatcher.addRaw(boardID, threadID, data, cb, manual);
-      },
-      addRaw(boardID, threadID, data, cb, manual) {
-          const oldData = ThreadWatcher.db.get({ boardID, threadID, defaultValue: dict() });
-          delete oldData.last;
-          delete oldData.modified;
-          $.extend(oldData, data);
-          ThreadWatcher.db.set({ boardID, threadID, val: oldData }, cb);
-          ThreadWatcher.refresh(manual);
-          const thread = { siteID: g.SITE.ID, boardID, threadID, data, force: true };
-          if (Conf['Show Page'] && !data.isDead) {
-              ThreadWatcher.fetchBoard([thread]);
-          }
-          else if (ThreadWatcher.unreadEnabled && Conf['Show Unread Count']) {
-              ThreadWatcher.fetchStatus(thread);
-          }
-      },
-      rm(siteID, boardID, threadID, cb, manual) {
-          ThreadWatcher.db.delete({ siteID, boardID, threadID }, cb);
-          ThreadWatcher.refresh(manual);
+          watchedDB.get({ boardID, threadID })
+              ? removeWatched(siteID, boardID, threadID, undefined, manual)
+              : addWatched(thread, undefined, manual);
       },
       menu: {
           init() {
               if (!Conf['Thread Watcher'])
                   return;
-              const menu = (this.menu = new UI.Menu('thread watcher'));
-              $.on($('.menu-button', ThreadWatcher.dialog), 'click', function (e) {
+              const menu = new UI.Menu('thread watcher');
+              $.on($('.menu-button', watcherDialog), 'click', function (e) {
                   menu.toggle(e, this, ThreadWatcher);
               });
-              this.addMenuEntries();
-          },
-          addHeaderMenuEntry() {
-              if (g.VIEW !== 'thread')
-                  return;
-              const entryEl = $.el('a', { href: 'javascript:;' });
-              Header.menu.addEntry({
-                  el: entryEl,
-                  order: 60,
-                  open() {
-                      const [addClass, rmClass, text] = !!ThreadWatcher.db.get({ boardID: g.BOARD.ID, threadID: g.THREADID })
-                          ? ['unwatch-thread', 'watch-thread', 'Unwatch thread']
-                          : ['watch-thread', 'unwatch-thread', 'Watch thread'];
-                      $.addClass(entryEl, addClass);
-                      $.rmClass(entryEl, rmClass);
-                      entryEl.textContent = text;
-                      return true;
-                  }
-              });
-              $.on(entryEl, 'click', () => ThreadWatcher.toggle(g.threads.get(`${g.BOARD}.${g.THREADID}`), true));
-          },
-          addMenuEntries() {
-              const toggleDisabledDead = function () {
-                  this.el.classList.toggle('disabled', !$('.dead-thread', ThreadWatcher.list));
-                  return true;
-              };
-              const entries = [
-                  // `Open all` entry
-                  {
-                      text: 'Open all threads',
-                      cb: ThreadWatcher.cb.openAll,
-                      open() {
-                          this.el.classList.toggle('disabled', !ThreadWatcher.list.firstElementChild);
-                          return true;
-                      }
-                  },
-                  {
-                      text: 'Clear all threads',
-                      cb: ThreadWatcher.cb.clear,
-                      open() {
-                          this.el.classList.toggle('disabled', !ThreadWatcher.list.firstElementChild);
-                          return true;
-                      }
-                  },
-                  // `Open Unread` entry
-                  {
-                      text: 'Open unread threads',
-                      cb: ThreadWatcher.cb.openUnread,
-                      open() {
-                          this.el.classList.toggle('disabled', !$('.replies-unread', ThreadWatcher.list));
-                          return true;
-                      }
-                  },
-                  // `Open unread dead threads` entry
-                  {
-                      text: 'Open unread dead threads',
-                      cb: ThreadWatcher.cb.openDeads,
-                      open: toggleDisabledDead,
-                  },
-                  // `Prune all dead threads` entry
-                  {
-                      text: 'Prune all dead threads',
-                      cb: ThreadWatcher.cb.pruneDeads,
-                      open: toggleDisabledDead,
-                  },
-                  // `Prune read dead threads` entry
-                  {
-                      text: 'Prune read dead threads',
-                      cb: ThreadWatcher.cb.pruneReadDeads,
-                      open: toggleDisabledDead,
-                  },
-                  // `Dismiss posts quoting you` entry
-                  {
-                      text: 'Dismiss posts quoting you',
-                      title: 'Unhighlight the thread watcher icon and threads until there are new replies quoting you.',
-                      cb: ThreadWatcher.cb.dismiss,
-                      open() {
-                          this.el.classList.toggle('disabled', !$.hasClass(ThreadWatcher.shortcut, 'replies-quoting-you'));
-                          return true;
-                      }
-                  },
-              ];
-              for (var { text, title, cb, open } of entries) {
-                  var entry = {
-                      el: $.el('a', {
-                          textContent: text,
-                          href: 'javascript:;'
-                      })
-                  };
-                  if (title)
-                      entry.el.title = title;
-                  $.on(entry.el, 'click', cb);
-                  entry.open = open.bind(entry);
-                  this.menu.addEntry(entry);
-              }
-              // Settings checkbox entries:
-              for (var name in Config.threadWatcher) {
-                  var conf = Config.threadWatcher[name];
-                  this.addCheckbox(name, conf[1]);
-              }
-          },
-          addCheckbox(name, desc) {
-              const entry = {
-                  type: 'thread watcher',
-                  el: UI.checkbox(name, name.replace(' Thread Watcher', ''))
-              };
-              entry.el.title = desc;
-              const input = entry.el.firstElementChild;
-              if ((name === 'Show Unread Count') && !ThreadWatcher.unreadEnabled) {
-                  input.disabled = true;
-                  $.addClass(entry.el, 'disabled');
-                  entry.el.title += '\n[Remember Last Read Post is disabled.]';
-              }
-              $.on(input, 'change', $.cb.checked);
-              if (['Current Board', 'Show Page', 'Show Unread Count', 'Show Site Prefix'].includes(name))
-                  $.on(input, 'change', () => ThreadWatcher.refresh());
-              if (['Show Page', 'Show Unread Count', 'Auto Update Thread Watcher'].includes(name))
-                  $.on(input, 'change', ThreadWatcher.fetchAuto);
-              return this.menu.addEntry(entry);
+              addWatcherMenuEntries(menu);
           }
       }
   };
@@ -9028,17 +8527,85 @@ current-archive-text:"Archive"]
     return post;
   };
 
-  var ReplyPruning = {
+  let pruneThread, pruneContainer, pruneSummary, pruneActive;
+  let prunePosition = 0, prunedCount = 0, prunedFiles = 0;
+  let replyTotal = 0, replyFileTotal = 0;
+  const excessReplies = () => Math.max(replyTotal - +Conf['Max Replies'], 0);
+  function setPruningEnabled() {
+      const other = QuoteThreading.input;
+      if (this.checked && other?.checked) {
+          other.checked = false;
+          $.event('change', null, other);
+      }
+      pruneActive = this.checked;
+  }
+  function onPruneThreadUpdate(e) {
+      if (!e.detail[404]) {
+          for (const fullID of e.detail.newPosts) {
+              replyTotal++;
+              if (g.posts.get(fullID).file)
+                  replyFileTotal++;
+          }
+      }
+      updatePruning();
+  }
+  function updatePruning() {
+      let boardTop, node, post;
+      const oldCount = prunedCount;
+      const targetCount = pruneActive ? excessReplies() : 0;
+      // Record position from bottom of document
+      const oldPos = d.body.clientHeight - window.scrollY;
+      const { posts } = pruneThread;
+      if (prunedCount < targetCount) {
+          while ((prunedCount < targetCount) && (prunePosition < posts.keys.length)) {
+              post = posts.get(posts.keys[prunePosition++]);
+              if (post.isReply && !post.isFetchedQuote) {
+                  while ((node = pruneSummary.nextSibling) && (node !== post.nodes.root)) {
+                      $.add(pruneContainer, node);
+                  }
+                  $.add(pruneContainer, post.nodes.root);
+                  prunedCount++;
+                  if (post.file)
+                      prunedFiles++;
+              }
+          }
+      }
+      else if (prunedCount > targetCount) {
+          const frag = $.frag();
+          while ((prunedCount > targetCount) && (prunePosition > 0)) {
+              post = posts.get(posts.keys[--prunePosition]);
+              if (post.isReply && !post.isFetchedQuote) {
+                  while ((node = pruneContainer.lastChild) && (node !== post.nodes.root)) {
+                      $.prepend(frag, node);
+                  }
+                  $.prepend(frag, post.nodes.root);
+                  prunedCount--;
+                  if (post.file)
+                      prunedFiles--;
+              }
+          }
+          $.after(pruneSummary, frag);
+          $.event('PostsInserted', null, pruneSummary.parentNode);
+      }
+      pruneSummary.textContent = pruneActive
+          ? g.SITE.Build.summaryText('+', prunedCount, prunedFiles)
+          : g.SITE.Build.summaryText('-', replyTotal, replyFileTotal);
+      pruneSummary.hidden = replyTotal <= +Conf['Max Replies'];
+      // Maintain position in thread when posts are added/removed above
+      if ((oldCount !== targetCount) && ((boardTop = Header.getTopOf($('.board'))) < 0))
+          window.scrollBy(0, Math.max(d.body.clientHeight - oldPos, window.scrollY + boardTop) - window.scrollY);
+  }
+  const ReplyPruning = {
       init() {
           if ((g.VIEW !== 'thread') || !Conf['Reply Pruning'])
               return;
-          this.container = $.frag();
-          this.summary = $.el('span', {
+          pruneContainer = $.frag();
+          pruneSummary = $.el('span', {
               hidden: true,
               className: 'summary'
           });
-          this.summary.style.cursor = 'pointer';
-          $.on(this.summary, 'click', () => {
+          pruneSummary.style.cursor = 'pointer';
+          $.on(pruneSummary, 'click', () => {
               this.inputs.enabled.checked = !this.inputs.enabled.checked;
               $.event('change', null, this.inputs.enabled);
           });
@@ -9049,8 +8616,8 @@ current-archive-text:"Archive"]
               enabled: label.firstElementChild,
               replies: el.lastElementChild
           };
-          this.setEnabled.call(this.inputs.enabled);
-          $.on(this.inputs.enabled, 'change', this.setEnabled);
+          setPruningEnabled.call(this.inputs.enabled);
+          $.on(this.inputs.enabled, 'change', setPruningEnabled);
           $.on(this.inputs.replies, 'change', $.cb.value);
           Header.menu.addEntry({ el, order: 190 });
           Callbacks.Thread.push({
@@ -9058,104 +8625,30 @@ current-archive-text:"Archive"]
               cb: this.node
           });
       },
-      position: 0,
-      hidden: 0,
-      hiddenFiles: 0,
-      total: 0,
-      totalFiles: 0,
-      setEnabled() {
-          const other = QuoteThreading.input;
-          if (this.checked && other?.checked) {
-              other.checked = false;
-              $.event('change', null, other);
-          }
-          return ReplyPruning.active = this.checked;
-      },
       node() {
-          ReplyPruning.thread = this;
+          pruneThread = this;
           if (this.isSticky) {
-              ReplyPruning.active = (ReplyPruning.inputs.enabled.checked = true);
-              if (QuoteThreading.input) {
+              pruneActive = ReplyPruning.inputs.enabled.checked = true;
+              if (QuoteThreading.input)
                   // Disable Quote Threading for this thread but don't save the setting.
-                  Conf['Thread Quotes'] = (QuoteThreading.input.checked = false);
-              }
+                  Conf['Thread Quotes'] = QuoteThreading.input.checked = false;
           }
           this.posts.forEach((post) => {
               if (post.isReply) {
-                  ReplyPruning.total++;
+                  replyTotal++;
                   if (post.file)
-                      return ReplyPruning.totalFiles++;
+                      replyFileTotal++;
               }
           });
           // If we're linked to a post that we would hide, don't hide the posts in the first place.
-          let middle = this.posts.keys.indexOf(location.hash.slice(2));
-          if (ReplyPruning.active && /^#p\d+$/.test(location.hash) &&
-              (1 <= middle && middle < 1 + Math.max(ReplyPruning.total - +Conf["Max Replies"], 0))) {
-              ReplyPruning.active = (ReplyPruning.inputs.enabled.checked = false);
-          }
-          $.after(this.OP.nodes.root, ReplyPruning.summary);
-          $.on(ReplyPruning.inputs.enabled, 'change', ReplyPruning.update);
-          $.on(ReplyPruning.inputs.replies, 'change', ReplyPruning.update);
-          $.on(d, 'ThreadUpdate', ReplyPruning.updateCount);
-          $.on(d, 'ThreadUpdate', ReplyPruning.update);
-          ReplyPruning.update();
-      },
-      updateCount(e) {
-          if (e.detail[404])
-              return;
-          for (var fullID of e.detail.newPosts) {
-              ReplyPruning.total++;
-              if (g.posts.get(fullID).file)
-                  ReplyPruning.totalFiles++;
-          }
-      },
-      update() {
-          let boardTop, node, post;
-          const hidden1 = ReplyPruning.hidden;
-          const hidden2 = ReplyPruning.active ?
-              Math.max(ReplyPruning.total - +Conf["Max Replies"], 0) : 0;
-          // Record position from bottom of document
-          const oldPos = d.body.clientHeight - window.scrollY;
-          const { posts } = ReplyPruning.thread;
-          if (ReplyPruning.hidden < hidden2) {
-              while ((ReplyPruning.hidden < hidden2) && (ReplyPruning.position < posts.keys.length)) {
-                  post = posts.get(posts.keys[ReplyPruning.position++]);
-                  if (post.isReply && !post.isFetchedQuote) {
-                      while ((node = ReplyPruning.summary.nextSibling) && (node !== post.nodes.root)) {
-                          $.add(ReplyPruning.container, node);
-                      }
-                      $.add(ReplyPruning.container, post.nodes.root);
-                      ReplyPruning.hidden++;
-                      if (post.file)
-                          ReplyPruning.hiddenFiles++;
-                  }
-              }
-          }
-          else if (ReplyPruning.hidden > hidden2) {
-              const frag = $.frag();
-              while ((ReplyPruning.hidden > hidden2) && (ReplyPruning.position > 0)) {
-                  post = posts.get(posts.keys[--ReplyPruning.position]);
-                  if (post.isReply && !post.isFetchedQuote) {
-                      while ((node = ReplyPruning.container.lastChild) && (node !== post.nodes.root)) {
-                          $.prepend(frag, node);
-                      }
-                      $.prepend(frag, post.nodes.root);
-                      ReplyPruning.hidden--;
-                      if (post.file)
-                          ReplyPruning.hiddenFiles--;
-                  }
-              }
-              $.after(ReplyPruning.summary, frag);
-              $.event('PostsInserted', null, ReplyPruning.summary.parentNode);
-          }
-          ReplyPruning.summary.textContent = ReplyPruning.active
-              ? g.SITE.Build.summaryText('+', ReplyPruning.hidden, ReplyPruning.hiddenFiles)
-              : g.SITE.Build.summaryText('-', ReplyPruning.total, ReplyPruning.totalFiles);
-          ReplyPruning.summary.hidden = (ReplyPruning.total <= +Conf["Max Replies"]);
-          // Maintain position in thread when posts are added/removed above
-          if ((hidden1 !== hidden2) && ((boardTop = Header.getTopOf($('.board'))) < 0)) {
-              window.scrollBy(0, Math.max(d.body.clientHeight - oldPos, window.scrollY + boardTop) - window.scrollY);
-          }
+          const linked = this.posts.keys.indexOf(location.hash.slice(2));
+          if (pruneActive && /^#p\d+$/.test(location.hash) && (1 <= linked && linked < 1 + excessReplies()))
+              pruneActive = ReplyPruning.inputs.enabled.checked = false;
+          $.after(this.OP.nodes.root, pruneSummary);
+          $.on(ReplyPruning.inputs.enabled, 'change', updatePruning);
+          $.on(ReplyPruning.inputs.replies, 'change', updatePruning);
+          $.on(d, 'ThreadUpdate', onPruneThreadUpdate);
+          updatePruning();
       }
   };
 
@@ -9210,11 +8703,10 @@ current-archive-text:"Archive"]
     },
     setThread() {
       QuoteThreading.thread = this;
-      $.asap((() => !Conf['Thread Updater'] || $('.navLinksBot > .updatelink')), function () {
-        let navLinksBot = $('.navLinksBot');
-        if (navLinksBot) {
+      $.asap(() => !Conf['Thread Updater'] || $('.navLinksBot > .updatelink'), () => {
+        const navLinksBot = $('.navLinksBot');
+        if (navLinksBot)
           $.add(navLinksBot, [$.tn(' '), QuoteThreading.threadNewLink]);
-        }
       });
     },
     node() {
@@ -9245,9 +8737,8 @@ current-archive-text:"Archive"]
       let posts = [post];
       let children = QuoteThreading.children[post.fullID];
       if (children) {
-        for (var child of children) {
+        for (var child of children)
           posts = posts.concat(QuoteThreading.descendants(child));
-        }
       }
       return posts;
     },
@@ -9268,21 +8759,18 @@ current-archive-text:"Archive"]
       const children = (QuoteThreading.children[parent.fullID] || (QuoteThreading.children[parent.fullID] = []));
       const threadContainer = parent.nodes.threadContainer || $.el('div', { className: 'threadContainer' });
       const nodes = [post.nodes.root];
-      if (post.nodes.threadContainer) {
+      if (post.nodes.threadContainer)
         nodes.push(post.nodes.threadContainer);
-      }
       let i = children.length;
       for (let j = children.length - 1; j >= 0; j--) {
         var child = children[j];
-        if (child.ID >= post.ID) {
+        if (child.ID >= post.ID)
           i--;
-        }
       }
       if (i !== children.length) {
         const next = children[i];
-        for (x of descendants) {
+        for (x of descendants)
           order.before(order[next.ID], order[x.ID]);
-        }
         children.splice(i, 0, post);
         $.before(next.nodes.root, nodes);
       } else {
@@ -9291,10 +8779,9 @@ current-archive-text:"Archive"]
         while ((prev2 = QuoteThreading.children[prev.fullID]) && prev2.length) {
           prev = prev2[prev2.length - 1];
         }
-        for (let k = descendants.length - 1; k >= 0; k--) {
+        for (let k = descendants.length - 1; k >= 0; k--)
           x = descendants[k];
-          order.after(order[prev.ID], order[x.ID]);
-        }
+        order.after(order[prev.ID], order[x.ID]);
         children.push(post);
         $.add(threadContainer, nodes);
       }
@@ -9318,13 +8805,12 @@ current-archive-text:"Archive"]
         const nodes = [];
         Unread.order = new RandomAccessList();
         QuoteThreading.inserted = dict();
-        posts.forEach(function (post) {
+        posts.forEach(post => {
           if (post.isFetchedQuote)
             return;
           Unread.order.push(post);
-          if (post.isReply) {
+          if (post.isReply)
             nodes.push(post.nodes.root);
-          }
           if (QuoteThreading.children[post.fullID]) {
             delete QuoteThreading.children[post.fullID];
             $.rmClass(post.nodes.root, 'threadOP');
@@ -9369,14 +8855,8 @@ current-archive-text:"Archive"]
               if (RestoreDeletedFromArchive.insert(raw)[1])
                 ++nrRestored;
             }
-            let msg;
-            if (nrRestored === 0) {
-              msg = 'No removed posts found';
-            } else if (nrRestored === 1) {
-              msg = '1 post restored';
-            } else {
-              msg = `${nrRestored} posts restored`;
-            }
+            const msg = nrRestored === 0
+              ? 'No removed posts found' : `${nrRestored} post(s) restored`;
             new Notice('info', msg, 3);
           } });
       }
@@ -9411,16 +8891,13 @@ current-archive-text:"Archive"]
       post.markAsFromArchive();
       if (post.threadID === g.threadID && g.VIEW === 'thread') {
         const newPostIndex = g.posts.insert(key, post, key => +(key.split('.')[1]) < post.ID);
-        if (Conf['Thread Quotes']) {
-          post.thread.nodes.root.insertAdjacentElement('beforeend', post.root);
-        } else {
-          g.posts.get(g.posts.keys[newPostIndex - 1]).root.insertAdjacentElement('afterend', post.root);
-        }
+        Conf['Thread Quotes']
+          ? post.thread.nodes.root.insertAdjacentElement('beforeend', post.root)
+          : g.posts.get(g.posts.keys[newPostIndex - 1]).root.insertAdjacentElement('afterend', post.root);
         QuoteThreading.insert(post);
         inserted = true;
-        for (const quotelink of Get.allQuotelinksLinkingTo(post)) {
+        for (const quotelink of Get.allQuotelinksLinkingTo(post))
           quotelink.href = `#p${post.ID}`;
-        }
       }
       return [post, inserted];
     },
@@ -9568,9 +9045,7 @@ current-archive-text:"Archive"]
       }
       if (data == null) {
         $.addClass(this.root, 'warning');
-        this.root.textContent = archive?.name
-          ? `Error fetching Post No.${this.postID} from ${archive.name}.`
-          : `Error fetching Post No.${this.postID} from the archive.`;
+        this.root.textContent = `Error fetching Post No.${this.postID} from ${archive?.name ?? 'the archive'}.`;
         return;
       }
       if (data.error) {
@@ -9610,10 +9085,9 @@ current-archive-text:"Archive"]
           if (!Conf['Quote Previewing'])
               return;
           if (g.VIEW === 'archive') {
-              $.on(d, 'mouseover', function (e) {
-                  if ((e.target.nodeName === 'A') && $.hasClass(e.target, 'quotelink')) {
-                      return QuotePreview.mouseover.call(e.target, e);
-                  }
+              $.on(d, 'mouseover', e => {
+                  if ((e.target.nodeName === 'A') && $.hasClass(e.target, 'quotelink'))
+                      QuotePreview.mouseover.call(e.target, e);
               });
           }
           if (!['index', 'thread'].includes(g.VIEW))
@@ -9623,9 +9097,8 @@ current-archive-text:"Archive"]
           Callbacks.Post.push({ name: 'Quote Previewing', cb: this.node });
       },
       node() {
-          for (var link of this.nodes.quotelinks.concat([...this.nodes.backlinks], this.nodes.archivelinks)) {
+          for (var link of this.nodes.quotelinks.concat([...this.nodes.backlinks], this.nodes.archivelinks))
               $.on(link, 'mouseover', QuotePreview.mouseover);
-          }
       },
       mouseover(e) {
           if (($.hasClass(this, 'inlined') && !$.hasClass(doc, 'catalog-mode')) || !d.contains(this))
@@ -9646,9 +9119,8 @@ current-archive-text:"Archive"]
               const posts = [origin].concat(origin.clones);
               // Remove the clone that's in the qp from the array.
               posts.pop();
-              for (var post of posts) {
+              for (var post of posts)
                   $.addClass(post.nodes.post, 'qphl');
-              }
           }
       },
       mouseout() {
@@ -9662,9 +9134,8 @@ current-archive-text:"Archive"]
           post.rmClone(root.dataset.clone);
           if (!Conf['Quote Highlighting'])
               return;
-          for (post of [post].concat(post.clones)) {
+          for (post of [post].concat(post.clones))
               $.rmClass(post.nodes.post, 'qphl');
-          }
       }
   };
 
@@ -9721,9 +9192,14 @@ current-archive-text:"Archive"]
   <a href="./catalog">Catalog</a>
 </div>`;
 
+  const pageHref = (n) => n === 1 ? './' : String(n);
+  const msg = 'Refreshing index...';
+  const hint = ' (disable JSON Index if this takes too long)';
+  let lastNotified = 0;
   var Index = {
       showHiddenThreads: false,
       changed: {},
+      pageOf: (ID) => Math.floor(Index.threadPosition[ID] / Index.threadsNumPerPage) + 1,
       init() {
           let input, inputs, name;
           if (g.VIEW !== 'index')
@@ -9746,10 +9222,8 @@ current-archive-text:"Archive"]
           if (history.state?.mode)
               Conf['Index Mode'] = history.state?.mode;
           this.currentSort = history.state?.sort;
-          if (!this.currentSort) {
-              this.currentSort = typeof Conf['Index Sort'] === 'object'
-                  ? Conf['Index Sort'][g.BOARD.ID] || 'bump' : Conf['Index Sort'];
-          }
+          this.currentSort ?? (this.currentSort = typeof Conf['Index Sort'] === 'object'
+              ? Conf['Index Sort'][g.BOARD.ID] || 'bump' : Conf['Index Sort']);
           this.currentPage = this.getCurrentPage();
           this.processHash();
           $.addClass(doc, 'index-loading', `${Conf['Index Mode'].replace(/\ /g, '-')}-mode`);
@@ -9759,14 +9233,14 @@ current-archive-text:"Archive"]
           // Header refresh button
           this.button = $.el('a', {
               title: 'Refresh',
-              href: 'javascript:;',
+              href: 'javascript:;'
           });
           Icon.set(this.button, 'refresh', 'Refresh');
           $.on(this.button, 'click', () => Index.update());
           Header.addShortcut('index-refresh', this.button, 590);
           // Header "Index Navigation" submenu
           const entries = [];
-          this.inputs = (inputs = dict());
+          this.inputs = inputs = dict();
           for (name in Config.Index) {
               var arr = Config.Index[name];
               if (arr instanceof Array) {
@@ -9789,7 +9263,7 @@ current-archive-text:"Archive"]
               }
           };
           $.on(d, 'OpenSettings', () => $.on($.id('fourchanx-settings'), 'change', watchSettings));
-          const sortEntry = UI.checkbox('Per-Board Sort Type', 'Per-board sort type', (typeof Conf['Index Sort'] === 'object'));
+          const sortEntry = UI.checkbox('Per-Board Sort Type', 'Per-board sort type', typeof Conf['Index Sort'] === 'object');
           sortEntry.title = 'Set the sorting order of each board independently.';
           $.on(sortEntry.firstChild, 'change', this.cb.perBoardSort);
           entries.splice(3, 0, { el: sortEntry });
@@ -9824,22 +9298,21 @@ current-archive-text:"Archive"]
           $.on(this.selectSort, 'change', this.cb.sort);
           $.on(this.selectSize, 'change', $.cb.value);
           $.on(this.selectSize, 'change', this.cb.size);
-          for (var select of [this.selectMode, this.selectSize]) {
+          for (var select of [this.selectMode, this.selectSize])
               select.value = Conf[select.name];
-          }
           this.selectRev.checked = /-rev$/.test(Index.currentSort);
           this.selectSort.value = Index.currentSort.replace(/-rev$/, '');
           // Last Long Reply options
           this.lastLongOptions = $('#lastlong-options', this.navLinks);
           this.lastLongInputs = $$('input', this.lastLongOptions);
           this.lastLongThresholds = [0, 0];
-          this.lastLongOptions.hidden = (this.selectSort.value !== 'lastlong');
+          this.lastLongOptions.hidden = this.selectSort.value !== 'lastlong';
           for (let i = 0; i < this.lastLongInputs.length; i++) {
               input = this.lastLongInputs[i];
               $.on(input, 'change', this.cb.lastLongThresholds);
               var tRaw = Conf[`Last Long Reply Thresholds ${i}`];
-              input.value = (this.lastLongThresholds[i] =
-                  typeof tRaw === 'object' ? (tRaw[g.BOARD.ID] ?? 100) : tRaw);
+              input.value = this.lastLongThresholds[i] =
+                  typeof tRaw === 'object' ? tRaw[g.BOARD.ID] ?? 100 : tRaw;
           }
           // Thread container
           this.root = $.el('div', { className: 'board json-index' });
@@ -9858,7 +9331,7 @@ current-archive-text:"Archive"]
               if (g.SITE.Build.hat) {
                   g.BOARD.threads.forEach((thread) => {
                       if (thread.nodes.root)
-                          return $.prepend(thread.nodes.root, g.SITE.Build.hat.cloneNode(false));
+                          $.prepend(thread.nodes.root, g.SITE.Build.hat.cloneNode(false));
                   });
                   $.addClass(doc, 'hats-enabled');
                   $.addStyle(`.catalog-thread::after {background-image: url(${g.SITE.Build.hat.src});}`);
@@ -9867,28 +9340,15 @@ current-archive-text:"Archive"]
               $.replace(board, Index.root);
               if (Index.loaded)
                   $.event('PostsInserted', null, Index.root);
-              // Hacks:
-              // - When removing an element from the document during page load,
-              //   its ancestors will still be correctly created inside of it.
-              // - Creating loadable elements inside of an origin-less document
-              //   will not download them.
-              // - Combine the two and you get a download canceller!
-              //   Does not work on Firefox unfortunately. bugzil.la/939713
-              let el;
-              try {
-                  d.implementation.createDocument(null, null, null).appendChild(board);
-              }
-              catch (error) { }
-              for (el of $$('.navLinks')) {
+              for (const el of $$('.navLinks'))
                   $.rm(el);
-              }
               $.rm($.id('ctrl-top'));
               const topNavPos = $.id('delform').previousElementSibling;
               $.before(topNavPos, $.el('hr'));
               $.before(topNavPos, Index.navLinks);
               const timeEl = $('#index-last-refresh time', Index.navLinks);
               if (timeEl.dataset.utc)
-                  return RelativeDates.update(timeEl);
+                  RelativeDates.update(timeEl);
           });
           PageReady.ready(() => {
               let pagelist = $('.pagelist');
@@ -9908,17 +9368,13 @@ current-archive-text:"Archive"]
           const threadIDs = Index.threadsOnPage(pageNum);
           Index.buildStructure(threadIDs);
       },
-      endNotice: (function () {
-          let notify = false;
-          const reset = () => notify = false;
-          return () => {
-              if (notify)
-                  return;
-              notify = true;
-              new Notice('info', "Last page reached.", 2);
-              setTimeout(reset, 3 * SECOND);
-          };
-      })(),
+      endNotice() {
+          const now = Date.now();
+          if (now - lastNotified < 3 * SECOND)
+              return;
+          lastNotified = now;
+          new Notice('info', 'Last page reached.', 2);
+      },
       menu: {
           init() {
               if ((g.VIEW !== 'index') || !Conf.Menu || !Conf['Thread Hiding Link'] || !indexEnabledOn(g.BOARD))
@@ -9949,7 +9405,7 @@ current-archive-text:"Archive"]
       node() {
           if (this.isReply || this.isClone || !Index.threadPosition[this.ID])
               return;
-          this.thread.setPage(Math.floor(Index.threadPosition[this.ID] / Index.threadsNumPerPage) + 1);
+          this.thread.setPage(Index.pageOf(this.ID));
       },
       catalogNode() {
           $.on(this.nodes.root, 'click', e => {
@@ -9957,12 +9413,9 @@ current-archive-text:"Archive"]
                   return;
               e.preventDefault();
               getSelection().removeAllRanges();
-              if (Conf['MD5 Quick Filter in the Catalog'] && e.target.classList.contains('catalog-thumb')) {
-                  Filter.quickFilterMD5.call(this.thread.OP);
-              }
-              else {
-                  Index.toggleHide(this.thread);
-              }
+              Conf['MD5 Quick Filter in the Catalog'] && e.target.classList.contains('catalog-thumb')
+                  ? Filter.quickFilterMD5.call(this.thread.OP)
+                  : Index.toggleHide(this.thread);
           });
       },
       toggleHide(thread) {
@@ -9978,20 +9431,15 @@ current-archive-text:"Archive"]
           ThreadHiding.saveHiddenState(thread);
       },
       cycleSortType() {
-          const types = Index.selectSort.options.filter(option => !option.disabled);
-          let i;
-          for (i = 0; i < types.length; i++) {
-              var type = types[i];
-              if (type.selected)
-                  break;
-          }
+          const types = [...Index.selectSort.options].filter(o => !o.disabled);
+          const i = types.findIndex(o => o.selected);
           types[(i + 1) % types.length].selected = true;
           $.event('change', null, Index.selectSort);
       },
       cb: {
           initFinished() {
               Index.initFinishedFired = true;
-              return $.queueTask(() => Index.cb.postsInserted());
+              $.queueTask(() => Index.cb.postsInserted());
           },
           postsInserted() {
               if (!Index.initFinishedFired)
@@ -10000,11 +9448,11 @@ current-archive-text:"Archive"]
               g.posts.forEach((post) => {
                   if (!post.isFetchedQuote && !post.indexRefreshSeen && doc.contains(post.nodes.root)) {
                       post.indexRefreshSeen = true;
-                      return n++;
+                      n++;
                   }
               });
               if (n)
-                  return $.event('IndexRefresh');
+                  $.event('IndexRefresh');
           },
           toggleHiddenThreads() {
               $('#hidden-toggle a', Index.navLinks).textContent = (Index.showHiddenThreads = !Index.showHiddenThreads) ? 'Hide' : 'Show';
@@ -10016,7 +9464,8 @@ current-archive-text:"Archive"]
               Index.pageLoad(false);
           },
           sort() {
-              const value = Index.selectRev.checked ? Index.selectSort.value + "-rev" : Index.selectSort.value;
+              const value = Index.selectRev.checked
+                  ? Index.selectSort.value + "-rev" : Index.selectSort.value;
               Index.pushState({ sort: value });
               Index.pageLoad(false);
           },
@@ -10046,18 +9495,10 @@ current-archive-text:"Archive"]
               Index.pageLoad(false);
           },
           size(e) {
-              if (Conf['Index Mode'] !== 'catalog') {
-                  $.rmClass(Index.root, 'catalog-small');
-                  $.rmClass(Index.root, 'catalog-large');
-              }
-              else if (Conf['Index Size'] === 'small') {
-                  $.addClass(Index.root, 'catalog-small');
-                  $.rmClass(Index.root, 'catalog-large');
-              }
-              else {
-                  $.addClass(Index.root, 'catalog-large');
-                  $.rmClass(Index.root, 'catalog-small');
-              }
+              const catalog = Conf['Index Mode'] === 'catalog';
+              const small = catalog && Conf['Index Size'] === 'small';
+              Index.root.classList.toggle('catalog-small', small);
+              Index.root.classList.toggle('catalog-large', catalog && !small);
               if (e)
                   Index.buildIndex();
           },
@@ -10065,11 +9506,11 @@ current-archive-text:"Archive"]
           hover: () => doc.classList.toggle('catalog-hover-expand', Conf['Catalog Hover Expand']),
           hoverToggle(e) {
               if (Conf['Catalog Hover Toggle'] && $.hasClass(doc, 'catalog-mode') && !$.modifiedClick(e) && !$.x('ancestor-or-self::a', e.target)) {
-                  let thread;
                   const input = Index.inputs['Catalog Hover Expand'];
                   input.checked = !input.checked;
                   $.event('change', null, input);
-                  if (thread = Get.threadFromNode(e.target)) {
+                  let thread = Get.threadFromNode(e.target);
+                  if (thread) {
                       Index.cb.catalogReplies.call(thread);
                       Index.cb.hoverAdjust.call(thread.OP.nodes);
                   }
@@ -10085,18 +9526,16 @@ current-archive-text:"Archive"]
               else {
                   // page load or hash change
                   const nCommands = Index.processHash();
-                  if (Conf['Refreshed Navigation'] && nCommands) {
+                  if (Conf['Refreshed Navigation'] && nCommands)
                       Index.update();
-                  }
-                  else {
+                  else
                       Index.pageLoad();
-                  }
               }
           },
           pageNav(e) {
-              let a;
               if ($.modifiedClick(e))
                   return;
+              let a;
               switch (e.target.nodeName) {
                   case 'BUTTON':
                       e.target.blur();
@@ -10119,7 +9558,7 @@ current-archive-text:"Archive"]
           },
           catalogReplies() {
               if (Conf['Show Replies'] && $.hasClass(doc, 'catalog-hover-expand') && !this.catalogView.nodes.replies)
-                  return Index.buildCatalogReplies(this);
+                  Index.buildCatalogReplies(this);
           },
           hoverAdjust() {
               // Prevent hovered catalog threads from going offscreen.
@@ -10131,21 +9570,16 @@ current-archive-text:"Archive"]
                   const { style } = this.post;
                   style.left = `${x}px`;
                   style.right = `${-x}px`;
-                  $.one(this.root, 'mouseleave', () => style.left = (style.right = null));
+                  $.one(this.root, 'mouseleave', () => style.left = style.right = null);
               }
           }
       },
       // Scroll to navlinks, or top of board if navlinks are hidden.
-      scrollToIndex: () => Header.scrollToIfNeeded((Index.navLinks.getBoundingClientRect().height ? Index.navLinks : Index.root)),
+      scrollToIndex: () => Header.scrollToIfNeeded(Index.navLinks.getBoundingClientRect().height ? Index.navLinks : Index.root),
       getCurrentPage: () => +window.location.pathname.split(/\/+/)[2] || 1,
       userPageNav(page) {
           Index.pushState({ page });
-          if (Conf['Refreshed Navigation']) {
-              Index.update();
-          }
-          else {
-              Index.pageLoad();
-          }
+          Conf['Refreshed Navigation'] ? Index.update() : Index.pageLoad();
       },
       hashCommands: {
           mode: {
@@ -10203,13 +9637,11 @@ current-archive-text:"Archive"]
           let { search, hash, replace } = state;
           let pageBeforeSearch = history.state?.oldpage;
           if ((search != null) && (search !== Index.search)) {
-              state.page = search ? 1 : (pageBeforeSearch || 1);
-              if (!search) {
+              state.page = search ? 1 : pageBeforeSearch || 1;
+              if (!search)
                   pageBeforeSearch = undefined;
-              }
-              else if (!Index.search) {
+              else if (!Index.search)
                   pageBeforeSearch = Index.currentPage;
-              }
           }
           Index.setState(state);
           const pathname = Index.currentPage === 1 ? `/${g.BOARD}/` : `/${g.BOARD}/${Index.currentPage}`;
@@ -10247,11 +9679,11 @@ current-archive-text:"Archive"]
               Index.currentPage = page;
           }
           if (hash != null)
-              return Index.changed.hash = true;
+              Index.changed.hash = true;
       },
       savePerBoard(key, value) {
           typeof Conf[key] === 'object'
-              ? (Conf[key][g.BOARD.ID] = value) : (Conf[key] = value);
+              ? Conf[key][g.BOARD.ID] = value : Conf[key] = value;
           $.set(key, Conf[key]);
       },
       saveSort() { Index.savePerBoard('Index Sort', Index.currentSort); },
@@ -10283,9 +9715,8 @@ current-archive-text:"Archive"]
           Index.changed = {};
       },
       setupMode() {
-          for (var mode of ['paged', 'infinite', 'all pages', 'catalog']) {
+          for (var mode of ['paged', 'infinite', 'all pages', 'catalog'])
               $[mode === Conf['Index Mode'] ? 'addClass' : 'rmClass'](doc, `${mode.replace(/\ /g, '-')}-mode`);
-          }
           Index.selectMode.value = Conf['Index Mode'];
           Index.cb.size();
           Index.showHiddenThreads = false;
@@ -10294,7 +9725,7 @@ current-archive-text:"Archive"]
       setupSort() {
           Index.selectRev.checked = /-rev$/.test(Index.currentSort);
           Index.selectSort.value = Index.currentSort.replace(/-rev$/, '');
-          Index.lastLongOptions.hidden = (Index.selectSort.value !== 'lastlong');
+          Index.lastLongOptions.hidden = Index.selectSort.value !== 'lastlong';
       },
       getPagesNum: () => Index.search ? Math.ceil(Index.sortedThreadIDs.length / Index.threadsNumPerPage) : Index.pagesNum,
       getMaxPageNum: () => Math.max(1, Index.getPagesNum()),
@@ -10303,10 +9734,10 @@ current-archive-text:"Archive"]
           const maxPageNum = Index.getMaxPageNum();
           if (pagesRoot.childElementCount !== maxPageNum) {
               const nodes = [];
-              for (let i = 1, end = maxPageNum; i <= end; i++) {
+              for (let i = 1; i <= maxPageNum; i++) {
                   var a = $.el('a', {
                       textContent: i,
-                      href: i === 1 ? './' : i
+                      href: pageHref(i)
                   });
                   nodes.push($.tn('['), a, $.tn('] '));
               }
@@ -10323,10 +9754,10 @@ current-archive-text:"Archive"]
           const prev = pagesRoot.previousElementSibling.firstElementChild;
           const next = pagesRoot.nextElementSibling.firstElementChild;
           let href = Math.max(pageNum - 1, 1);
-          prev.href = href === 1 ? './' : href;
+          prev.href = pageHref(href);
           prev.firstElementChild.disabled = href === pageNum;
           href = Math.min(pageNum + 1, maxPageNum);
-          next.href = href === 1 ? './' : href;
+          next.href = pageHref(href);
           next.firstElementChild.disabled = href === pageNum;
           // <strong> current page
           if (strong = $('strong', pagesRoot)) {
@@ -10357,7 +9788,7 @@ current-archive-text:"Archive"]
               return;
           }
           Index.hideLabel.hidden = false;
-          return $('#hidden-count', Index.navLinks).textContent = hiddenCount === 1 ?
+          $('#hidden-count', Index.navLinks).textContent = hiddenCount === 1 ?
               '1 hidden thread' : `${hiddenCount} hidden threads`;
       },
       update(firstTime) {
@@ -10366,22 +9797,13 @@ current-archive-text:"Archive"]
               delete Index.req;
               oldReq.abort();
           }
-          if (Conf['Index Refresh Notifications']) {
-              // Optional notification for manual refreshes
-              if (!Index.notice)
-                  Index.notice = new Notice('info', 'Refreshing index...');
-              if (!Index.nTimeout) {
-                  Index.nTimeout = setTimeout(() => {
-                      if (Index.notice)
-                          Index.notice.el.lastElementChild.textContent += ' (disable JSON Index if this takes too long)';
-                  }, 3 * SECOND);
-              }
-          }
-          else {
-              // Also display notice if Index Refresh is taking too long
-              if (!Index.nTimeout)
-                  Index.nTimeout = setTimeout(() => Index.notice || (Index.notice = new Notice('info', 'Refreshing index... (disable JSON Index if this takes too long)')), 3 * SECOND);
-          }
+          // Optional immediate notification for manual refreshes
+          if (Conf['Index Refresh Notifications'])
+              Index.notice || (Index.notice = new Notice('info', msg));
+          // Either way, warn if the refresh is taking too long
+          Index.nTimeout || (Index.nTimeout = setTimeout(() => {
+              Index.notice ? Index.notice.appendMessage(hint) : Index.notice = new Notice('info', msg + hint);
+          }, 3 * SECOND));
           // Hard refresh in case of incomplete page load.
           if (!firstTime && (d.readyState !== 'loading') && !$('.board + *')) {
               location.reload();
@@ -10401,47 +9823,22 @@ current-archive-text:"Archive"]
           delete Index.req;
           delete Index.notice;
           if (![200, 304].includes(this.status)) {
-              let err = `Index refresh failed. ${this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'}`;
-              if (notice) {
-                  notice.setType('warning');
-                  notice.el.lastElementChild.textContent = err;
-                  setTimeout(notice.close, SECOND);
-              }
-              else {
-                  new Notice('warning', err, 1);
-              }
+              Notice.finish(notice, 'warning', `Index refresh failed. ${this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'}`);
               return;
           }
           try {
-              if (this.status === 200) {
+              if (this.status === 200)
                   Index.parse(this.response);
-              }
-              else if (this.status === 304) {
+              else if (this.status === 304)
                   Index.pageLoad();
-              }
           }
           catch (error) {
               c.error(`Index failure: ${error.message}`, error.stack);
-              if (notice) {
-                  notice.setType('error');
-                  notice.el.lastElementChild.textContent = 'Index refresh failed.';
-                  setTimeout(notice.close, SECOND);
-              }
-              else {
-                  new Notice('error', 'Index refresh failed.', 1);
-              }
+              Notice.finish(notice, 'error', 'Index refresh failed.');
               return;
           }
-          if (notice) {
-              if (Conf['Index Refresh Notifications']) {
-                  notice.setType('success');
-                  notice.el.lastElementChild.textContent = 'Index refreshed!';
-                  setTimeout(notice.close, SECOND);
-              }
-              else {
-                  notice.close();
-              }
-          }
+          Conf['Index Refresh Notifications']
+              ? notice.update('success', 'Index refreshed!') : notice?.close();
           const timeEl = $('#index-last-refresh time', Index.navLinks);
           timeEl.dataset.utc = Date.parse(this.getResponseHeader('Last-Modified'));
           RelativeDates.update(timeEl);
@@ -10455,7 +9852,7 @@ current-archive-text:"Archive"]
       parseThreadList(pages) {
           Index.pagesNum = pages.length;
           Index.threadsNumPerPage = pages[0]?.threads.length || 1;
-          Index.liveThreadData = pages.reduce(((arr, next) => arr.concat(next.threads)), []);
+          Index.liveThreadData = pages.reduce((arr, next) => arr.concat(next.threads), []);
           Index.liveThreadIDs = Index.liveThreadData.map(data => data.no);
           Index.liveThreadDict = dict();
           Index.threadPosition = dict();
@@ -10466,32 +9863,27 @@ current-archive-text:"Archive"]
               var data = Index.liveThreadData[i];
               Index.liveThreadDict[data.no] = data;
               Index.threadPosition[data.no] = i;
-              Index.parsedThreads[data.no] = (obj = g.SITE.Build.parseJSON(data, g.BOARD));
+              Index.parsedThreads[data.no] = obj = g.SITE.Build.parseJSON(data, g.BOARD);
               results = Filter.test(obj);
               obj.isOnTop = results.top;
               obj.isHidden = results.hide || ThreadHiding.isHidden(obj.boardID, obj.threadID);
               if (data.last_replies) {
-                  for (var reply of data.last_replies) {
+                  for (var reply of data.last_replies)
                       Index.replyData[`${g.BOARD}.${reply.no}`] = reply;
-                  }
               }
           }
           if (Index.liveThreadData[0])
               g.SITE.Build.spoilerRange[g.BOARD.ID] = Index.liveThreadData[0].custom_spoiler;
           g.BOARD.threads.forEach((thread) => {
               if (!Index.liveThreadIDs.includes(thread.ID))
-                  return thread.collect();
+                  thread.collect();
           });
-          $.event('IndexUpdate', { threads: ((Index.liveThreadIDs.map((ID) => `${g.BOARD}.${ID}`))) });
+          $.event('IndexUpdate', { threads: Index.liveThreadIDs.map(ID => `${g.BOARD}.${ID}`) });
       },
       isHidden(threadID) {
-          let thread = g.BOARD.threads.get(threadID);
-          if (thread && thread.OP && !thread.OP.isFetchedQuote) {
-              return thread.isHidden;
-          }
-          else {
-              return Index.parsedThreads[threadID].isHidden;
-          }
+          const thread = g.BOARD.threads.get(threadID);
+          return thread && thread.OP && !thread.OP.isFetchedQuote
+              ? thread.isHidden : Index.parsedThreads[threadID].isHidden;
       },
       isHiddenReply: (threadID, replyData) => PostHiding.isHidden(g.BOARD.ID, threadID, replyData.no) || Filter.isHidden(g.SITE.Build.parseJSON(replyData, g.BOARD)),
       buildThreads(threadIDs, isCatalog, withReplies) {
@@ -10502,7 +9894,6 @@ current-archive-text:"Archive"]
           for (var ID of threadIDs) {
               var opRoot, thread;
               try {
-                  var OP;
                   var threadData = Index.liveThreadDict[ID];
                   if (thread = g.BOARD.threads.get(ID)) {
                       var isStale = (thread.json !== threadData) && (JSON.stringify(thread.json) !== JSON.stringify(threadData));
@@ -10527,9 +9918,10 @@ current-archive-text:"Archive"]
                       thread.lastPost = lastPost;
                   thread.json = threadData;
                   threads.push(thread);
-                  if ((OP = thread.OP) && !OP.isFetchedQuote) {
+                  var OP = thread.OP;
+                  if (OP && !OP.isFetchedQuote) {
                       OP.setCatalogOP(isCatalog);
-                      thread.setPage(Math.floor(Index.threadPosition[ID] / Index.threadsNumPerPage) + 1);
+                      thread.setPage(Index.pageOf(ID));
                   }
                   else {
                       var obj = Index.parsedThreads[ID];
@@ -10543,10 +9935,9 @@ current-archive-text:"Archive"]
               }
               catch (err) {
                   // Skip posts that we failed to parse.
-                  if (!errors)
-                      errors = [];
+                  errors ?? (errors = []);
                   errors.push({
-                      message: `Parsing of Thread No.${thread} failed. Thread will be skipped.`,
+                      message: `Parsing of Thread No.${ID} failed. Thread will be skipped.`,
                       error: err,
                       html: opRoot?.outerHTML
                   });
@@ -10559,7 +9950,7 @@ current-archive-text:"Archive"]
           Main.callbackNodes('Thread', newThreads);
           Main.callbackNodes('Post', newPosts);
           Index.updateHideLabel();
-          $.event('IndexRefreshInternal', { threadIDs: (threads.map((t) => t.fullID)), isCatalog });
+          $.event('IndexRefreshInternal', { threadIDs: threads.map((t) => t.fullID), isCatalog });
           return threads;
       },
       buildReplies(threads) {
@@ -10601,7 +9992,7 @@ current-archive-text:"Archive"]
           for (var thread of threads) {
               if (!thread.catalogView) {
                   var { ID } = thread;
-                  var page = Math.floor(Index.threadPosition[ID] / Index.threadsNumPerPage) + 1;
+                  var page = Index.pageOf(thread.ID);
                   var root = g.SITE.Build.catalogThread(thread, Index.liveThreadDict[ID], page);
                   catalogThreads.push(new CatalogThread(root, thread));
               }
@@ -10622,10 +10013,10 @@ current-archive-text:"Archive"]
           }
       },
       buildCatalogReplies(thread) {
-          const { nodes } = thread.catalogView;
           let lastReplies = Index.liveThreadDict[thread.ID].last_replies;
           if (!lastReplies)
               return;
+          const { nodes } = thread.catalogView;
           const replies = [];
           for (var data of lastReplies) {
               if (Index.isHiddenReply(thread.ID, data))
@@ -10643,8 +10034,9 @@ current-archive-text:"Archive"]
           const { liveThreadIDs, liveThreadData } = Index;
           if (!liveThreadData)
               return;
-          const tmp_time = new Date().getTime() / 1000;
+          const now = new Date().getTime() / 1000;
           const sortType = Index.currentSort.replace(/-rev$/, '');
+          const byData = (cmp) => [...liveThreadData].sort(cmp).map(p => p.no);
           Index.sortedThreadIDs = (() => {
               switch (sortType) {
                   case 'lastreply':
@@ -10664,22 +10056,16 @@ current-archive-text:"Archive"]
                               if (len >= Index.lastLongThresholds[+!!r.ext])
                                   return r;
                           }
-                          if (thread.omitted_posts && thread.last_replies?.length) {
-                              return thread.last_replies[0];
-                          }
-                          else {
-                              return thread;
-                          }
+                          return thread.omitted_posts && thread.last_replies?.length ? thread.last_replies[0] : thread;
                       };
                       var lastlongD = dict();
-                      for (var thread of liveThreadData) {
+                      for (var thread of liveThreadData)
                           lastlongD[thread.no] = lastlong(thread).no;
-                      }
-                      return [...liveThreadData].sort((a, b) => lastlongD[b.no] - lastlongD[a.no]).map(post => post.no);
+                      return byData((a, b) => lastlongD[b.no] - lastlongD[a.no]);
                   case 'birth': return [...liveThreadIDs].sort((a, b) => b - a);
-                  case 'replycount': return [...liveThreadData].sort((a, b) => b.replies - a.replies).map(post => post.no);
-                  case 'filecount': return [...liveThreadData].sort((a, b) => b.images - a.images).map(post => post.no);
-                  case 'activity': return [...liveThreadData].sort((a, b) => ((tmp_time - a.time) / (a.replies + 1)) - ((tmp_time - b.time) / (b.replies + 1))).map(post => post.no);
+                  case 'replycount': return byData((a, b) => b.replies - a.replies);
+                  case 'filecount': return byData((a, b) => b.images - a.images);
+                  case 'activity': return byData((a, b) => (now - a.time) / (a.replies + 1) - (now - b.time) / (b.replies + 1));
                   case 'bump':
                   default: return liveThreadIDs;
               }
@@ -10700,15 +10086,14 @@ current-archive-text:"Archive"]
       sortOnTop(match) {
           const topThreads = [];
           const bottomThreads = [];
-          for (var ID of Index.sortedThreadIDs) {
+          for (var ID of Index.sortedThreadIDs)
               (match(Index.parsedThreads[ID]) ? topThreads : bottomThreads).push(ID);
-          }
           Index.sortedThreadIDs = topThreads.concat(bottomThreads);
       },
       buildIndex() {
-          let threadIDs;
           if (!Index.liveThreadData)
               return;
+          let threadIDs;
           switch (Conf['Index Mode']) {
               case 'all pages':
                   threadIDs = Index.sortedThreadIDs;
@@ -10724,12 +10109,8 @@ current-archive-text:"Archive"]
           $.rmAll(Header.hover);
           if (Index.loaded && Index.root.parentNode)
               $.event('PostsRemoved', null, Index.root);
-          if (Conf['Index Mode'] === 'catalog') {
-              Index.buildCatalog(threadIDs);
-          }
-          else {
-              Index.buildStructure(threadIDs);
-          }
+          Conf['Index Mode'] === 'catalog' ?
+              Index.buildCatalog(threadIDs) : Index.buildStructure(threadIDs);
       },
       threadsOnPage(pageNum) {
           const nodesPerPage = Index.threadsNumPerPage;
@@ -10739,9 +10120,8 @@ current-archive-text:"Archive"]
       buildStructure(threadIDs) {
           const threads = Index.buildThreads(threadIDs, false, Conf['Show Replies']);
           const nodes = [];
-          for (var thread of threads) {
+          for (var thread of threads)
               nodes.push(thread.nodes.root, $.el('hr'));
-          }
           $.add(Index.root, nodes);
           if (Index.root.parentNode)
               $.event('PostsInserted', null, Index.root);
@@ -10758,12 +10138,12 @@ current-archive-text:"Archive"]
               node0 = Index.buildCatalogPart(threadIDs.slice(i, j))[0];
               i = j;
               if (i < n) {
-                  return $.queueTask(fn);
+                  $.queueTask(fn);
               }
               else {
                   if (Index.root.parentNode)
                       $.event('PostsInserted', null, Index.root);
-                  return Index.loaded = true;
+                  Index.loaded = true;
               }
           };
           fn();
@@ -10790,13 +10170,10 @@ current-archive-text:"Archive"]
       },
       setupSearch() {
           Index.searchInput.value = Index.search;
-          if (Index.search) {
-              Index.searchInput.dataset.searching = 1;
-          }
-          else {
+          Index.search
+              ? Index.searchInput.dataset.searching = 1
               // XXX https://bugzilla.mozilla.org/show_bug.cgi?id=1021289
-              Index.searchInput.removeAttribute('data-searching');
-          }
+              : Index.searchInput.removeAttribute('data-searching');
       },
       onSearchInput() {
           const search = Index.searchInput.value.trim();
@@ -10843,84 +10220,135 @@ current-archive-text:"Archive"]
       }
   };
 
+  let catalogHidden, menuThread;
+  function catalogSet(board) {
+      if (!$.hasStorage || (g.SITE.software !== 'yotsuba'))
+          return;
+      const hiddenThreads = ThreadHiding.db.get({
+          boardID: board.ID,
+          defaultValue: dict()
+      });
+      for (var threadID in hiddenThreads)
+          hiddenThreads[threadID] = true;
+      return localStorage.setItem(`4chan-hide-t-${board}`, JSON.stringify(hiddenThreads));
+  }
+  const readCatalog = () => JSON.parse(localStorage.getItem(`4chan-hide-t-${g.BOARD}`)) || {};
+  function catalogWatch() {
+      if (!$.hasStorage || (g.SITE.software !== 'yotsuba'))
+          return;
+      catalogHidden = readCatalog();
+      return PageReady.ready(() => // 4chan's catalog sets the style to "display: none;" when hiding or unhiding a thread.
+       new MutationObserver(catalogSave).observe($.id('threads'), {
+          attributes: true,
+          subtree: true,
+          attributeFilter: ['style']
+      }));
+  }
+  function catalogSave() {
+      let threadID;
+      const current = readCatalog();
+      for (threadID in current) {
+          if (!$.hasOwn(catalogHidden, threadID)) {
+              ThreadHiding.db.set({
+                  boardID: g.BOARD.ID,
+                  threadID,
+                  val: { makeStub: Conf.Stubs }
+              });
+          }
+      }
+      for (threadID in catalogHidden) {
+          if (!$.hasOwn(current, threadID)) {
+              ThreadHiding.db.delete({
+                  boardID: g.BOARD.ID,
+                  threadID
+              });
+          }
+      }
+      return catalogHidden = current;
+  }
+  function onIndexRefresh() {
+      return g.BOARD.threads.forEach((thread) => {
+          const { root } = thread.nodes;
+          if (thread.isHidden && thread.stub && !root.contains(thread.stub))
+              addStub(thread, root);
+      });
+  }
+  function menuHide() {
+      if (menuThread.isHighlighted && Conf['Always Show Highlighted Threads'])
+          return;
+      const makeStub = $('input', this.parentNode).checked;
+      ThreadHiding.hide(menuThread, makeStub, 'Hidden manually');
+      ThreadHiding.saveHiddenState(menuThread, makeStub);
+      $.event('CloseMenu');
+  }
+  function menuShow() {
+      ThreadHiding.show(menuThread);
+      ThreadHiding.saveHiddenState(menuThread);
+      $.event('CloseMenu');
+  }
+  function menuHideStub() {
+      ThreadHiding.show(menuThread);
+      ThreadHiding.hide(menuThread, false);
+      ThreadHiding.saveHiddenState(menuThread, false);
+      $.event('CloseMenu');
+  }
+  function makeButton(thread, type) {
+      const a = makeToggleButton(type, 'thread', ThreadHiding.toggle);
+      a.dataset.fullID = thread.fullID;
+      return a;
+  }
+  function addStub(thread, root, reason) {
+      let summary, threadDivider;
+      let numReplies = $$(g.SITE.selectors.replyOriginal, root).length;
+      if (summary = $(g.SITE.selectors.summary, root))
+          numReplies += +summary.textContent.match(/\d+/);
+      const a = makeButton(thread, 'show');
+      const { nameBlock, subject } = thread.OP.info;
+      if (subject)
+          $.add(a, $.el('span', {
+              className: 'stub-subject',
+              textContent: subject
+          }));
+      $.add(a, $.el('span', {
+          className: 'stub-name',
+          textContent: nameBlock
+      }));
+      $.add(a, $.el('span', {
+          className: 'stub-replies',
+          textContent: `(${numReplies} repl${numReplies === 1 ? 'y' : 'ies'})`
+      }));
+      thread.stub = $.el('div', { className: 'stub' });
+      addReasons(thread.stub, a, thread.OP.filterResults?.reasons, reason);
+      $.add(thread.stub, Conf.Menu ? [a, Menu.makeButton(thread.OP)] : a);
+      $.prepend(root, thread.stub);
+      // Prevent hiding of thread divider on sites that put it inside the thread
+      if (threadDivider = $(g.SITE.selectors.threadDivider, root)) {
+          $.addClass(threadDivider, 'threadDivider');
+      }
+  }
   var ThreadHiding = {
       init() {
           if (!['index', 'catalog'].includes(g.VIEW) || (!Conf['Thread Hiding Buttons'] && !(Conf.Menu && Conf['Thread Hiding Link']) && !Conf['JSON Index']))
               return;
           this.db = new DataBoard('hiddenThreads');
           if (g.VIEW === 'catalog')
-              return this.catalogWatch();
-          this.catalogSet(g.BOARD);
-          $.on(d, 'IndexRefreshInternal', this.onIndexRefresh);
+              return catalogWatch();
+          catalogSet(g.BOARD);
+          $.on(d, 'IndexRefreshInternal', onIndexRefresh);
           if (Conf['Thread Hiding Buttons'])
               $.addClass(doc, 'thread-hide');
-          Callbacks.Post.push({
-              name: 'Thread Hiding',
-              cb: this.node
-          });
+          Callbacks.Post.push({ name: 'Thread Hiding', cb: this.node });
       },
-      catalogSet(board) {
-          if (!$.hasStorage || (g.SITE.software !== 'yotsuba'))
-              return;
-          const hiddenThreads = ThreadHiding.db.get({
-              boardID: board.ID,
-              defaultValue: dict()
-          });
-          for (var threadID in hiddenThreads) {
-              hiddenThreads[threadID] = true;
-          }
-          return localStorage.setItem(`4chan-hide-t-${board}`, JSON.stringify(hiddenThreads));
-      },
-      catalogWatch() {
-          if (!$.hasStorage || (g.SITE.software !== 'yotsuba'))
-              return;
-          this.hiddenThreads = JSON.parse(localStorage.getItem(`4chan-hide-t-${g.BOARD}`)) || {};
-          return PageReady.ready(() => // 4chan's catalog sets the style to "display: none;" when hiding or unhiding a thread.
-           new MutationObserver(ThreadHiding.catalogSave).observe($.id('threads'), {
-              attributes: true,
-              subtree: true,
-              attributeFilter: ['style']
-          }));
-      },
-      catalogSave() {
-          let threadID;
-          const hiddenThreads2 = JSON.parse(localStorage.getItem(`4chan-hide-t-${g.BOARD}`)) || {};
-          for (threadID in hiddenThreads2) {
-              if (!$.hasOwn(ThreadHiding.hiddenThreads, threadID)) {
-                  ThreadHiding.db.set({
-                      boardID: g.BOARD.ID,
-                      threadID,
-                      val: { makeStub: Conf.Stubs }
-                  });
-              }
-          }
-          for (threadID in ThreadHiding.hiddenThreads) {
-              if (!$.hasOwn(hiddenThreads2, threadID)) {
-                  ThreadHiding.db.delete({
-                      boardID: g.BOARD.ID,
-                      threadID
-                  });
-              }
-          }
-          return ThreadHiding.hiddenThreads = hiddenThreads2;
-      },
-      isHidden: (boardID, threadID) => !!(ThreadHiding.db && ThreadHiding.db.get({ boardID, threadID })),
       node() {
           if (this.isReply || this.isClone || this.isFetchedQuote)
               return;
           if (Conf['Thread Hiding Buttons'])
-              $.prepend(this.nodes.root, ThreadHiding.makeButton(this.thread, 'hide'));
+              $.prepend(this.nodes.root, makeButton(this.thread, 'hide'));
           let data = ThreadHiding.db.get({ boardID: this.board.ID, threadID: this.ID });
           if (data)
               ThreadHiding.hide(this.thread, data.makeStub, 'Hidden manually');
       },
-      onIndexRefresh() {
-          return g.BOARD.threads.forEach((thread) => {
-              const { root } = thread.nodes;
-              if (thread.isHidden && thread.stub && !root.contains(thread.stub))
-                  ThreadHiding.makeStub(thread, root);
-          });
-      },
+      isHidden: (boardID, threadID) => !!(ThreadHiding.db && ThreadHiding.db.get({ boardID, threadID })),
       menu: {
           init() {
               if ((g.VIEW !== 'index') || !Conf.Menu || !Conf['Thread Hiding Link'])
@@ -10933,12 +10361,12 @@ current-archive-text:"Archive"]
                   textContent: 'Apply',
                   href: 'javascript:;'
               });
-              $.on(apply, 'click', ThreadHiding.menu.hide);
+              $.on(apply, 'click', menuHide);
               const makeStub = UI.checkbox('Stubs', 'Make stub');
               Menu.menu.addEntry({ el: div, order: 20, open({ thread, isReply }) {
                       if (isReply || thread.isHidden || (Conf['JSON Index'] && (Conf['Index Mode'] === 'catalog')))
                           return false;
-                      ThreadHiding.menu.thread = thread;
+                      menuThread = thread;
                       return true;
                   },
                   subEntries: [{ el: apply }, { el: makeStub }] });
@@ -10947,11 +10375,11 @@ current-archive-text:"Archive"]
                   textContent: 'Show',
                   href: 'javascript:;'
               });
-              $.on(div, 'click', ThreadHiding.menu.show);
+              $.on(div, 'click', menuShow);
               Menu.menu.addEntry({ el: div, order: 20, open({ thread, isReply }) {
                       if (isReply || !thread.isHidden || (Conf['JSON Index'] && (Conf['Index Mode'] === 'catalog')))
                           return false;
-                      ThreadHiding.menu.thread = thread;
+                      menuThread = thread;
                       return true;
                   }
               });
@@ -10959,118 +10387,34 @@ current-archive-text:"Archive"]
                   textContent: 'Hide stub',
                   href: 'javascript:;'
               });
-              $.on(hideStubLink, 'click', ThreadHiding.menu.hideStub);
+              $.on(hideStubLink, 'click', menuHideStub);
               Menu.menu.addEntry({ el: hideStubLink, order: 15, open({ thread, isReply }) {
                       if (isReply || !thread.isHidden || (Conf['JSON Index'] && (Conf['Index Mode'] === 'catalog')))
                           return false;
-                      return ThreadHiding.menu.thread = thread;
+                      return menuThread = thread;
                   }
               });
-          },
-          hide() {
-              const { thread } = ThreadHiding.menu;
-              if (thread.isHighlighted && Conf['Always Show Highlighted Threads'])
-                  return;
-              const makeStub = $('input', this.parentNode).checked;
-              ThreadHiding.hide(thread, makeStub, 'Hidden manually');
-              ThreadHiding.saveHiddenState(thread, makeStub);
-              $.event('CloseMenu');
-          },
-          show() {
-              const { thread } = ThreadHiding.menu;
-              ThreadHiding.show(thread);
-              ThreadHiding.saveHiddenState(thread);
-              $.event('CloseMenu');
-          },
-          hideStub() {
-              const { thread } = ThreadHiding.menu;
-              ThreadHiding.show(thread);
-              ThreadHiding.hide(thread, false);
-              ThreadHiding.saveHiddenState(thread, false);
-              $.event('CloseMenu');
-          }
-      },
-      makeButton(thread, type) {
-          const span = $.el('span', { className: 'stub-icon', });
-          const a = $.el('a', {
-              className: `${type}-post-button ${type}-thread-button`,
-              href: 'javascript:;'
-          });
-          Icon.set(span, type === 'hide' ? 'squareMinus' : 'squarePlus');
-          $.add(a, span);
-          a.dataset.fullID = thread.fullID;
-          $.on(a, 'click', ThreadHiding.toggle);
-          return a;
-      },
-      makeStub(thread, root, reason) {
-          let summary, threadDivider;
-          let numReplies = $$(g.SITE.selectors.replyOriginal, root).length;
-          if (summary = $(g.SITE.selectors.summary, root))
-              numReplies += +summary.textContent.match(/\d+/);
-          const a = ThreadHiding.makeButton(thread, 'show');
-          const { nameBlock, subject } = thread.OP.info;
-          if (subject) {
-              $.add(a, $.el('span', {
-                  className: 'stub-subject',
-                  textContent: subject
-              }));
-          }
-          $.add(a, $.el('span', {
-              className: 'stub-name',
-              textContent: nameBlock
-          }));
-          $.add(a, $.el('span', {
-              className: 'stub-replies',
-              textContent: `(${numReplies} repl${numReplies === 1 ? 'y' : 'ies'})`
-          }));
-          let reasons = thread.OP.filterResults?.reasons || [];
-          if (reason)
-              reasons = [...reasons, reason];
-          if (Conf['Filter Reason'] && reasons.length) {
-              const reasonsSpan = $.el('span', { className: 'stub-reasons' });
-              $.add(reasonsSpan, reasons.map(re => $.el('span', { className: 'stub-reason', textContent: re })));
-              a.appendChild(reasonsSpan);
-          }
-          thread.stub = $.el('div', { className: 'stub' });
-          if (Conf.Menu) {
-              $.add(thread.stub, [a, Menu.makeButton(thread.OP)]);
-          }
-          else {
-              $.add(thread.stub, a);
-          }
-          if (!Conf['Filter Reason'] && reasons)
-              thread.stub.title = reasons.join(' & ');
-          $.prepend(root, thread.stub);
-          // Prevent hiding of thread divider on sites that put it inside the thread
-          if (threadDivider = $(g.SITE.selectors.threadDivider, root)) {
-              $.addClass(threadDivider, 'threadDivider');
           }
       },
       saveHiddenState(thread, makeStub) {
-          if (thread.isHidden) {
-              ThreadHiding.db.set({
+          thread.isHidden
+              ? ThreadHiding.db.set({
                   boardID: thread.board.ID,
                   threadID: thread.ID,
                   val: { makeStub }
-              });
-          }
-          else {
-              ThreadHiding.db.delete({
+              })
+              : ThreadHiding.db.delete({
                   boardID: thread.board.ID,
                   threadID: thread.ID
               });
-          }
-          ThreadHiding.catalogSet(thread.board);
+          catalogSet(thread.board);
       },
       toggle(thread) {
           if (!(thread instanceof Thread))
               thread = g.threads.get(this.dataset.fullID);
-          if (thread.isHidden) {
-              ThreadHiding.show(thread);
-          }
-          else {
-              ThreadHiding.hide(thread, undefined, 'Hidden manually');
-          }
+          thread.isHidden
+              ? ThreadHiding.show(thread)
+              : ThreadHiding.hide(thread, undefined, 'Hidden manually');
           ThreadHiding.saveHiddenState(thread);
       },
       hide(thread, makeStub = Conf.Stubs, reason) {
@@ -11085,7 +10429,7 @@ current-archive-text:"Archive"]
           }
           if (!makeStub)
               return threadRoot.hidden = true;
-          ThreadHiding.makeStub(thread, threadRoot, reason);
+          addStub(thread, threadRoot, reason);
       },
       show(thread) {
           if (thread.stub) {
@@ -11093,7 +10437,7 @@ current-archive-text:"Archive"]
               delete thread.stub;
           }
           const threadRoot = thread.nodes.root;
-          threadRoot.hidden = (thread.isHidden = false);
+          threadRoot.hidden = thread.isHidden = false;
           Index.updateHideLabel();
           if (thread.catalogView && Conf['Index Mode'] === 'catalog') {
               const { root } = thread.catalogView.nodes;
@@ -11128,13 +10472,11 @@ current-archive-text:"Archive"]
     */
     filters: new Map(),
     init() {
-      if (!['index', 'thread', 'catalog'].includes(g.VIEW) || !Conf.Filter)
+      if (!['index', 'thread', 'catalog'].includes(g.VIEW) || !Conf.Filter ||
+        (g.VIEW === 'catalog' && !Conf['Filter in Native Catalog']))
         return;
-      if ((g.VIEW === 'catalog') && !Conf['Filter in Native Catalog'])
-        return;
-      if (!Conf['Filtered Backlinks']) {
+      if (!Conf['Filtered Backlinks'])
         $.addClass(doc, 'hide-backlinks');
-      }
       for (var key in Config.filter) {
         for (var line of Conf[key].split('\n')) {
           let hl;
@@ -11216,9 +10558,8 @@ current-archive-text:"Archive"]
           if (key === 'general') {
             const types = options.match(/(?:^|;)\s*type:([^;]*)/)?.[1].split(',')
               || ['subject', 'name', 'filename', 'comment'];
-            for (var type of types) {
+            for (var type of types)
               this.filters.get(type)?.push(filterObj) ?? this.filters.set(type, [filterObj]);
-            }
           } else {
             this.filters.get(key)?.push(filterObj) ?? this.filters.set(key, [filterObj]);
           }
@@ -11232,19 +10573,16 @@ current-archive-text:"Archive"]
         if (!filtersForType)
           continue;
         const map = new Map();
-        for (const filter of filtersForType) {
+        for (const filter of filtersForType)
           map.get(filter.regexp)?.push(filter) ?? map.set(filter.regexp, [filter]);
-        }
         this.filters.set(type, map);
       }
-      if (g.VIEW === 'catalog') {
-        Filter.catalog();
-      } else {
-        Callbacks.Post.push({
+      g.VIEW === 'catalog'
+        ? Filter.catalog()
+        : Callbacks.Post.push({
           name: 'Filter',
           cb: this.node
         });
-      }
     },
     test(post, hideable = true) {
       if (post.filterResults)
@@ -11257,9 +10595,8 @@ current-archive-text:"Archive"]
       let poster = false;
       let replies = false;
       let reasons;
-      if (QuoteYou.isYou(post)) {
+      if (QuoteYou.isYou(post))
         hideable = false;
-      }
       let mask = (post.isReply ? 2 : 1);
       mask = (mask | (post.file ? 4 : 8));
       const board = `${post.siteID}/${post.boardID}`;
@@ -11335,25 +10672,21 @@ current-archive-text:"Archive"]
           reason,
         };
         const map = Filter.filters.get('uniqueID');
-        if (map) {
-          map.get(uniqueID)?.push(newFilter) ?? map.set(uniqueID, [newFilter]);
-        } else {
-          Filter.filters.set('uniqueID', (new Map()).set(uniqueID, [newFilter]));
-        }
+        map
+          ? map.get(uniqueID)?.push(newFilter) ?? map.set(uniqueID, [newFilter])
+          : Filter.filters.set('uniqueID', (new Map()).set(uniqueID, [newFilter]));
       }
       if (hide) {
         if (this.isReply) {
           PostHiding.hide(this, stub);
-          if (replies) {
+          if (replies)
             Recursive.applyAndAdd(PostHiding.hide, this, stub, undefined, `Hidden recursively from ${this.ID}`);
-          }
           if (poster && this.info.uniqueID) {
             g.posts.forEach((p) => {
               if (p.info.uniqueID === this.info.uniqueID && p !== this) {
                 PostHiding.hide(p, stub, replies, reason);
-                if (replies) {
+                if (replies)
                   Recursive.applyAndAdd(PostHiding.hide, p, stub, undefined, `Hidden recursively from ${p.ID}`);
-                }
               }
             });
           }
@@ -11380,9 +10713,8 @@ current-archive-text:"Archive"]
           }
         }
       }
-      if (noti && Unread.posts && (this.ID > Unread.lastReadPost) && !QuoteYou.isYou(this)) {
+      if (noti && Unread.posts && (this.ID > Unread.lastReadPost) && !QuoteYou.isYou(this))
         Unread.openNotification(this, ' triggered a notification filter');
-      }
       if (this.file?.thumbLink) {
         $.on(this.file.thumbLink, 'click', (e) => {
           if (!e.shiftKey || !Conf['MD5 Quick Filter in Threads'])
@@ -11410,14 +10742,12 @@ current-archive-text:"Archive"]
         return;
       }
       for (var page of this.response) {
-        for (var item of page.threads) {
+        for (var item of page.threads)
           Filter.catalogData[item.no] = item;
-        }
       }
       g.BOARD.threads.forEach((thread) => {
-        if (thread.catalogViewNative) {
-          return Filter.catalogNode.call(thread.catalogViewNative);
-        }
+        if (thread.catalogViewNative)
+          Filter.catalogNode.call(thread.catalogViewNative);
       });
     },
     catalogNode() {
@@ -11448,9 +10778,8 @@ current-archive-text:"Archive"]
       email: (post) => [post.info.email],
       subject: (post) => [post.info.subject || (post.isReply ? undefined : '')],
       comment: (post) => {
-        if (post.info.comment == null) {
+        if (post.info.comment == null)
           post.info.comment = g.sites[post.siteID]?.Build?.parseComment?.(post.info.commentHTML.innerHTML);
-        }
         return [post.info.comment];
       },
       flag: (post) => post.info.flag === undefined ? [] : [post.info.flag],
@@ -11464,12 +10793,8 @@ current-archive-text:"Archive"]
         return Filter.valueF[key](post).filter(v => v != null);
       } else {
         return [key.split('+').map((k) => {
-            let f;
-            if (f = $.getOwn(Filter.valueF, k)) {
-              return f(post).map(v => v || '').join('\n');
-            } else {
-              return '';
-            }
+            return $.getOwn(Filter.valueF, k)
+              ? $.getOwn(Filter.valueF, k)(post).map(v => v || '').join('\n') : '';
           }).join('\n')];
       }
     },
@@ -11479,7 +10804,7 @@ current-archive-text:"Archive"]
       return $.get(type, Conf[type], (item) => {
         // Add a new line before the regexp unless the text is empty.
         const save = item[type] ? `${item[type]}\n${re}` : re;
-        return $.set(type, save, cb);
+        $.set(type, save, cb);
       });
     },
     removeFilters(type, res, cb) {
@@ -11513,16 +10838,14 @@ current-archive-text:"Archive"]
       const filter = files.map(f => `/${f.MD5}/`).join('\n');
       Filter.addFilter('MD5', filter);
       const origin = post.origin || post;
-      if (origin.isReply) {
+      if (origin.isReply)
         PostHiding.hide(origin, undefined, undefined, files.map(f => `Filtered MD5 ${f.MD5}`).join(' & '));
-      } else if (g.VIEW === 'index') {
+      else if (g.VIEW === 'index')
         ThreadHiding.hide(origin.thread);
-      }
       if (!Conf['MD5 Quick Filter Notifications']) {
         // feedback for when nothing gets hidden
-        if (post.nodes.post.getBoundingClientRect().height) {
+        if (post.nodes.post.getBoundingClientRect().height)
           new Notice('info', 'MD5 filtered.', 2);
-        }
         return;
       }
       let { notice } = Filter.quickFilterMD5;
@@ -11549,11 +10872,10 @@ current-archive-text:"Archive"]
       undo() {
         Filter.removeFilters('MD5', this.filters);
         for (var post of this.posts) {
-          if (post.isReply) {
+          if (post.isReply)
             PostHiding.show(post);
-          } else if (g.VIEW === 'index') {
+          else if (g.VIEW === 'index')
             ThreadHiding.show(post.thread);
-          }
         }
         this.close();
       }
@@ -11608,11 +10930,8 @@ current-archive-text:"Archive"]
         // Convert value -> regexp, unless type is MD5
         const values = Filter.values(type, Filter.menu.post);
         const res = values.map((value) => {
-          if (['uniqueID', 'MD5'].includes(type)) {
-            return `/${value}/`;
-          } else {
-            return `/^${Filter.escape(value)}$/`;
-          }
+          return ['uniqueID', 'MD5'].includes(type)
+            ? `/${value}/` : `/^${Filter.escape(value)}$/`;
         }).join('\n');
         Filter.addFilter(type, res, () => Filter.showFilters(type));
       }
@@ -14287,21 +13606,32 @@ input[type="checkbox"]:checked ~ .checkbox-letter {
   cursor: text !important;
 }
 
-/* Embedding */
+/* Embedding & Inline Report */
 .embedder:not(.embedded) > span {
   display: none;
 }
-#embedding {
+#embedding,
+#inline-report {
   padding: 1px 4px;
   position: fixed;
 }
 #embedding.empty {
   display: none;
 }
-#embedding > .move {
+#embedding > .move,
+#inline-report > .move {
   display: flex;
   justify-content: flex-end;
   gap: 4px;
+}
+#inline-report .jump {
+  margin-left: auto;
+}
+#inline-report a {
+  text-decoration: none;
+}
+#inline-report > iframe {
+  display: block;
 }
 
 /* Gallery */
@@ -15151,7 +14481,7 @@ svg.icon {
           this.addStyle();
       },
       addStyle() {
-          return this.style = $.addStyle(CSS$1.sub(Conf.usercss), 'custom-css', '#fourchanx-css');
+          this.style = $.addStyle(CSS$1.sub(Conf.usercss), 'custom-css', '#fourchanx-css');
       },
       rmStyle() {
           if (this.style) {
@@ -15161,20 +14491,10 @@ svg.icon {
       },
       update() {
           if (!this.style)
-              return this.addStyle();
-          return this.style.textContent = CSS$1.sub(Conf.usercss);
+              this.addStyle();
+          this.style.textContent = CSS$1.sub(Conf.usercss);
       }
   };
-
-  function shortFilename(filename) {
-      const ext = filename.match(/\.?[^\.]*$/)[0];
-      if ((filename.length - ext.length) > 30) {
-          return `${filename.match(/(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^]){0,25}/)[0]}(...)${ext}`;
-      }
-      else {
-          return filename;
-      }
-  }
 
   const FileInfoFormat = {
       formatters: {
@@ -15217,8 +14537,7 @@ svg.icon {
           if (FileInfoFormat._tokensKey === formatString)
               return FileInfoFormat._tokens;
           const tokens = [];
-          const FORMAT_REGEX = /%(.)|[^%]+/g;
-          formatString.replace(FORMAT_REGEX, (s, c) => {
+          formatString.replace(/%(.)|[^%]+/g, (s, c) => {
               tokens.push($.hasOwn(FileInfoFormat.formatters, c) ? FileInfoFormat.formatters[c] : { innerHTML: E(s) });
               return '';
           });
@@ -15227,12 +14546,10 @@ svg.icon {
           return tokens;
       },
       bindFileButtons(container) {
-          for (const a of $$('.download-button', container)) {
+          for (const a of $$('.download-button', container))
               $.on(a, 'click', ImageCommon.download);
-          }
-          for (const a of $$('.quick-filter-md5', container)) {
+          for (const a of $$('.quick-filter-md5', container))
               $.on(a, 'click', Filter.quickFilterMD5);
-          }
       },
       format(formatString, post, outputNode) {
           const tokens = FileInfoFormat.getTokens(formatString);
@@ -15269,7 +14586,7 @@ svg.icon {
                   $.on(indicator, 'click', function () {
                       const check = $.getOwn(FappeTyme.nodes, this.parentNode.id.replace('shortcut-', ''));
                       check.checked = !check.checked;
-                      return $.event('change', null, check);
+                      $.event('change', null, check);
                   });
                   Header.addShortcut(lc, indicator, 410);
               }
@@ -15299,7 +14616,7 @@ svg.icon {
           $.add(this.nodes.thumb.parentNode, filename);
       },
       set(type, enabled) {
-          this.enabled[type] = (this.nodes[type].checked = enabled);
+          this.enabled[type] = this.nodes[type].checked = enabled;
           return $[`${enabled ? 'add' : 'rm'}Class`](doc, `${type}Tyme`);
       },
       toggle(type) {
@@ -15340,9 +14657,8 @@ svg.icon {
           const links = [];
           for (let link of Conf.sauces.split('\n')) {
               let linkData = this.parseLink(link);
-              if ((link[0] !== '#') && linkData) {
+              if ((link[0] !== '#') && linkData)
                   links.push(linkData);
-              }
           }
           if (!links.length)
               return;
@@ -15377,13 +14693,8 @@ svg.icon {
               parts.boards = Filter.parseBoards(parts.boards);
           if ('regexp' in parts) {
               try {
-                  let regexp = parts.regexp.match(/^\/(.*)\/(\w*)$/);
-                  if (regexp) {
-                      parts.regexp = RegExp(regexp[1], regexp[2]);
-                  }
-                  else {
-                      parts.regexp = RegExp(parts.regexp);
-                  }
+                  const regexp = parts.regexp.match(/^\/(.*)\/(\w*)$/);
+                  parts.regexp = regexp ? RegExp(regexp[1], regexp[2]) : RegExp(parts.regexp);
               }
               catch (err) {
                   new Notice('warning', [
@@ -15443,9 +14754,8 @@ svg.icon {
       node() {
           if (this.isClone)
               return;
-          for (const file of this.files) {
+          for (const file of this.files)
               Sauce.file(this, file);
-          }
       },
       file(post, file) {
           let link, node;
@@ -15479,12 +14789,7 @@ svg.icon {
           MD5: (post, file) => file.MD5,
           sMD5: (post, file) => file.MD5?.replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]),
           IMG: (post, file, ext) => {
-              if (['gif', 'jpg', 'jpeg', 'png'].includes(ext)) {
-                  return file.url;
-              }
-              else {
-                  return file.thumbURL;
-              }
+              return ['gif', 'jpg', 'jpeg', 'png'].includes(ext) ? file.url : file.thumbURL;
           },
           hMD5: (post, file) => {
               if (file.MD5)
@@ -15504,7 +14809,7 @@ svg.icon {
           this.delay = Conf['Slide Delay'];
           const el = $.el('a', {
               href: 'javascript:;',
-              title: 'Gallery',
+              title: 'Gallery'
           });
           Icon.set(el, 'image', 'Gallery');
           $.on(el, 'click', this.cb.toggle);
@@ -15522,12 +14827,8 @@ svg.icon {
                       Gallery.generateThumb(this, file);
                       Gallery.nodes.total.textContent = Gallery.images.length;
                   }
-                  if (!Conf['Image Expansion'] && ((g.SITE.software !== 'tinyboard') || !Main.jsEnabled)) {
-                      result.push($.on(file.thumbLink, 'click', Gallery.cb.image));
-                  }
-                  else {
-                      result.push(undefined);
-                  }
+                  result.push(!Conf['Image Expansion'] && (g.SITE.software !== 'tinyboard' || !Main.jsEnabled)
+                      ? $.on(file.thumbLink, 'click', Gallery.cb.image) : undefined);
               }
           }
           return result;
@@ -15541,10 +14842,10 @@ svg.icon {
               doc.webkitRequestFullScreen?.(Element.ALLOW_KEYBOARD_INPUT);
           }
           Gallery.images = [];
-          const nodes = (Gallery.nodes = {});
+          const nodes = Gallery.nodes = {};
           Gallery.fileIDs = dict();
           Gallery.slideshow = false;
-          nodes.el = (dialog = $.el('div', { id: 'a-gallery' }));
+          nodes.el = dialog = $.el('div', { id: 'a-gallery' });
           $.extend(dialog, { innerHTML: galleryPage });
           const object = {
               buttons: '.gal-buttons',
@@ -15625,11 +14926,9 @@ svg.icon {
           nodes.total.textContent = Gallery.images.length;
       },
       generateThumb(post, file) {
-          if (post.isClone || post.isHidden)
-              return;
-          if (!file || !file.thumb || (!file.isImage && !file.isVideo && !Conf['PDF in Gallery']))
-              return;
-          if (Gallery.fileIDs[`${post.fullID}.${file.index}`])
+          if (post.isClone || post.isHidden ||
+              !file || !file.thumb || (!file.isImage && !file.isVideo && !Conf['PDF in Gallery']) ||
+              Gallery.fileIDs[`${post.fullID}.${file.index}`])
               return;
           Gallery.fileIDs[`${post.fullID}.${file.index}`] = true;
           const thumb = $.el('a', {
@@ -15692,7 +14991,7 @@ svg.icon {
           doc.classList.toggle('gal-pdf', file.nodeName === 'IFRAME');
           Gallery.cb.setHeight();
           nodes.count.textContent = +thumb.dataset.id + 1;
-          nodes.name.download = (nodes.name.textContent = thumb.title);
+          nodes.name.download = nodes.name.textContent = thumb.title;
           nodes.name.href = thumb.href;
           nodes.frame.scrollTop = 0;
           nodes.next.focus();
@@ -15724,25 +15023,18 @@ svg.icon {
               $.add(nodes.sauce, sauces);
           }
           // Continue slideshow if moving forward, stop otherwise
-          if (Gallery.slideshow && ((newID > oldID) || ((oldID === (Gallery.images.length - 1)) && (newID === 0)))) {
-              Gallery.setupTimer();
-          }
-          else {
-              Gallery.cb.stop();
-          }
+          Gallery.slideshow && (newID > oldID || (oldID === Gallery.images.length - 1 && newID === 0))
+              ? Gallery.setupTimer() : Gallery.cb.stop();
           // Scroll to post
-          if (Conf['Scroll to Post'] && (post = g.posts.get(file.dataset.post))) {
+          if (Conf['Scroll to Post'] && (post = g.posts.get(file.dataset.post)))
               Header.scrollTo(post.nodes.root);
-          }
           // Preload next image
-          if (isNaN(oldID) || (newID === ((oldID + 1) % Gallery.images.length))) {
+          if (isNaN(oldID) || (newID === ((oldID + 1) % Gallery.images.length)))
               return Gallery.cache = Gallery.load(Gallery.images[(newID + 1) % Gallery.images.length], Gallery.cacheError);
-          }
       },
       error() {
-          if (this.error?.code === MediaError.MEDIA_ERR_DECODE) {
+          if (this.error?.code === MediaError.MEDIA_ERR_DECODE)
               return new Notice('error', 'Corrupt or unplayable video', 30);
-          }
           if (ImageCommon.isFromArchive(this))
               return;
           const post = g.posts.get(this.dataset.post);
@@ -15769,12 +15061,9 @@ svg.icon {
           const isVideo = current.nodeName === 'VIDEO';
           if (isVideo)
               current.play();
-          if ((isVideo ? current.readyState >= 4 : current.complete) || (current.nodeName === 'IFRAME')) {
-              Gallery.startTimer();
-          }
-          else {
-              $.on(current, (isVideo ? 'canplaythrough' : 'load'), Gallery.startTimer);
-          }
+          (isVideo ? current.readyState >= 4 : current.complete) || current.nodeName === 'IFRAME'
+              ? Gallery.startTimer() : $.on(current, isVideo
+              ? 'canplaythrough' : 'load', Gallery.startTimer);
       },
       checkTimer() {
           const { current } = Gallery.nodes;
@@ -15783,7 +15072,7 @@ svg.icon {
               return current.loop = false;
           }
           else {
-              return Gallery.cb.next();
+              Gallery.cb.next();
           }
       },
       cb: {
@@ -15791,7 +15080,7 @@ svg.icon {
               const key = Keybinds.keyCode(e);
               if (!key)
                   return;
-              const KEY_HANDLERS = new Map([
+              const HANDLERS = new Map([
                   [Conf.Close, Gallery.cb.close],
                   [Conf['Open Gallery'], Gallery.cb.close],
                   [Conf['Next Gallery Image'], Gallery.cb.next],
@@ -15801,9 +15090,9 @@ svg.icon {
                   [Conf.Slideshow, Gallery.cb.toggleSlideshow],
                   [Conf['Rotate image anticlockwise'], Gallery.cb.rotateLeft],
                   [Conf['Rotate image clockwise'], Gallery.cb.rotateRight],
-                  [Conf['Download Gallery Image'], Gallery.cb.download],
+                  [Conf['Download Gallery Image'], Gallery.cb.download]
               ]);
-              const cb = KEY_HANDLERS.get(key);
+              const cb = HANDLERS.get(key);
               if (!cb)
                   return;
               e.stopPropagation();
@@ -15814,7 +15103,7 @@ svg.icon {
               if (e)
                   e.preventDefault();
               if (this)
-                  return Gallery.open(this);
+                  Gallery.open(this);
           },
           image(e) {
               e.preventDefault();
@@ -15833,12 +15122,10 @@ svg.icon {
               e.preventDefault();
               Gallery.cb.advance();
           },
-          advance() { if (!Conf.Autoplay && Gallery.nodes.current.paused) {
-              return Gallery.nodes.current.play();
-          }
-          else {
-              return Gallery.cb.next();
-          } },
+          advance() {
+              return !Conf.Autoplay && Gallery.nodes.current.paused
+                  ? Gallery.nodes.current.play() : Gallery.cb.next();
+          },
           blank(e) { if (e.target === this)
               Gallery.cb.close(); },
           toggleSlideshow: () => Gallery.cb[Gallery.slideshow ? 'stop' : 'start'](),
@@ -15902,32 +15189,31 @@ svg.icon {
           setFitness() {
               return (this.checked ? $.addClass : $.rmClass)(doc, `gal-${this.name.toLowerCase().replace(/\s+/g, '-')}`);
           },
-          setHeight: debounce(100, function () {
-              let dim, margin, minHeight;
+          setHeight: debounce(100, () => {
               const { current, frame } = Gallery.nodes;
               const { style } = current;
-              if (Conf['Stretch to Fit'] && (dim = g.posts.get(current.dataset.post)?.files[+current.dataset.file].dimensions)) {
+              let dim = g.posts.get(current.dataset.post)?.files[+current.dataset.file].dimensions;
+              if (Conf['Stretch to Fit'] && dim) {
                   const [width, height] = dim.split('x');
                   let containerWidth = frame.clientWidth;
                   let containerHeight = doc.clientHeight - 25;
-                  if (((current.dataRotate || 0) % 180) === 90) {
+                  if (((current.dataRotate || 0) % 180) === 90)
                       [containerWidth, containerHeight] = [containerHeight, containerWidth];
-                  }
-                  minHeight = Math.min(containerHeight, (height / width) * containerWidth);
+                  let minHeight = Math.min(containerHeight, (height / width) * containerWidth);
                   style.minHeight = minHeight + 'px';
                   style.minWidth = ((width / height) * minHeight) + 'px';
               }
               else {
-                  style.minHeight = (style.minWidth = '');
+                  style.minHeight = style.minWidth = '';
               }
               if (((current.dataRotate || 0) % 180) === 90) {
                   style.maxWidth = Conf['Fit Height'] ? `${doc.clientHeight - 25}px` : 'none';
                   style.maxHeight = Conf['Fit Width'] ? `${frame.clientWidth}px` : 'none';
-                  margin = (current.clientWidth - current.clientHeight) / 2;
+                  let margin = (current.clientWidth - current.clientHeight) / 2;
                   return style.margin = `${margin}px ${-margin}px`;
               }
               else {
-                  return style.maxWidth = (style.maxHeight = (style.margin = ''));
+                  return style.maxWidth = style.maxHeight = style.margin = '';
               }
           }),
           setDelay() { return Gallery.delay = +this.value; }
@@ -15958,7 +15244,7 @@ svg.icon {
               return { el: label };
           },
           createSubEntries() {
-              const subEntries = (['Hide Thumbnails', 'Fit Width', 'Fit Height', 'Stretch to Fit', 'Scroll to Post'].map((item) => Gallery.menu.createSubEntry(item)));
+              const subEntries = ['Hide Thumbnails', 'Fit Width', 'Fit Height', 'Stretch to Fit', 'Scroll to Post'].map((item) => Gallery.menu.createSubEntry(item));
               const delayLabel = $.el('label', { innerHTML: 'Slide Delay: <input type="number" name="Slide Delay" min="0" step="any" class="field">' });
               const delayInput = delayLabel.firstElementChild;
               delayInput.value = Gallery.delay;
@@ -15984,19 +15270,15 @@ svg.icon {
               ExpandComment.callbacks.push(this.node);
           const isFirefox = CSS.supports('-moz-appearance', 'none');
           doc.style.setProperty('--linkify-icon-top', isFirefox ? '-0.1em' : '0');
-          Callbacks.Post.push({
-              name: 'Linkify',
-              cb: this.node
-          });
+          Callbacks.Post.push({ name: 'Linkify', cb: this.node });
           Embedding.init();
       },
       node() {
-          let link;
           if (this.isClone)
               return Embedding.events(this);
           if (!Linkify.regString.test(this.info.comment))
               return;
-          for (link of $$('a', this.nodes.comment)) {
+          for (let link of $$('a', this.nodes.comment)) {
               if (g.SITE.isLinkified?.(link)) {
                   $.addClass(link, 'linkify');
                   if (ImageHost.useFaster)
@@ -16007,9 +15289,8 @@ svg.icon {
           const links = Linkify.process(this.nodes.comment);
           if (ImageHost.useFaster)
               ImageHost.fixLinks(links);
-          for (link of links) {
+          for (let link of links)
               Embedding.process(link, this);
-          }
       },
       process(node) {
           const test = /[^\s"]+/g;
@@ -16017,12 +15298,12 @@ svg.icon {
           const snapshot = $.X('.//br|.//text()', node);
           let i = 0;
           const links = [];
-          while ((node = snapshot.snapshotItem(i++))) {
+          while (node = snapshot.snapshotItem(i++)) {
               let result;
               let { data } = node;
               if (!data || (node.parentElement.nodeName === "A"))
                   continue;
-              while ((result = test.exec(data))) {
+              while (result = test.exec(data)) {
                   const { index } = result;
                   let endNode = node;
                   let word = result[0];
@@ -16036,12 +15317,10 @@ svg.icon {
                           if ((saved.nodeName === 'BR') || ((saved.parentElement.nodeName === 'P') && !saved.previousSibling)) {
                               let part1 = word.match(/(https?:\/\/)?([a-z\d-]+\.)*[a-z\d-]+$/i);
                               let part2 = snapshot.snapshotItem(i)?.data?.match(/^(\.[a-z\d-]+)*\//i);
-                              if (part1 && part2 && ((part1[0] + part2[0]).search(Linkify.regString) === 0)) {
+                              if (part1 && part2 && ((part1[0] + part2[0]).search(Linkify.regString) === 0))
                                   continue; // link deliberately split
-                              }
-                              else {
+                              else
                                   break;
-                              }
                           }
                           if ((saved.parentElement.nodeName === "A") && !Linkify.regString.test(word))
                               break;
@@ -16061,7 +15340,7 @@ svg.icon {
                                   }
                               }
                               // Set our snapshot and regex to start on this node at this position when the loop resumes
-                              test.lastIndex = (length = end.index);
+                              test.lastIndex = length = end.index;
                               i--;
                               break;
                           }
@@ -16118,7 +15397,7 @@ svg.icon {
           // Clean end of range
           i = 0;
           while (/[)\]}>.,]/.test(t = text.charAt(text.length - (1 + i)))) {
-              if (!/[.,]/.test(t) && !((text.match(/[()\[\]{}<>]/g)).length % 2))
+              if (!/[.,]/.test(t) && !(text.match(/[()\[\]{}<>]/g).length % 2))
                   break;
               i++;
           }
@@ -16132,33 +15411,28 @@ svg.icon {
           }
           // Make our link 'valid' if it is formatted incorrectly.
           if (!/((mailto|magnet):|.+:\/\/)/.test(text))
-              text = (/@/.test(text) ? 'mailto:' : 'http://') + text;
+              text = (text.includes('@') ? 'mailto:' : 'http://') + text;
           // Decode percent-encoded characters in domain so that they behave consistently across browsers.
           if (encodedDomain = text.match(/^(https?:\/\/[^/]*%[0-9a-f]{2})(.*)$/i)) {
               text = encodedDomain[1].replace(/%([0-9a-f]{2})/ig, function (x, y) {
-                  if (y === '25') {
-                      return x;
-                  }
-                  else {
-                      return String.fromCharCode(parseInt(y, 16));
-                  }
+                  return y === '25' ? x : String.fromCharCode(parseInt(y, 16));
               }) + encodedDomain[2];
           }
           const props = {
               className: 'linkify',
               rel: 'noreferrer noopener',
               target: '_blank',
-              href: text,
+              href: text
           };
-          const isMagnet = /magnet:/.test(text);
+          const isMagnet = /^magnet:/i.test(text);
           if (isMagnet && Conf['Magnet Titles']) {
               let dnText = null;
-              const originalText = text;
               const dnMatch = text.match(/[?&]dn=([^&]+)/i);
               if (dnMatch) {
                   // Clean linebreaks and extra spaces from the raw match
-                  let rawDn = dnMatch[1].replace(/[\r\n]+/g, ' ').trim();
-                  rawDn = rawDn.replace(/\+/g, ' ');
+                  const rawDn = dnMatch[1]
+                      .replace(/[\r\n]+/g, ' ').trim()
+                      .replace(/\+/g, ' ');
                   try {
                       dnText = decodeURIComponent(rawDn);
                   }
@@ -16168,7 +15442,6 @@ svg.icon {
                   // Encode dn for href so spaces/newlines don't break the browser link
                   text = text.replace(dnMatch[0], dnMatch[0].charAt(0) + 'dn=' + encodeURIComponent(dnText));
               }
-              props.href = originalText;
               props.text = dnText ? "[MAGNET] " + dnText : text;
               try {
                   props.title = decodeURIComponent(text.replace(/\+/g, ' '));
@@ -16204,18 +15477,10 @@ svg.icon {
     },
     format(date, formatString = Conf.time) {
       return formatString.replace(/%(.)/g, (s, c) => {
-        if ($.hasOwn(Time.formatters, c)) {
-          return Time.formatters[c].call(date);
-        } else {
-          return s;
-        }
+        return $.hasOwn(Time.formatters, c) ? Time.formatters[c].call(date) : s;
       });
     },
-    zeroPad(n) { if (n < 10) {
-      return `0${n}`;
-    } else {
-      return n;
-    } },
+    zeroPad(n) { return n < 10 ? `0${n}` : n; },
     // Setting up the formatter takes more time than actually formatting the date,
     // So while setting up this cache is a bit more code, it's faster at runtime
     formatterCache: new Map(),
@@ -16466,23 +15731,55 @@ svg.icon {
     return el;
   }
 
+  const iframe = (src) => {
+    const el = $.el('iframe', { src });
+    el.setAttribute('allowfullscreen', 'true');
+    return el;
+  };
+  const titleFrom = (api) => ({ api, text: (_) => _.title });
+  const TYPES = {
+    gd: [''],
+    fc: [''],
+  };
+  const KD = (path) => `https://kastden.org/_loopvid_media/${path}`;
+  const WB = (url) => `https://web.archive.org/web/2/${url}`;
+  // list from src/common.py at http://loopvid.appspot.com/source.html
+  const BUILDERS = {
+    kd: base => [`https://kastden.org/loopvid/${base}`],
+    lv: base => [`https://lv.kastden.org/${base}`],
+    gd: base => [`https://docs.google.com/uc?export=download&id=${base}`],
+    gh: base => [`https://googledrive.com/host/${base}`],
+    db: base => [`https://dl.dropboxusercontent.com/u/${base}`],
+    dx: base => [`https://dl.dropboxusercontent.com/${base}`],
+    ig: base => [`https://i.imgur.com/${base}`],
+    ko: base => [`https://kordy.kastden.org/loopvid/${base}`],
+    ic: base => [`https://media.8ch.net/file_store/${base}`],
+    nn: base => [KD(`nn/${base}`)],
+    ky: base => [KD(`ky/${base}`)],
+    m2: base => [KD(`m2/${base}`)],
+    pf: base => [KD(`pf/${base}`), WB(`http://a.pomf.se/${base}`)],
+    mf: base => [KD(`mf/${base}`), WB(`https://d.maxfile.ro/${base}`)],
+    pc: base => [KD(`pc/${base}`), WB(`http://a.pomf.cat/${base}`)],
+    pi: base => [KD(`pi/${base}`), WB(`https://u.pomf.is/${base}`)],
+    ni: base => [KD(`ni/${base}`), WB(`https://u.nya.is/${base}`)],
+    mm: base => [KD(`mm/${base}`), WB(`https://my.mixtape.moe/${base}`)],
+    fc: base => [`//${ImageHost.host()}/${base}.webm`],
+  };
   const Embedding = {
     init() {
       if (!['index', 'thread', 'archive'].includes(g.VIEW) || !Conf.Linkify || (!Conf.Embedding && !Conf['Link Title'] && !Conf['Cover Preview']))
         return;
       this.types = dict();
-      for (const type of this.ordered_types) {
+      for (const type of this.ordered_types)
         this.types[type.key] = type;
-      }
       if (Conf.Embedding && (g.VIEW !== 'archive')) {
         this.dialog = UI.dialog('embedding', { innerHTML: EmbeddingPage });
         this.media = $('#media-embed', this.dialog);
         $.one(d, '4chanXInitFinished', this.ready);
         $.on(d, 'IndexRefreshInternal', () => g.posts.forEach((post) => {
           for (post of [post, ...post.clones]) {
-            for (const embed of post.nodes.embedlinks) {
+            for (const embed of post.nodes.embedlinks)
               Embedding.cb.catalogRemove.call(embed);
-            }
           }
         }));
       }
@@ -16496,9 +15793,9 @@ svg.icon {
       }
     },
     events(post) {
-      let el, i, items;
       if (g.VIEW === 'archive')
         return;
+      let el, i, items;
       if (Conf.Embedding) {
         i = 0;
         items = (post.nodes.embedlinks = $$('.embedder', post.nodes.comment));
@@ -16520,11 +15817,11 @@ svg.icon {
       }
     },
     process(link, post) {
-      let data = Embedding.services(link);
       if (!Conf.Embedding && !Conf['Link Title'] && !Conf['Cover Preview'])
         return;
       if ($.x('ancestor::pre', link))
         return;
+      let data = Embedding.services(link);
       if (data) {
         data.post = post;
         if (Conf.Embedding && (g.VIEW !== 'archive'))
@@ -16560,13 +15857,9 @@ svg.icon {
       $.on(embed, 'click', Embedding.cb.click);
       $.after(link, [$.tn(' '), embed]);
       post.nodes.embedlinks.push(embed);
-      if (Conf['Auto-embed'] && !Conf['Floating Embeds'] && !post.isFetchedQuote) {
-        if ($.hasClass(doc, 'catalog-mode')) {
-          return $.addClass(embed, 'embed-removed');
-        } else {
-          return Embedding.cb.toggle.call(embed);
-        }
-      }
+      if (Conf['Auto-embed'] && !Conf['Floating Embeds'] && !post.isFetchedQuote)
+        $.hasClass(doc, 'catalog-mode')
+          ? $.addClass(embed, 'embed-removed') : Embedding.cb.toggle.call(embed);
     },
     ready() {
       if (!PageReady.isThisPageLegit())
@@ -16578,7 +15871,7 @@ svg.icon {
       $.on($('.move', Embedding.dialog), 'mousedown', Embedding.dragEmbed);
       $.on(jump, 'click', () => {
         if (doc.contains(Embedding.lastEmbed))
-          return Header.scrollTo(Embedding.lastEmbed);
+          Header.scrollTo(Embedding.lastEmbed);
       });
       Icon.set(jump, 'arrowRightLong');
       Icon.set(close, 'xmark');
@@ -16600,7 +15893,7 @@ svg.icon {
       }
       $.on(d, 'mouseup', Embedding.dragEmbed);
       Embedding.dragEmbed.mouseup = true;
-      return style.pointerEvents = 'none';
+      style.pointerEvents = 'none';
     },
     title(data) {
       const { key, uid, options, link, post } = data;
@@ -16613,7 +15906,7 @@ svg.icon {
         if (service.queue.length >= service.batchSize)
           return Embedding.flushTitles(service);
       } else {
-        return CrossOrigin.cache(service.api(uid), (function () { return Embedding.cb.title(this, data); }));
+        CrossOrigin.cache(service.api(uid), (function () { return Embedding.cb.title(this, data); }));
       }
     },
     flushTitles(service) {
@@ -16621,13 +15914,11 @@ svg.icon {
       if (!queue?.length)
         return;
       service.queue = [];
-      let data;
       const cb = function () {
-        for (data of queue) {
+        for (const data of queue)
           Embedding.cb.title(this, data);
-        }
       };
-      return CrossOrigin.cache(service.api(queue.map(data => data.uid)), cb);
+      CrossOrigin.cache(service.api(queue.map(item => item.uid)), cb);
     },
     preview(data) {
       const { key, uid, link } = data;
@@ -16664,19 +15955,17 @@ svg.icon {
         }
       },
       toggle() {
-        if ($.hasClass(this, "embedded")) {
-          $.rm(this.nextElementSibling);
-        } else {
-          $.after(this, Embedding.cb.embed(this));
-        }
+        $.hasClass(this, 'embedded')
+          ? $.rm(this.nextElementSibling)
+          : $.after(this, Embedding.cb.embed(this));
         $.toggleClass(this, 'embedded');
       },
       embed(a) {
         // We create an element to embed
-        let el, type;
+        const type = Embedding.types[a.dataset.key];
+        const el = type.el(a);
         const container = $.el('div', { className: 'media-embed' });
-        $.add(container, (el = (type = Embedding.types[a.dataset.key]).el(a)));
-        // Set style values.
+        $.add(container, el);
         el.style.cssText = type.style ?? 'border: none; width: 640px; height: 360px;';
         return container;
       },
@@ -16729,7 +16018,7 @@ svg.icon {
         regExp: /^[^?#]+\.(?:mp3|m4a|oga|wav|flac)(?:[?#]|$)/i,
         style: '',
         el(a) {
-          $.el('audio', {
+          return $.el('audio', {
             controls: true,
             preload: 'auto',
             src: a.dataset.href
@@ -16758,11 +16047,10 @@ svg.icon {
             loop: ImageHost.test(a.dataset.href.split('/')[2])
           });
           $.on(el, 'loadedmetadata', () => {
-            if ((el.videoHeight === 0) && el.parentNode) {
-              return $.replace(el, Embedding.types.audio.el(a));
-            } else {
-              return el.hidden = false;
-            }
+            if ((el.videoHeight === 0) && el.parentNode)
+              $.replace(el, Embedding.types.audio.el(a));
+            else
+              el.hidden = false;
           });
           return el;
         }
@@ -16771,46 +16059,32 @@ svg.icon {
         key: 'PeerTube',
         regExp: /^(\w+:\/\/[^\/]+\/videos\/watch\/\w{8}-\w{4}-\w{4}-\w{4}-\w{12})(.*)/,
         el(a) {
-          let start = a.dataset.options.match(/[?&](start=\w+)/);
+          const start = a.dataset.options.match(/[?&](start=\w+)/);
           const options = start ? `?${start[1]}` : '';
-          const el = $.el('iframe', { src: a.dataset.uid.replace('/videos/watch/', '/videos/embed/') + options });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
+          return iframe(a.dataset.uid.replace('/videos/watch/', '/videos/embed/') + options);
         }
       },
       {
         key: 'BitChute',
         regExp: /^\w+:\/\/(?:www\.)?bitchute\.com\/video\/([\w\-]+)/,
-        el(a) {
-          const el = $.el('iframe', { src: `https://www.bitchute.com/embed/${a.dataset.uid}/` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
-        }
+        el: (a) => iframe(`https://www.bitchute.com/embed/${a.dataset.uid}/`)
       },
       {
         key: 'Clyp',
         regExp: /^\w+:\/\/(?:www\.)?clyp\.it\/(\w{8})/,
         style: 'border: 0; width: 640px; height: 160px;',
         el: (a) => $.el('iframe', { src: `https://clyp.it/${a.dataset.uid}/widget` }),
-        title: {
-          api: (uid) => `https://api.clyp.it/oembed?url=https://clyp.it/${uid}`,
-          text: (_) => _.title,
-        }
+        title: titleFrom((uid) => `https://api.clyp.it/oembed?url=https://clyp.it/${uid}`)
       },
       {
         key: 'Dailymotion',
         regExp: /^\w+:\/\/(?:(?:www\.)?dailymotion\.com\/(?:embed\/)?video|dai\.ly)\/([A-Za-z0-9]+)[^?]*(.*)/,
         el(a) {
-          let start = a.dataset.options.match(/[?&](start=\d+)/);
+          const start = a.dataset.options.match(/[?&](start=\d+)/);
           const options = start ? `?${start[1]}` : '';
-          const el = $.el('iframe', { src: `//www.dailymotion.com/embed/video/${a.dataset.uid}${options}` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
+          return iframe(`//www.dailymotion.com/embed/video/${a.dataset.uid}${options}`);
         },
-        title: {
-          api: (uid) => `https://api.dailymotion.com/video/${uid}`,
-          text: (_) => _.title
-        },
+        title: titleFrom((uid) => `https://api.dailymotion.com/video/${uid}`),
         preview: {
           url: (uid) => `https://www.dailymotion.com/thumbnail/video/${uid}`,
           height: 240
@@ -16840,22 +16114,12 @@ svg.icon {
           api: (uid) => `https://api.github.com/gists/${uid}`,
           text({ files }) {
             for (const file in files) {
-              if (files.hasOwnProperty(file)) {
+              if (files.hasOwnProperty(file))
                 return file;
-              }
             }
           }
         }
-      }
-      // , {
-      //   key: 'InstallGentoo',
-      //   regExp: /^\w+:\/\/paste\.installgentoo\.com\/view\/(?:raw\/|download\/|embed\/)?(\w+)/,
-      //   el(a) {
-      //     return $.el('iframe',
-      //       {src: `https://paste.installgentoo.com/view/embed/${a.dataset.uid}`});
-      //   }
-      // }
-      ,
+      },
       {
         key: 'Loopvid',
         regExp: /^\w+:\/\/(?:www\.)?loopvid.kastden.org\/#?((?:pf|kd|lv|gd|gh|db|dx|nn|ig|ky|mf|m2|pc|pi|ni|ko|mm|ic)\/[\w\-\/]+(?:,[\w\-\/]+)*|fc\/\w+\/\d+|https?:\/\/.+)/,
@@ -16871,44 +16135,12 @@ svg.icon {
             return el;
           }
           const [_, host, names] = a.dataset.uid.match(/(\w+)\/(.*)/);
-          const TYPES = {
-            gd: [''],
-            wu: [''],
-            fc: [''],
-            gc: ['giant', 'fat', 'zippy'],
-          };
           const types = TYPES[host] ?? ['.webm', '.mp4'];
           for (const name of names.split(',')) {
             for (const type of types) {
-              const base = `${name}${type}`;
-              const KD = (path) => `https://kastden.org/_loopvid_media/${path}`;
-              const WB = (url) => `https://web.archive.org/web/2/${url}`;
-              // list from src/common.py at http://loopvid.appspot.com/source.html
-              const URL_BUILDERS = {
-                kd: base => [`https://kastden.org/loopvid/${base}`],
-                lv: base => [`https://lv.kastden.org/${base}`],
-                gd: base => [`https://docs.google.com/uc?export=download&id=${base}`],
-                gh: base => [`https://googledrive.com/host/${base}`],
-                db: base => [`https://dl.dropboxusercontent.com/u/${base}`],
-                dx: base => [`https://dl.dropboxusercontent.com/${base}`],
-                ig: base => [`https://i.imgur.com/${base}`],
-                ko: base => [`https://kordy.kastden.org/loopvid/${base}`],
-                ic: base => [`https://media.8ch.net/file_store/${base}`],
-                nn: base => [KD(`nn/${base}`)],
-                ky: base => [KD(`ky/${base}`)],
-                m2: base => [KD(`m2/${base}`)],
-                pf: base => [KD(`pf/${base}`), WB(`http://a.pomf.se/${base}`)],
-                mf: base => [KD(`mf/${base}`), WB(`https://d.maxfile.ro/${base}`)],
-                pc: base => [KD(`pc/${base}`), WB(`http://a.pomf.cat/${base}`)],
-                pi: base => [KD(`pi/${base}`), WB(`https://u.pomf.is/${base}`)],
-                ni: base => [KD(`ni/${base}`), WB(`https://u.nya.is/${base}`)],
-                mm: base => [KD(`mm/${base}`), WB(`https://my.mixtape.moe/${base}`)],
-                fc: base => [`//${ImageHost.host()}/${base}.webm`],
-              };
-              const urls = URL_BUILDERS[host]?.(base);
-              for (const url of urls) {
+              const urls = BUILDERS[host]?.(`${name}${type}`);
+              for (const url of urls)
                 $.add(el, $.el('source', { src: url }));
-              }
             }
           }
           return el;
@@ -16918,11 +16150,7 @@ svg.icon {
         key: 'Openings.moe',
         regExp: /^\w+:\/\/openings.moe\/\?video=([^.&=]+)/,
         style: 'width: 1280px; height: 720px; max-width: 80vw; max-height: 80vh;',
-        el(a) {
-          const el = $.el('iframe', { src: `https://openings.moe/?video=${a.dataset.uid}`, });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
-        }
+        el: (a) => iframe(`https://openings.moe/?video=${a.dataset.uid}`)
       },
       {
         key: 'Pastebin',
@@ -16934,10 +16162,7 @@ svg.icon {
         regExp: /^\w+:\/\/(?:www\.)?(?:soundcloud\.com\/|snd\.sc\/)([\w\-\/]+)/,
         style: 'border: 0; width: 500px; height: 400px;',
         el: (a) => $.el('iframe', { src: `https://w.soundcloud.com/player/?visual=true&show_comments=false&url=https%3A%2F%2Fsoundcloud.com%2F${encodeURIComponent(a.dataset.uid)}` }),
-        title: {
-          api: (uid) => `${location.protocol}//soundcloud.com/oembed?format=json&url=https%3A%2F%2Fsoundcloud.com%2F${encodeURIComponent(uid)}`,
-          text: (_) => _.title,
-        }
+        title: titleFrom((uid) => `${location.protocol}//soundcloud.com/oembed?format=json&url=https%3A%2F%2Fsoundcloud.com%2F${encodeURIComponent(uid)}`)
       },
       {
         key: 'StrawPoll',
@@ -16948,15 +16173,8 @@ svg.icon {
       {
         key: 'Streamable',
         regExp: /^\w+:\/\/(?:www\.)?streamable\.com\/(\w+)/,
-        el(a) {
-          const el = $.el('iframe', { src: `https://streamable.com/o/${a.dataset.uid}` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
-        },
-        title: {
-          api: (uid) => `https://api.streamable.com/oembed?url=https://streamable.com/${uid}`,
-          text: (_) => _.title,
-        }
+        el: (a) => iframe(`https://streamable.com/o/${a.dataset.uid}`),
+        title: titleFrom((uid) => `https://api.streamable.com/oembed?url=https://streamable.com/${uid}`)
       },
       {
         key: 'TwitchTV',
@@ -16969,13 +16187,11 @@ svg.icon {
           } else {
             m = a.dataset.uid.match(/(\w+)(?:\/(?:v\/)?(\d+))?/);
             url = `//player.twitch.tv/?${m[2] ? `video=v${m[2]}` : `channel=${m[1]}`}&autoplay=false&parent=${location.hostname}`;
-            let time = a.dataset.href.match(/\bt=(\w+)/);
+            const time = a.dataset.href.match(/\bt=(\w+)/);
             if (time)
               url += `&time=${time[1]}`;
           }
-          const el = $.el('iframe', { src: url });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
+          return iframe(url);
         }
       },
       {
@@ -16985,8 +16201,9 @@ svg.icon {
         el(a) {
           if (Conf.XEmbedder === 'tf') {
             const el = $.el('iframe');
+            let cont; // wrapper, only used on gecko
             $.on(el, 'load', function () {
-              return this.contentWindow.postMessage({ element: 't', query: 'height' }, 'https://tf.rita.moe');
+              this.contentWindow.postMessage({ element: 't', query: 'height' }, 'https://tf.rita.moe');
             });
             const onMessage = (e) => {
               if ((e.source === el.contentWindow) && (e.origin === 'https://tf.rita.moe')) {
@@ -16999,7 +16216,7 @@ svg.icon {
             if ($.engine === 'gecko') {
               // XXX https://bugzilla.mozilla.org/show_bug.cgi?id=680823
               el.style.cssText = 'border: none; width: 100%; height: 100%;';
-              const cont = $.el('div');
+              cont = $.el('div');
               $.add(cont, el);
               return cont;
             } else {
@@ -17013,24 +16230,13 @@ svg.icon {
         key: 'VidLii',
         regExp: /^\w+:\/\/(?:www\.)?vidlii\.com\/watch\?v=(\w{11})/,
         style: 'border: none; width: 640px; height: 392px;',
-        el(a) {
-          const el = $.el('iframe', { src: `https://www.vidlii.com/embed?v=${a.dataset.uid}&a=0` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
-        }
+        el: (a) => iframe(`https://www.vidlii.com/embed?v=${a.dataset.uid}&a=0`)
       },
       {
         key: 'Vimeo',
         regExp: /^\w+:\/\/(?:www\.)?vimeo\.com\/(\d+)/,
-        el(a) {
-          const el = $.el('iframe', { src: `//player.vimeo.com/video/${a.dataset.uid}?wmode=opaque` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
-        },
-        title: {
-          api: (uid) => `https://vimeo.com/api/oembed.json?url=https://vimeo.com/${uid}`,
-          text: (_) => _.title,
-        }
+        el: (a) => iframe(`//player.vimeo.com/video/${a.dataset.uid}?wmode=opaque`),
+        title: titleFrom((uid) => `https://vimeo.com/api/oembed.json?url=https://vimeo.com/${uid}`)
       },
       {
         key: 'Vocaroo',
@@ -17054,13 +16260,10 @@ svg.icon {
             start += ' 0h0m0s';
             start = (3600 * start.match(/(\d+)h/)[1]) + (60 * start.match(/(\d+)m/)[1]) + (1 * start.match(/(\d+)s/)[1]);
           }
-          const el = $.el('iframe', { src: `//www.youtube.com/embed/${a.dataset.uid}?rel=0&wmode=opaque${start ? '&start=' + start : ''}` });
-          el.setAttribute("allowfullscreen", "true");
-          return el;
+          return iframe(`//www.youtube.com/embed/${a.dataset.uid}?rel=0&wmode=opaque${start ? '&start=' + start : ''}`);
         },
         title: {
-          api: (uid) => `https://www.youtube.com/oembed?url=https%3A//www.youtube.com/watch%3Fv%3D${uid}&format=json`,
-          text: (_) => _.title,
+          ...titleFrom((uid) => `https://www.youtube.com/oembed?url=https%3A//www.youtube.com/watch%3Fv%3D${uid}&format=json`),
           status(_) {
             if (_.error) {
               const m = _.error.match(/^(\d*)\s*(.*)/);
@@ -17085,63 +16288,327 @@ svg.icon {
     },
   };
 
-  var ThreadUpdater = {
+  const BEEP = `https://s.4cdn.org/media/beep.ogg`;
+  let updaterAudio;
+  let timerEl, statusEl;
+  let currentThread, threadRoot, livePostIDs, liveFileIDs;
+  let ownPostID, checkPostCount = 0, outdateCount;
+  let updateDelay, secondsLeft, timeoutID;
+  let updateReq;
+  const canScroll = () => Conf['Scroll BG'] || !d.hidden;
+  function playBeep(repeatIfPlaying = true) {
+    const source = Conf.beepSource || BEEP;
+    if (updaterAudio.src !== source)
+      updaterAudio.src = source;
+    updaterAudio.volume = Math.max(.01, Math.min(+Conf.beepVolume, 1));
+    if (updaterAudio.paused)
+      updaterAudio.play();
+    else if (repeatIfPlaying)
+      $.one(updaterAudio, 'ended', playBeep);
+  }
+  function onOwnPost(e) {
+    if (e.detail.threadID !== currentThread.ID)
+      return;
+    ownPostID = e.detail.postID;
+    checkPostCount = 0;
+    outdateCount = 0;
+    scheduleUpdate();
+  }
+  function onUpdaterVisibility() {
+    if (d.hidden)
+      return;
+    // Reset the counter when we focus this tab.
+    outdateCount = 0;
+    if (secondsLeft > updateDelay)
+      scheduleUpdate();
+  }
+  function onIntervalChange(e) {
+    let val = parseInt(this.value, 10);
+    if (!(val >= 1))
+      val = 1;
+    updateDelay = (this.value = val);
+    if (e)
+      $.cb.value.call(this);
+  }
+  function onUpdaterLoad() {
+    if (this !== updateReq)
+      return; // aborted
+    switch (this.status) {
+      case 200:
+        parseThreadUpdate(this);
+        return currentThread.isArchived ? killUpdaterThread() : scheduleUpdate();
+      case 404:
+        // XXX workaround for 4chan sending false 404s
+        return $.ajax(g.SITE.urls.catalogJSON({ boardID: currentThread.board.ID }), { onloadend() {
+            let confirmed = false;
+            if (this.status === 200) {
+              confirmed = true;
+              for (var page of this.response) {
+                for (var thread of page.threads) {
+                  if (thread.no === currentThread.ID) {
+                    confirmed = false;
+                    break;
+                  }
+                }
+              }
+            }
+            confirmed ? killUpdaterThread() : showUpdateError(this);
+          } });
+      default: showUpdateError(this);
+    }
+  }
+  function killUpdaterThread() {
+    currentThread.kill();
+    scheduleUpdate();
+    $.event('ThreadUpdate', {
+      404: true,
+      threadID: currentThread.fullID
+    });
+  }
+  function showUpdateError(req) {
+    if (req.status === 304)
+      setUpdaterText(statusEl, '');
+    scheduleUpdate();
+    if (!req.status)
+      setUpdaterText(statusEl, 'Connection Error', 'warning');
+    else if (req.status !== 304)
+      setUpdaterText(statusEl, `${req.statusText} (${req.status})`, 'warning');
+  }
+  function scheduleUpdate() {
+    clearTimeout(timeoutID);
+    if (currentThread.isDead) {
+      setUpdaterText(statusEl, (currentThread.isArchived ? 'Archived' : '404'), 'warning');
+      setUpdaterText(timerEl, '');
+      return;
+    }
+    // Fetching your own posts after posting
+    if (ownPostID && (checkPostCount < 5)) {
+      setUpdaterText(timerEl, '...', 'loading');
+      timeoutID = setTimeout(updateThread, ++checkPostCount * SECOND);
+      return;
+    }
+    if (!Conf['Auto Update']) {
+      setUpdaterText(timerEl, 'Update');
+      return;
+    }
+    if (Conf['Optional Increase']) {
+      // Lower the max refresh rate limit on visible tabs.
+      const limit = d.hidden ? 10 : 5;
+      const j = Math.min(outdateCount, limit);
+      // 1 second to 100, 30 to 300.
+      const cur = (Math.floor(updateDelay * 0.1) || 1) * j * j;
+      secondsLeft = $.minmax(cur, updateDelay, 300);
+    } else {
+      secondsLeft = updateDelay;
+    }
+    tickUpdateTimer();
+  }
+  function openIntervalSetting() {
+    Settings.open('Advanced');
+    const settings = $.id('fourchanx-settings');
+    $('input[name=Interval]', settings).focus();
+  }
+  function setUpdaterText(el, text, klass) {
+    // Prevent the creation of a new DOM Node by setting the text node's data.
+    let node = el.firstChild;
+    node ? (node.data = text) : (el.textContent = text);
+    el.className = klass ?? (text === '' ? 'empty' : '');
+  }
+  function tickUpdateTimer() {
+    if (secondsLeft) {
+      setUpdaterText(timerEl, secondsLeft);
+      timeoutID = setTimeout(tickUpdateTimer, 1000);
+    } else {
+      outdateCount++;
+      updateThread();
+    }
+    secondsLeft--;
+  }
+  function updateThread() {
+    clearTimeout(timeoutID);
+    setUpdaterText(timerEl, '...', 'loading');
+    const oldReq = updateReq;
+    if (oldReq) {
+      updateReq = undefined;
+      oldReq.abort();
+    }
+    updateReq = $.whenModified(g.SITE.urls.threadJSON({ boardID: currentThread.board.ID, threadID: currentThread.ID }), 'ThreadUpdater', onUpdaterLoad, { timeout: MINUTE });
+  }
+  function updateThreadFlag(type, status) {
+    if (currentThread[`is${type}`] === status)
+      return;
+    currentThread.setStatus(type, status);
+    if ((type === 'Closed') && currentThread.isArchived)
+      return;
+    const change = type === 'Sticky' ? status ? 'now a sticky'
+      : 'not a sticky anymore' : status ? 'now closed' : 'not closed anymore';
+    new Notice('info', `The thread is ${change}.`, 30);
+  }
+  function parseThreadUpdate(req) {
+    let ipCountEl, post, ID;
+    const postObjects = req.response.posts;
+    const OP = postObjects[0];
+    const thread = currentThread;
+    const { board } = thread;
+    const lastPost = livePostIDs[livePostIDs.length - 1];
+    // XXX Reject updates that falsely delete the last post.
+    if ((postObjects[postObjects.length - 1].no < lastPost) &&
+      ((new Date(req.getResponseHeader('Last-Modified')) - thread.posts.get(lastPost).info.date) < (30 * SECOND)))
+      return;
+    g.SITE.Build.spoilerRange[board] = OP.custom_spoiler;
+    thread.setStatus('Archived', !!OP.archived);
+    updateThreadFlag('Sticky', !!OP.sticky);
+    updateThreadFlag('Closed', !!OP.closed);
+    thread.postLimit = !!OP.bumplimit;
+    thread.fileLimit = !!OP.imagelimit;
+    if (OP.unique_ips)
+      thread.ipCount = OP.unique_ips;
+    const posts = []; // new post objects
+    const index = []; // existing posts
+    const files = []; // existing files
+    const newPosts = []; // new post fullID list for API
+    // Build the index, create posts.
+    for (var postObject of postObjects) {
+      ID = postObject.no;
+      index.push(ID);
+      if (postObject.fsize)
+        files.push(ID);
+      // Insert new posts, not older ones.
+      if (ID <= lastPost)
+        continue;
+      // XXX Resurrect wrongly deleted posts.
+      if ((post = thread.posts.get(ID)) && !post.isFetchedQuote) {
+        post.resurrect();
+        continue;
+      }
+      newPosts.push(`${board}.${ID}`);
+      var node = g.SITE.Build.postFromObject(postObject, board.ID);
+      posts.push(new Post(node, thread, board));
+      // Fetching your own posts after posting
+      if (ownPostID === ID)
+        ownPostID = undefined;
+    }
+    // Check for deleted posts.
+    const deletedPosts = [];
+    for (ID of livePostIDs) {
+      if (!index.includes(ID)) {
+        thread.posts.get(ID).kill();
+        deletedPosts.push(`${board}.${ID}`);
+      }
+    }
+    livePostIDs = index;
+    // Check for deleted files.
+    const deletedFiles = [];
+    for (ID of liveFileIDs) {
+      if (!(files.includes(ID) || deletedPosts.includes(`${board}.${ID}`))) {
+        thread.posts.get(ID).kill(true);
+        deletedFiles.push(`${board}.${ID}`);
+      }
+    }
+    liveFileIDs = files;
+    if (!posts.length) {
+      setUpdaterText(statusEl, '');
+    } else {
+      setUpdaterText(statusEl, `+${posts.length}`, 'new');
+      outdateCount = 0;
+      const unreadCount = Unread.posts?.size;
+      const unreadQYCount = Unread.postsQuotingYou?.size;
+      Main.callbackNodes('Post', posts);
+      if (d.hidden || !d.hasFocus()) {
+        if (Conf['Beep Quoting You'] && (Unread.postsQuotingYou?.size > unreadQYCount)) {
+          playBeep();
+          if (Conf.Beep)
+            playBeep();
+        } else if (Conf.Beep && (Unread.posts?.size > 0) && (unreadCount === 0)) {
+          playBeep();
+        }
+      }
+      const scroll = Conf['Auto Scroll'] && canScroll() &&
+        ((threadRoot.getBoundingClientRect().bottom - doc.clientHeight) < 25);
+      let firstPost = null;
+      for (post of posts) {
+        if (!QuoteThreading.insert(post)) {
+          firstPost ?? (firstPost = post.nodes.root);
+          $.add(threadRoot, post.nodes.root);
+        }
+      }
+      $.event('PostsInserted', null, threadRoot);
+      if (scroll) {
+        if (Conf['Bottom Scroll'])
+          window.scrollTo(0, d.body.clientHeight);
+        else if (firstPost)
+          Header.scrollTo(firstPost);
+      }
+    }
+    // Update IP count in original post form.
+    if (OP.unique_ips && (ipCountEl = $.id('unique-ips'))) {
+      ipCountEl.textContent = OP.unique_ips;
+      ipCountEl.previousSibling.textContent = ipCountEl.previousSibling.textContent.replace(/\b(?:is|are)\b/, OP.unique_ips === 1 ? 'is' : 'are');
+      ipCountEl.nextSibling.textContent = ipCountEl.nextSibling.textContent.replace(/\bposters?\b/, OP.unique_ips === 1 ? 'poster' : 'posters');
+    }
+    $.event('ThreadUpdate', {
+      404: false,
+      threadID: thread.fullID,
+      newPosts,
+      deletedPosts,
+      deletedFiles,
+      postCount: OP.replies + 1,
+      fileCount: OP.images + !!OP.fsize,
+      ipCount: OP.unique_ips
+    });
+  }
+  const ThreadUpdater = {
     init() {
       // Chromium won't play audio created in an inactive tab until the tab has been focused, so set it up now.
       // XXX Sometimes the loading stalls in Firefox, esp. when opening in private browsing window followed by normal window.
       // Don't let it keep the loading icon on indefinitely.
-      this.audio = $.el('audio');
+      updaterAudio = $.el('audio');
       if ($.engine !== 'gecko')
-        this.audio.src = this.beep;
-      $.on(this.audio, 'error', () => {
-        new Notice('error', this.audio.error.message || 'Error when trying to play thread updater beep.', 15);
+        updaterAudio.src = BEEP;
+      $.on(updaterAudio, 'error', () => {
+        new Notice('error', updaterAudio.error.message || 'Error when trying to play thread updater beep.', 15);
       });
       // Return after the audio player is initiated, so it works in the settings preview.
       if ((g.VIEW !== 'thread') || !Conf['Thread Updater'])
         return;
       this.enabled = true;
+      const html = '<span id="update-status" class="empty"></span><span id="update-timer" class="empty" title="Update now"></span>';
       let sc;
       if (Conf['Updater and Stats in Header']) {
-        this.dialog = (sc = $.el('span', { id: 'updater' }));
-        $.extend(sc, { innerHTML: '<span id="update-status" class="empty"></span><span id="update-timer" class="empty" title="Update now"></span>' });
+        sc = $.el('span', { id: 'updater' });
+        $.extend(sc, { innerHTML: html });
         Header.addShortcut('updater', sc, 100);
       } else {
-        this.dialog = (sc = UI.dialog('updater', { innerHTML: '<div class="move"></div><span id="update-status" class="empty"></span><span id="update-timer" class="empty" title="Update now"></span>' }));
+        sc = UI.dialog('updater', { innerHTML: '<div class="move"></div>' + html });
         $.addClass(doc, 'float');
         $.ready(() => $.add(d.body, sc));
       }
-      this.checkPostCount = 0;
-      this.timer = $('#update-timer', sc);
-      this.status = $('#update-status', sc);
-      $.on(this.timer, 'click', this.update);
-      $.on(this.status, 'click', this.update);
+      timerEl = $('#update-timer', sc);
+      statusEl = $('#update-status', sc);
+      $.on(timerEl, 'click', updateThread);
+      $.on(statusEl, 'click', updateThread);
       const updateLink = $.el('span', { className: 'brackets-wrap updatelink' });
       $.extend(updateLink, { innerHTML: '<a href="javascript:;">Update</a>' });
       PageReady.ready(() => {
         let navLinksBot = $('.navLinksBot');
         if (navLinksBot)
-          return $.add(navLinksBot, [$.tn(' '), updateLink]);
+          $.add(navLinksBot, [$.tn(' '), updateLink]);
       });
-      $.on(updateLink.firstElementChild, 'click', this.update);
+      $.on(updateLink.firstElementChild, 'click', updateThread);
       const subEntries = [];
       for (const name in Config.updater.checkbox) {
-        var conf = Config.updater.checkbox[name];
         const el = UI.checkbox(name, name);
-        el.title = conf[1];
-        var input = el.firstElementChild;
+        el.title = Config.updater.checkbox[name][1];
+        const input = el.firstElementChild;
         $.on(input, 'change', $.cb.checked);
-        if (input.name === 'Scroll BG') {
-          $.on(input, 'change', this.cb.scrollBG);
-          this.cb.scrollBG();
-        } else if (input.name === 'Auto Update') {
-          $.on(input, 'change', this.setInterval);
-        }
+        if (input.name === 'Auto Update')
+          $.on(input, 'change', scheduleUpdate);
         subEntries.push({ el });
       }
-      this.settings = $.el('span', { innerHTML: '<a href="javascript:;">Interval</a>' });
-      $.on(this.settings, 'click', this.intervalShortcut);
-      subEntries.push({ el: this.settings });
-      Header.menu.addEntry(this.entry = {
+      const intervalEl = $.el('span', { innerHTML: '<a href="javascript:;">Interval</a>' });
+      $.on(intervalEl, 'click', openIntervalSetting);
+      subEntries.push({ el: intervalEl });
+      Header.menu.addEntry({
         el: $.el('span', { textContent: 'Updater' }),
         order: 110,
         subEntries
@@ -17152,314 +16619,27 @@ svg.icon {
       });
     },
     node() {
-      ThreadUpdater.thread = this;
-      ThreadUpdater.root = this.nodes.root;
-      ThreadUpdater.outdateCount = 0;
+      currentThread = this;
+      threadRoot = this.nodes.root;
+      outdateCount = 0;
       // We must keep track of our own list of live posts/files
       // to provide an accurate deletedPosts/deletedFiles on update
       // as posts may be `kill`ed elsewhere.
-      ThreadUpdater.postIDs = [];
-      ThreadUpdater.fileIDs = [];
+      livePostIDs = [];
+      liveFileIDs = [];
       this.posts.forEach((post) => {
-        ThreadUpdater.postIDs.push(post.ID);
+        livePostIDs.push(post.ID);
         if (post.file)
-          ThreadUpdater.fileIDs.push(post.ID);
+          liveFileIDs.push(post.ID);
       });
-      ThreadUpdater.cb.interval.call($.el('input', { value: Conf.Interval }));
-      $.on(d, 'QRPostSuccessful', ThreadUpdater.cb.checkpost);
-      $.on(d, 'visibilitychange', ThreadUpdater.cb.visibility);
-      ThreadUpdater.setInterval();
+      onIntervalChange.call($.el('input', { value: Conf.Interval }));
+      $.on(d, 'QRPostSuccessful', onOwnPost);
+      $.on(d, 'visibilitychange', onUpdaterVisibility);
+      scheduleUpdate();
     },
-    beep: `https://s.4cdn.org/media/beep.ogg`,
-    playBeep(repeatIfPlaying = true) {
-      const { audio } = ThreadUpdater;
-      const source = Conf.beepSource || ThreadUpdater.beep;
-      if (audio.src !== source)
-        audio.src = source;
-      audio.volume = Math.max(.01, Math.min(+Conf.beepVolume, 1));
-      if (audio.paused) {
-        audio.play();
-      } else if (repeatIfPlaying) {
-        $.one(audio, 'ended', ThreadUpdater.playBeep);
-      }
-    },
-    cb: {
-      checkpost(e) {
-        if (e.detail.threadID !== ThreadUpdater.thread.ID)
-          return;
-        ThreadUpdater.postID = e.detail.postID;
-        ThreadUpdater.checkPostCount = 0;
-        ThreadUpdater.outdateCount = 0;
-        ThreadUpdater.setInterval();
-      },
-      visibility() {
-        if (d.hidden)
-          return;
-        // Reset the counter when we focus this tab.
-        ThreadUpdater.outdateCount = 0;
-        if (ThreadUpdater.seconds > ThreadUpdater.interval) {
-          ThreadUpdater.setInterval();
-        }
-      },
-      scrollBG: () => ThreadUpdater.scrollBG = Conf['Scroll BG'] ? () => true : () => !d.hidden,
-      interval(e) {
-        let val = parseInt(this.value, 10);
-        if (val < 1)
-          val = 1;
-        ThreadUpdater.interval = (this.value = val);
-        if (e)
-          return $.cb.value.call(this);
-      },
-      load() {
-        if (this !== ThreadUpdater.req)
-          return; // aborted
-        switch (this.status) {
-          case 200:
-            ThreadUpdater.parse(this);
-            if (ThreadUpdater.thread.isArchived) {
-              return ThreadUpdater.kill();
-            } else {
-              return ThreadUpdater.setInterval();
-            }
-          case 404:
-            // XXX workaround for 4chan sending false 404s
-            return $.ajax(g.SITE.urls.catalogJSON({ boardID: ThreadUpdater.thread.board.ID }), { onloadend() {
-                let confirmed;
-                if (this.status === 200) {
-                  confirmed = true;
-                  for (var page of this.response) {
-                    for (var thread of page.threads) {
-                      if (thread.no === ThreadUpdater.thread.ID) {
-                        confirmed = false;
-                        break;
-                      }
-                    }
-                  }
-                } else {
-                  confirmed = false;
-                }
-                if (confirmed) {
-                  ThreadUpdater.kill();
-                } else {
-                  ThreadUpdater.error(this);
-                }
-              }
-            });
-          default: ThreadUpdater.error(this);
-        }
-      }
-    },
-    kill() {
-      ThreadUpdater.thread.kill();
-      ThreadUpdater.setInterval();
-      $.event('ThreadUpdate', {
-        404: true,
-        threadID: ThreadUpdater.thread.fullID
-      });
-    },
-    error(req) {
-      if (req.status === 304)
-        ThreadUpdater.set('status', '');
-      ThreadUpdater.setInterval();
-      if (!req.status) {
-        ThreadUpdater.set('status', 'Connection Error', 'warning');
-      } else if (req.status !== 304) {
-        ThreadUpdater.set('status', `${req.statusText} (${req.status})`, 'warning');
-      }
-    },
-    setInterval() {
-      clearTimeout(ThreadUpdater.timeoutID);
-      if (ThreadUpdater.thread.isDead) {
-        ThreadUpdater.set('status', (ThreadUpdater.thread.isArchived ? 'Archived' : '404'), 'warning');
-        ThreadUpdater.set('timer', '');
-        return;
-      }
-      // Fetching your own posts after posting
-      if (ThreadUpdater.postID && (ThreadUpdater.checkPostCount < 5)) {
-        ThreadUpdater.set('timer', '...', 'loading');
-        ThreadUpdater.timeoutID = setTimeout(ThreadUpdater.update, ++ThreadUpdater.checkPostCount * SECOND);
-        return;
-      }
-      if (!Conf['Auto Update']) {
-        ThreadUpdater.set('timer', 'Update');
-        return;
-      }
-      const { interval } = ThreadUpdater;
-      if (Conf['Optional Increase']) {
-        // Lower the max refresh rate limit on visible tabs.
-        const limit = d.hidden ? 10 : 5;
-        const j = Math.min(ThreadUpdater.outdateCount, limit);
-        // 1 second to 100, 30 to 300.
-        const cur = (Math.floor(interval * 0.1) || 1) * j * j;
-        ThreadUpdater.seconds = $.minmax(cur, interval, 300);
-      } else {
-        ThreadUpdater.seconds = interval;
-      }
-      ThreadUpdater.timeout();
-    },
-    intervalShortcut() {
-      Settings.open('Advanced');
-      const settings = $.id('fourchanx-settings');
-      $('input[name=Interval]', settings).focus();
-    },
-    set(name, text, klass) {
-      const el = ThreadUpdater[name];
-      let node = el.firstChild;
-      if (node) {
-        // Prevent the creation of a new DOM Node by setting the text node's data.
-        node.data = text;
-      } else {
-        el.textContent = text;
-      }
-      return el.className = klass ?? (text === '' ? 'empty' : '');
-    },
-    timeout() {
-      if (ThreadUpdater.seconds) {
-        ThreadUpdater.set('timer', ThreadUpdater.seconds);
-        ThreadUpdater.timeoutID = setTimeout(ThreadUpdater.timeout, 1000);
-      } else {
-        ThreadUpdater.outdateCount++;
-        ThreadUpdater.update();
-      }
-      return ThreadUpdater.seconds--;
-    },
-    update() {
-      clearTimeout(ThreadUpdater.timeoutID);
-      ThreadUpdater.set('timer', '...', 'loading');
-      let oldReq = ThreadUpdater.req;
-      if (oldReq) {
-        delete ThreadUpdater.req;
-        oldReq.abort();
-      }
-      return ThreadUpdater.req = $.whenModified(g.SITE.urls.threadJSON({ boardID: ThreadUpdater.thread.board.ID, threadID: ThreadUpdater.thread.ID }), 'ThreadUpdater', ThreadUpdater.cb.load, { timeout: MINUTE });
-    },
-    updateThreadStatus(type, status) {
-      let hasChanged = ThreadUpdater.thread[`is${type}`] !== status;
-      if (!hasChanged)
-        return;
-      ThreadUpdater.thread.setStatus(type, status);
-      if ((type === 'Closed') && ThreadUpdater.thread.isArchived)
-        return;
-      const change = type === 'Sticky' ? status ? 'now a sticky'
-        : 'not a sticky anymore' : status ? 'now closed' : 'not closed anymore';
-      new Notice('info', `The thread is ${change}.`, 30);
-    },
-    parse(req) {
-      let ipCountEl, post, ID;
-      const postObjects = req.response.posts;
-      const OP = postObjects[0];
-      const thread = ThreadUpdater.thread;
-      const { board } = thread;
-      const lastPost = ThreadUpdater.postIDs[ThreadUpdater.postIDs.length - 1];
-      // XXX Reject updates that falsely delete the last post.
-      if ((postObjects[postObjects.length - 1].no < lastPost) &&
-        ((new Date(req.getResponseHeader('Last-Modified')) - thread.posts.get(lastPost).info.date) < (30 * SECOND)))
-        return;
-      g.SITE.Build.spoilerRange[board] = OP.custom_spoiler;
-      thread.setStatus('Archived', !!OP.archived);
-      ThreadUpdater.updateThreadStatus('Sticky', !!OP.sticky);
-      ThreadUpdater.updateThreadStatus('Closed', !!OP.closed);
-      thread.postLimit = !!OP.bumplimit;
-      thread.fileLimit = !!OP.imagelimit;
-      if (OP.unique_ips)
-        thread.ipCount = OP.unique_ips;
-      const posts = []; // new post objects
-      const index = []; // existing posts
-      const files = []; // existing files
-      const newPosts = []; // new post fullID list for API
-      // Build the index, create posts.
-      for (var postObject of postObjects) {
-        ID = postObject.no;
-        index.push(ID);
-        if (postObject.fsize)
-          files.push(ID);
-        // Insert new posts, not older ones.
-        if (ID <= lastPost)
-          continue;
-        // XXX Resurrect wrongly deleted posts.
-        if ((post = thread.posts.get(ID)) && !post.isFetchedQuote) {
-          post.resurrect();
-          continue;
-        }
-        newPosts.push(`${board}.${ID}`);
-        var node = g.SITE.Build.postFromObject(postObject, board.ID);
-        posts.push(new Post(node, thread, board));
-        // Fetching your own posts after posting
-        if (ThreadUpdater.postID === ID)
-          delete ThreadUpdater.postID;
-      }
-      // Check for deleted posts.
-      const deletedPosts = [];
-      for (ID of ThreadUpdater.postIDs) {
-        if (!index.includes(ID)) {
-          thread.posts.get(ID).kill();
-          deletedPosts.push(`${board}.${ID}`);
-        }
-      }
-      ThreadUpdater.postIDs = index;
-      // Check for deleted files.
-      const deletedFiles = [];
-      for (ID of ThreadUpdater.fileIDs) {
-        if (!(files.includes(ID) || deletedPosts.includes(`${board}.${ID}`))) {
-          thread.posts.get(ID).kill(true);
-          deletedFiles.push(`${board}.${ID}`);
-        }
-      }
-      ThreadUpdater.fileIDs = files;
-      if (!posts.length) {
-        ThreadUpdater.set('status', '');
-      } else {
-        ThreadUpdater.set('status', `+${posts.length}`, 'new');
-        ThreadUpdater.outdateCount = 0;
-        const unreadCount = Unread.posts?.size;
-        const unreadQYCount = Unread.postsQuotingYou?.size;
-        Main.callbackNodes('Post', posts);
-        if (d.hidden || !d.hasFocus()) {
-          if (Conf['Beep Quoting You'] && (Unread.postsQuotingYou?.size > unreadQYCount)) {
-            ThreadUpdater.playBeep();
-            if (Conf.Beep) {
-              ThreadUpdater.playBeep();
-            }
-          } else if (Conf.Beep && (Unread.posts?.size > 0) && (unreadCount === 0)) {
-            ThreadUpdater.playBeep();
-          }
-        }
-        const scroll = Conf['Auto Scroll'] && ThreadUpdater.scrollBG() &&
-          ((ThreadUpdater.root.getBoundingClientRect().bottom - doc.clientHeight) < 25);
-        let firstPost = null;
-        for (post of posts) {
-          if (!QuoteThreading.insert(post)) {
-            firstPost ?? (firstPost = post.nodes.root);
-            $.add(ThreadUpdater.root, post.nodes.root);
-          }
-        }
-        $.event('PostsInserted', null, ThreadUpdater.root);
-        if (scroll) {
-          if (Conf['Bottom Scroll']) {
-            window.scrollTo(0, d.body.clientHeight);
-          } else {
-            if (firstPost)
-              Header.scrollTo(firstPost);
-          }
-        }
-      }
-      // Update IP count in original post form.
-      if (OP.unique_ips && (ipCountEl = $.id('unique-ips'))) {
-        ipCountEl.textContent = OP.unique_ips;
-        ipCountEl.previousSibling.textContent = ipCountEl.previousSibling.textContent.replace(/\b(?:is|are)\b/, OP.unique_ips === 1 ? 'is' : 'are');
-        ipCountEl.nextSibling.textContent = ipCountEl.nextSibling.textContent.replace(/\bposters?\b/, OP.unique_ips === 1 ? 'poster' : 'posters');
-      }
-      $.event('ThreadUpdate', {
-        404: false,
-        threadID: thread.fullID,
-        newPosts,
-        deletedPosts,
-        deletedFiles,
-        postCount: OP.replies + 1,
-        fileCount: OP.images + !!OP.fsize,
-        ipCount: OP.unique_ips
-      });
-    }
+    update: updateThread,
+    playBeep,
+    cb: { interval: onIntervalChange }
   };
 
   var QuickReplyPage = `<div class="move">
@@ -17554,7 +16734,7 @@ svg.icon {
       getThread() {
           return {
               boardID: g.BOARD.ID,
-              threadID: QR.posts[0].thread === 'new' ? '0' : ('' + QR.posts[0].thread),
+              threadID: QR.posts[0].thread === 'new' ? '0' : '' + QR.posts[0].thread
           };
       },
       setup(focus) {
@@ -17580,7 +16760,7 @@ svg.icon {
       updateThread() {
           if (!this.isEnabled)
               return;
-          const { boardID, threadID } = (CaptchaT.currentThread || {});
+          const { boardID, threadID } = CaptchaT.currentThread || {};
           const newThread = CaptchaT.getThread();
           if ((newThread.boardID !== boardID) || (newThread.threadID !== threadID)) {
               CaptchaT.destroy();
@@ -17590,9 +16770,8 @@ svg.icon {
       getOne() {
           let response = {};
           if (this.nodes.container) {
-              for (var key of ['t-response', 't-challenge']) {
+              for (var key of ['t-response', 't-challenge'])
                   response[key] = $(`[name='${key}']`, this.nodes.container).value;
-              }
           }
           let el = $('#t-msg, #t-task');
           if (!response['t-response'] && !(el && /Verification not required/i.test(el.textContent)))
@@ -17604,341 +16783,201 @@ svg.icon {
       occupied() { return !!this.nodes.container; }
   };
 
-  const Captcha = {
-      cache: {
-          init() {
-              $.on(d, 'SaveCaptcha', e => {
-                  return this.saveAPI(e.detail);
-              });
-              $.on(d, 'NoCaptcha', e => {
-                  return this.noCaptcha(e.detail);
-              });
-          },
-          captchas: [],
-          getCount() { return this.captchas.length; },
-          neededRaw() {
-              return !(this.haveCookie() || this.captchas.length || QR.req || this.submitCB) && ((QR.posts.length > 1) || Conf['Auto-load captcha'] || !QR.posts[0].isOnlyQuotes() || QR.posts[0].file);
-          },
-          needed() { return this.neededRaw() && $.event('LoadCaptcha'); },
-          haveCookie: () => /\b_ct=/.test(d.cookie) && (QR.posts[0].thread !== 'new'),
-          getOne() {
-              delete this.prerequested;
-              this.clear();
-              let captcha = this.captchas.shift();
-              if (captcha) {
-                  this.count();
-                  return captcha;
-              }
-              else {
-                  return null;
-              }
-          },
-          request(isReply) {
-              if (!this.submitCB && $.event('RequestCaptcha', { isReply }))
-                  return;
-              return cb => {
-                  this.submitCB = cb;
-                  return this.updateCount();
-              };
-          },
-          abort() {
-              if (this.submitCB) {
-                  delete this.submitCB;
-                  $.event('AbortCaptcha');
-                  return this.updateCount();
-              }
-          },
-          saveAPI(captcha) {
-              let cb = this.submitCB;
-              if (cb) {
-                  delete this.submitCB;
-                  cb(captcha);
-                  return this.updateCount();
-              }
-              else {
-                  return this.save(captcha);
-              }
-          },
-          noCaptcha(detail) {
-              let cb = this.submitCB;
-              if (cb) {
-                  if (!this.haveCookie() || detail?.error) {
-                      QR.error(detail?.error || 'Failed to retrieve captcha.');
-                      QR.captcha.setup(d.activeElement === QR.nodes.status);
-                  }
-                  delete this.submitCB;
-                  cb();
-                  return this.updateCount();
-              }
-          },
-          save(captcha) {
-              let cb = this.submitCB;
-              if (cb) {
-                  this.abort();
-                  cb(captcha);
-                  return;
-              }
-              this.captchas.push(captcha);
-              this.captchas.sort((a, b) => a.timeout - b.timeout);
-              return this.count();
-          },
-          clear() {
-              if (this.captchas.length) {
-                  let i;
-                  const now = Date.now();
-                  for (i = 0; i < this.captchas.length; i++) {
-                      var captcha = this.captchas[i];
-                      if (captcha.timeout > now)
-                          break;
-                  }
-                  if (i) {
-                      this.captchas = this.captchas.slice(i);
-                      return this.count();
-                  }
-              }
-          },
-          count() {
-              clearTimeout(this.timer);
-              if (this.captchas.length)
-                  this.timer = setTimeout(this.clear.bind(this), this.captchas[0].timeout - Date.now());
-              this.updateCount();
-          },
-          updateCount() { $.event('CaptchaCount', this.captchas.length); }
-      },
-      // replace: CaptchaReplace,
-      t: CaptchaT,
-      // v2: {
-      //   lifetime: 2 * MINUTE,
-      //
-      //   init() {
-      //     if (d.cookie.indexOf('pass_enabled=1') >= 0) { return; }
-      //     if (!(this.isEnabled = !!$('#g-recaptcha, #captcha-forced-noscript') || !$.id('postForm'))) { return; }
-      //
-      //     if (this.noscript = Conf['Force Noscript Captcha'] || !Main.jsEnabled) {
-      //       $.addClass(QR.nodes.el, 'noscript-captcha');
-      //     }
-      //
-      //     Captcha.cache.init();
-      //     $.on(d, 'CaptchaCount', this.count.bind(this));
-      //
-      //     const root = $.el('div', { className: 'captcha-root' });
-      //     $.extend(root, {
-      //       innerHTML:
-      //         '<div class="captcha-counter"><a href="javascript:;"></a></div>'
-      //     }
-      //     );
-      //     const counter = $('.captcha-counter > a', root);
-      //     this.nodes = { root, counter };
-      //     this.count();
-      //     $.addClass(QR.nodes.el, 'has-captcha', 'captcha-v2');
-      //     $.after(QR.nodes.com.parentNode, root);
-      //
-      //     $.on(counter, 'click', this.toggle.bind(this));
-      //     $.on(counter, 'keydown', e => {
-      //       if (Keybinds.keyCode(e) !== 'Space') { return; }
-      //       this.toggle();
-      //       e.preventDefault();
-      //       return e.stopPropagation();
-      //     });
-      //     return $.on(window, 'captcha:success', () => {
-      //       // XXX Greasemonkey 1.x workaround to gain access to GM_* functions.
-      //       return $.queueTask(() => this.save(false));
-      //     });
-      //   },
-      //
-      //   timeouts: {},
-      //   prevNeeded: 0,
-      //
-      //   noscriptURL() {
-      //     let lang;
-      //     let url = `https://www.google.com/recaptcha/api/fallback?k=${meta.recaptchaKey}`;
-      //     if (lang = Conf['captchaLanguage'].trim()) {
-      //       url += `&hl=${encodeURIComponent(lang)}`;
-      //     }
-      //     return url;
-      //   },
-      //
-      //   moreNeeded() {
-      //     // Post count temporarily off by 1 when called from QR.post.rm, QR.close, or QR.submit
-      //     return $.queueTask(() => {
-      //       const needed = Captcha.cache.needed();
-      //       if (needed && !this.prevNeeded) {
-      //         this.setup(QR.cooldown.auto && (d.activeElement === QR.nodes.status));
-      //       }
-      //       return this.prevNeeded = needed;
-      //     });
-      //   },
-      //
-      //   toggle() {
-      //     if (this.nodes.container && !this.timeouts.destroy) {
-      //       return this.destroy();
-      //     } else {
-      //       return this.setup(true, true);
-      //     }
-      //   },
-      //
-      //   setup(focus, force) {
-      //     if (!this.isEnabled || (!Captcha.cache.needed() && !force)) { return; }
-      //
-      //     if (focus) {
-      //       $.addClass(QR.nodes.el, 'focus');
-      //       this.nodes.counter.focus();
-      //     }
-      //
-      //     if (this.timeouts.destroy) {
-      //       clearTimeout(this.timeouts.destroy);
-      //       delete this.timeouts.destroy;
-      //       return this.reload();
-      //     }
-      //
-      //     if (this.nodes.container) {
-      //       // XXX https://bugzilla.mozilla.org/show_bug.cgi?id=1226835
-      //       $.queueTask(() => {
-      //         let iframe;
-      //         if (this.nodes.container && (d.activeElement === this.nodes.counter) && (iframe = $('iframe[src^="https://www.google.com/recaptcha/"]', this.nodes.container))) {
-      //           iframe.focus();
-      //           return QR.focus();
-      //         }
-      //       }); // Event handler not fired in Firefox
-      //       return;
-      //     }
-      //
-      //     this.nodes.container = $.el('div', { className: 'captcha-container' });
-      //     $.prepend(this.nodes.root, this.nodes.container);
-      //     new MutationObserver(this.afterSetup.bind(this)).observe(this.nodes.container, {
-      //       childList: true,
-      //       subtree: true
-      //     }
-      //     );
-      //
-      //     if (this.noscript) {
-      //       return this.setupNoscript();
-      //     } else {
-      //       return this.setupJS();
-      //     }
-      //   },
-      //
-      //   setupNoscript() {
-      //     const iframe = $.el('iframe', {
-      //       id: 'qr-captcha-iframe',
-      //       scrolling: 'no',
-      //       src: this.noscriptURL()
-      //     }
-      //     );
-      //     const div = $.el('div');
-      //     const textarea = $.el('textarea');
-      //     $.add(div, textarea);
-      //     return $.add(this.nodes.container, [iframe, div]);
-      //   },
-      //
-      //   setupJS() {
-      //     $.global('setupCaptcha', { recaptchaKey: meta.recaptchaKey });
-      //   },
-      //
-      //   afterSetup(mutations) {
-      //     for (var mutation of mutations) {
-      //       for (var node of mutation.addedNodes) {
-      //         var iframe, textarea;
-      //         if (iframe = $.x('./descendant-or-self::iframe[starts-with(@src, "https://www.google.com/recaptcha/")]', node)) { this.setupIFrame(iframe); }
-      //         if (textarea = $.x('./descendant-or-self::textarea', node)) { this.setupTextArea(textarea); }
-      //       }
-      //     }
-      //   },
-      //
-      //   setupIFrame(iframe) {
-      //     let needle;
-      //     if (!doc.contains(iframe)) { return; }
-      //     Captcha.replace.iframe(iframe);
-      //     $.addClass(QR.nodes.el, 'captcha-open');
-      //     this.fixQRPosition();
-      //     $.on(iframe, 'load', this.fixQRPosition);
-      //     if (d.activeElement === this.nodes.counter) { iframe.focus(); }
-      //     // XXX Make sure scroll on space prevention (see src/css/style.css) doesn't cause scrolling of div
-      //     if (['blink', 'edge'].includes($.engine) && (needle = iframe.parentNode, $$('#qr .captcha-container > div > div:first-of-type').includes(needle))) {
-      //       return $.on(iframe.parentNode, 'scroll', function () { return this.scrollTop = 0; });
-      //     }
-      //   },
-      //
-      //   fixQRPosition() {
-      //     if (QR.nodes.el.getBoundingClientRect().bottom > doc.clientHeight) {
-      //       QR.nodes.el.style.top = '';
-      //       return QR.nodes.el.style.bottom = '0px';
-      //     }
-      //   },
-      //
-      //   setupTextArea(textarea) {
-      //     return $.one(textarea, 'input', () => this.save(true));
-      //   },
-      //
-      //   destroy() {
-      //     if (!this.isEnabled) { return; }
-      //     delete this.timeouts.destroy;
-      //     $.rmClass(QR.nodes.el, 'captcha-open');
-      //     if (this.nodes.container) {
-      //       $.global('resetCaptcha');
-      //       $.rm(this.nodes.container);
-      //       return delete this.nodes.container;
-      //     }
-      //   },
-      //
-      //   getOne(isReply) {
-      //     return Captcha.cache.getOne(isReply);
-      //   },
-      //
-      //   save(pasted, token) {
-      //     Captcha.cache.save({
-      //       response: token || $('textarea', this.nodes.container).value,
-      //       timeout: Date.now() + this.lifetime
-      //     });
-      //
-      //     const focus = (d.activeElement?.nodeName === 'IFRAME') && /https?:\/\/www\.google\.com\/recaptcha\//.test(d.activeElement.src);
-      //     if (Captcha.cache.needed()) {
-      //       if (focus) {
-      //         if (QR.cooldown.auto || Conf['Post on Captcha Completion']) {
-      //           this.nodes.counter.focus();
-      //         } else {
-      //           QR.nodes.status.focus();
-      //         }
-      //       }
-      //       this.reload();
-      //     } else {
-      //       if (pasted) {
-      //         this.destroy();
-      //       } else {
-      //         if (this.timeouts.destroy == null) { this.timeouts.destroy = setTimeout(this.destroy.bind(this), 3 * SECOND); }
-      //       }
-      //       if (focus) { QR.nodes.status.focus(); }
-      //     }
-      //
-      //     if (Conf['Post on Captcha Completion'] && !QR.cooldown.auto) { return QR.submit(); }
-      //   },
-      //
-      //   count() {
-      //     const count = Captcha.cache.getCount();
-      //     const loading = Captcha.cache.submitCB ? '...' : '';
-      //     this.nodes.counter.textContent = `Captchas: ${count}${loading}`;
-      //     return this.moreNeeded();
-      //   },
-      //
-      //   reload() {
-      //     if ($('iframe[src^="https://www.google.com/recaptcha/api/fallback?"]', this.nodes.container)) {
-      //       this.destroy();
-      //       return this.setup(false, true);
-      //     } else {
-      //       $.global('resetCaptcha');
-      //     }
-      //   },
-      //
-      //   occupied() {
-      //     return !!this.nodes.container && !this.timeouts.destroy;
-      //   }
-      // }
+  const FIELDS = ['thread', 'name', 'email', 'sub', 'com', 'filename', 'flag'];
+  const LOCKABLE = ['thread', 'name', 'email', 'sub', 'com', 'fileButton', 'filename', 'spoiler', 'flag'];
+  const SELECTORS = {
+    move: '.move', autohide: '#autohide', close: '.close', thread: 'select', form: 'form',
+    sjisToggle: '#sjis-toggle', texButton: '#tex-preview-button',
+    name: '[data-name=name]', email: '[data-name=email]', sub: '[data-name=sub]', com: '[data-name=com]',
+    charCount: '#char-count', texPreview: '#tex-preview', dumpList: '#dump-list', addPost: '#add-post',
+    oekaki: '.oekaki', drawButton: '#qr-draw-button', randomizeButton: '#qr-randomize',
+    compress: '#qr-jpg', view: '#qr-view', restoreNameButton: '#qr-restore-name',
+    fileSubmit: '#file-n-submit', fileButton: '#qr-file-button', noFile: '#qr-no-file',
+    filename: '#qr-filename', spoiler: '#qr-file-spoiler', oekakiButton: '#qr-oekaki-button',
+    fileRM: '#qr-filerm', urlButton: '#url-button', customCooldown: '#custom-cooldown-button',
+    dumpButton: '#dump-button', status: '[type=submit]', fileInput: '[type=file]', splitPost: '#split-post',
   };
-
+  const ICONS = {
+    oekakiButton: 'pencil', urlButton: 'link', customCooldown: 'clock', randomizeButton: 'shuffle',
+    compress: 'shrink', view: 'eye', restoreNameButton: 'undo', splitPost: 'scissors',
+    fileRM: 'xmark', close: 'xmark', dumpButton: 'squarePlus', addPost: 'plus',
+  };
+  const cooldownDelays = { deletion: 60 }; // cooldown for deleting posts/files
+  let cooldownAuto = false, cooldownSeconds = 0, useCustomCooldown;
+  let cooldownChanges, cooldownMaxDelay, cooldownIsSetup, cooldownIsCounting, cooldownTimeout;
+  // Called from QR
+  function setupCooldown() {
+    // Read cooldown times
+    $.extend(cooldownDelays, g.BOARD.cooldowns());
+    // The longest reply cooldown, for use in pruning old reply data
+    cooldownMaxDelay = 0;
+    for (const type in cooldownDelays) {
+      if (!['thread', 'thread_global'].includes(type))
+        cooldownMaxDelay = Math.max(cooldownMaxDelay, cooldownDelays[type]);
+    }
+    cooldownIsSetup = true;
+    startCooldown();
+  }
+  function startCooldown() {
+    const { data } = QR.cooldown;
+    if (!Conf.Cooldown || !cooldownIsSetup || cooldownIsCounting || ((Object.keys(data[g.BOARD.ID] || {}).length + Object.keys(data.global || {}).length) <= 0))
+      return;
+    cooldownIsCounting = true;
+    countCooldown();
+  }
+  function syncCooldowns(data) {
+    QR.cooldown.data = data || dict();
+    startCooldown();
+  }
+  function addCooldown(threadID, postID) {
+    if (!Conf.Cooldown)
+      return;
+    const start = Date.now();
+    const boardID = g.BOARD.ID;
+    setCooldownEntry(boardID, start, { threadID, postID });
+    if (threadID === postID)
+      setCooldownEntry('global', start, { boardID, threadID, postID });
+    saveCooldowns();
+    startCooldown();
+  }
+  function addCooldownDelay(post, delay) {
+    if (!Conf.Cooldown)
+      return;
+    const cooldown = categorizePost(post);
+    cooldown.delay = delay;
+    setCooldownEntry(g.BOARD.ID, Date.now(), cooldown);
+    saveCooldowns();
+    startCooldown();
+  }
+  function addMuteCooldown(delay) {
+    if (!Conf.Cooldown)
+      return;
+    setCooldownEntry(g.BOARD.ID, Date.now(), { type: 'mute', delay });
+    saveCooldowns();
+    startCooldown();
+  }
+  function categorizePost(post) {
+    if (post.thread === 'new')
+      return { type: 'thread' };
+    return {
+      type: !!post.file ? 'image' : 'reply',
+      threadID: +post.thread
+    };
+  }
+  function mergeCooldownChange(data, scope, id, value) {
+    if (value) {
+      (data[scope] || (data[scope] = dict()))[id] = value;
+    } else if (scope in data) {
+      delete data[scope][id];
+      if (Object.keys(data[scope]).length === 0)
+        delete data[scope];
+    }
+  }
+  function setCooldownEntry(scope, id, value) {
+    mergeCooldownChange(QR.cooldown.data, scope, id, value);
+    (cooldownChanges[scope] || (cooldownChanges[scope] = dict()))[id] = value;
+  }
+  function saveCooldowns() {
+    if (!Object.keys(cooldownChanges).length)
+      return;
+    $.get('cooldowns', dict(), ({ cooldowns }) => {
+      for (const scope in cooldownChanges) {
+        for (const id in cooldownChanges[scope]) {
+          mergeCooldownChange(cooldowns, scope, id, cooldownChanges[scope][id]);
+        }
+        QR.cooldown.data = cooldowns;
+      }
+      $.set('cooldowns', cooldowns, () => cooldownChanges = dict());
+    });
+  }
+  function clearCooldowns() {
+    QR.cooldown.data = dict();
+    cooldownChanges = dict();
+    cooldownAuto = false;
+    updateCooldown();
+    $.queueTask($.delete, 'cooldowns');
+  }
+  function updateCooldown() {
+    let cooldown;
+    if (!cooldownIsCounting)
+      return;
+    let save = false;
+    let nCooldowns = 0;
+    const now = Date.now();
+    const { type, threadID } = categorizePost(QR.posts[0]);
+    let seconds = 0;
+    if (Conf.Cooldown) {
+      for (var scope of [g.BOARD.ID, 'global']) {
+        var cooldowns = (QR.cooldown.data[scope] || (QR.cooldown.data[scope] = dict()));
+        for (var start in cooldowns) {
+          cooldown = cooldowns[start];
+          start = +start;
+          var elapsed = Math.floor((now - start) / SECOND);
+          if (elapsed < 0) { // clock changed since then?
+            setCooldownEntry(scope, start, null);
+            save = true;
+            continue;
+          }
+          // Explicit delays from error messages
+          if (cooldown.delay != null) {
+            if (cooldown.delay <= elapsed) {
+              setCooldownEntry(scope, start, null);
+              save = true;
+            } else if (((cooldown.type === type) && (cooldown.threadID === threadID)) || (cooldown.type === 'mute')) {
+              // Delays only apply to the given post type and thread.
+              seconds = Math.max(seconds, cooldown.delay - elapsed);
+            }
+            continue;
+          }
+          // Clean up expired cooldowns
+          var maxDelay = cooldown.threadID !== cooldown.postID
+            ? cooldownMaxDelay : cooldownDelays[scope === 'global'
+            ? 'thread_global' : 'thread'];
+          if (useCustomCooldown)
+            maxDelay = Math.max(maxDelay, parseInt(Conf.customCooldown, 10));
+          if (maxDelay <= elapsed) {
+            setCooldownEntry(scope, start, null);
+            save = true;
+            continue;
+          }
+          if (((type === 'thread') === (cooldown.threadID === cooldown.postID)) && (cooldown.boardID !== g.BOARD.ID)) {
+            // Only cooldowns relevant to this post can set the seconds variable:
+            //   reply cooldown with a reply, thread cooldown with a thread.
+            // Inter-board thread cooldowns only apply on boards other than the one they were posted on.
+            var suffix = scope === 'global' ? '_global' : '';
+            seconds = Math.max(seconds, cooldownDelays[type + suffix] - elapsed);
+            // If additional cooldown is enabled, add the configured seconds to the count.
+            if (useCustomCooldown)
+              seconds = Math.max(seconds, parseInt(Conf.customCooldown, 10) - elapsed);
+          }
+        }
+        nCooldowns += Object.keys(cooldowns).length;
+      }
+    }
+    if (save)
+      saveCooldowns();
+    if (nCooldowns) {
+      clearTimeout(cooldownTimeout);
+      cooldownTimeout = setTimeout(countCooldown, SECOND);
+    } else {
+      cooldownIsCounting = false;
+    }
+    // Update the status when we change posting type.
+    // Don't get stuck at some random number.
+    // Don't interfere with progress status updates.
+    const update = seconds !== cooldownSeconds;
+    cooldownSeconds = seconds;
+    if (update)
+      QR.status();
+  }
+  function countCooldown() {
+    updateCooldown();
+    if ((cooldownSeconds === 0) && cooldownAuto && !QR.req)
+      QR.submit();
+  }
   var QR = {
     postingIsEnabled: false,
     // will be set at init
-    // captcha: undefined as typeof Captcha.v2 | typeof Captcha.t,
     captcha: null,
     min_width: 0,
     min_height: 0,
@@ -17962,15 +17001,6 @@ svg.icon {
     selected: undefined,
     mimeTypes: ['image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'video/webm', 'video/mp4'],
     validExtension: /\.(jpe?g|png|gif|pdf|webm|mp4)$/i,
-    typeFromExtension: {
-      'jpg': 'image/jpeg',
-      'jpeg': 'image/jpeg',
-      'png': 'image/png',
-      'gif': 'image/gif',
-      'pdf': 'application/pdf',
-      'webm': 'video/webm',
-      'mp4': 'video/mp4'
-    },
     extensionFromType: {
       'image/jpeg': 'jpg',
       'image/png': 'png',
@@ -18012,9 +17042,7 @@ svg.icon {
       });
     },
     initReady() {
-      // const captchaVersion = $('#g-recaptcha, #captcha-forced-noscript') ? 'v2' : 't';
-      // QR.captcha = Captcha[captchaVersion];
-      QR.captcha = Captcha.t;
+      QR.captcha = CaptchaT;
       QR.postingIsEnabled = true;
       const { config } = g.BOARD;
       const prop = (key, def) => +(config[key] ?? def);
@@ -18072,11 +17100,8 @@ svg.icon {
       if (!QR.nodes)
         return;
       const { thread } = QR.posts[0];
-      if ((thread !== 'new') && g.threads.get(`${g.BOARD}.${thread}`).isDead) {
-        return QR.abort();
-      } else {
-        return QR.status();
-      }
+      return thread !== 'new' && g.threads.get(`${g.BOARD}.${thread}`).isDead
+        ? QR.abort() : QR.status();
     },
     node() {
       $.on(this.nodes.quote, 'click', QR.quote);
@@ -18114,41 +17139,28 @@ svg.icon {
       $.rmClass(QR.nodes.el, 'dump');
       $.addClass(QR.shortcut, 'disabled');
       new QR.post(true);
-      for (var post of QR.posts.splice(0, QR.posts.length - 1)) {
+      for (var post of QR.posts.splice(0, QR.posts.length - 1))
         post.delete();
-      }
-      QR.cooldown.auto = false;
+      cooldownAuto = false;
       QR.status();
       QR.captcha.destroy();
     },
     focus() {
-      return $.queueTask(() => {
-        // if (!QR.inBubble()) {
+      $.queueTask(() => {
         QR.hasFocus = d.activeElement && QR.nodes.el.contains(d.activeElement);
-        return QR.nodes.el.classList.toggle('focus', QR.hasFocus);
-        // }
+        QR.nodes.el.classList.toggle('focus', QR.hasFocus);
       });
     },
-    // inBubble() {
-    //   const bubbles = $$('iframe[src^="https://www.google.com/recaptcha/api2/frame"]');
-    //   return bubbles.includes(d.activeElement) || bubbles.some(el => (getComputedStyle(el).visibility !== 'hidden') && (el.getBoundingClientRect().bottom > 0));
-    // },
     hide() {
       QR.blur();
       $.addClass(QR.nodes.el, 'autohide');
-      return QR.nodes.autohide.checked = true;
+      QR.nodes.autohide.checked = true;
     },
     unhide() {
       $.rmClass(QR.nodes.el, 'autohide');
-      return QR.nodes.autohide.checked = false;
+      QR.nodes.autohide.checked = false;
     },
-    toggleHide() {
-      if (this.checked) {
-        return QR.hide();
-      } else {
-        return QR.unhide();
-      }
-    },
+    toggleHide() { this.checked ? QR.hide() : QR.unhide(); },
     blur() {
       if (QR.nodes.el.contains(d.activeElement))
         d.activeElement.blur();
@@ -18157,7 +17169,7 @@ svg.icon {
       e.preventDefault();
       Conf.sjisPreview = !Conf.sjisPreview;
       $.set('sjisPreview', Conf.sjisPreview);
-      return QR.nodes.el.classList.toggle('sjis-preview', Conf.sjisPreview);
+      QR.nodes.el.classList.toggle('sjis-preview', Conf.sjisPreview);
     },
     texPreviewShow() {
       if ($.hasClass(QR.nodes.el, 'tex-preview'))
@@ -18169,8 +17181,7 @@ svg.icon {
     texPreviewHide() { $.rmClass(QR.nodes.el, 'tex-preview'); },
     addPost() {
       QR.open();
-      const wasOpen = (QR.nodes && !QR.nodes.el.hidden);
-      if (wasOpen) {
+      if (QR.nodes && !QR.nodes.el.hidden) {
         $.addClass(QR.nodes.el, 'dump');
         new QR.post(true);
       }
@@ -18178,13 +17189,13 @@ svg.icon {
     },
     setCustomCooldown(enabled) {
       Conf.customCooldownEnabled = enabled;
-      QR.cooldown.customCooldown = enabled;
-      return QR.nodes.customCooldown.classList.toggle('disabled', !enabled);
+      useCustomCooldown = enabled;
+      QR.nodes.customCooldown.classList.toggle('disabled', !enabled);
     },
     toggleCustomCooldown() {
       const enabled = $.hasClass(QR.nodes.customCooldown, 'disabled');
       QR.setCustomCooldown(enabled);
-      return $.set('customCooldownEnabled', enabled);
+      $.set('customCooldownEnabled', enabled);
     },
     error(err, focusOverride) {
       let el;
@@ -18198,7 +17209,7 @@ svg.icon {
       const notice = new Notice('warning', el);
       QR.notifications.push(notice);
       if (!Header.areNotificationsEnabled) {
-        if (d.hidden && !QR.cooldown.auto)
+        if (d.hidden && !cooldownAuto)
           return alert(el.textContent);
       } else if (d.hidden || !(focusOverride || d.hasFocus())) {
         const notif = new Notification(el.textContent, {
@@ -18224,9 +17235,8 @@ svg.icon {
     },
     notifications: [],
     cleanNotifications() {
-      for (var notification of QR.notifications) {
+      for (var notification of QR.notifications)
         notification.close();
-      }
       return QR.notifications = [];
     },
     /* Returns true if the QR is disabled. */
@@ -18238,11 +17248,11 @@ svg.icon {
       if ((thread !== 'new') && g.threads.get(`${g.BOARD}.${thread}`).isDead) {
         value = 'Dead';
         disabled = true;
-        QR.cooldown.auto = false;
+        cooldownAuto = false;
       }
-      value = QR.req ? QR.req.progress : QR.cooldown.seconds || value;
+      value = QR.req ? QR.req.progress : cooldownSeconds || value;
       const { status } = QR.nodes;
-      status.value = !value ? 'Submit' : QR.cooldown.auto ? `Auto ${value}` : value;
+      status.value = !value ? 'Submit' : cooldownAuto ? `Auto ${value}` : value;
       status.disabled = disabled || false;
       return status.disabled;
     },
@@ -18252,7 +17262,7 @@ svg.icon {
         const index = QR.posts.indexOf(QR.selected);
         (QR.posts[index + 1] || new QR.post()).select();
         $.addClass(QR.nodes.el, 'dump');
-        return QR.cooldown.auto = true;
+        return cooldownAuto = true;
       }
     },
     quote(e) {
@@ -18288,17 +17298,15 @@ svg.icon {
             $.prepend(frag, $.tn('[code]'));
             $.add(frag, $.tn('[/code]'));
           }
-          for (node of $$((insideCode ? 'br' : '.prettyprint br'), frag)) {
+          for (node of $$((insideCode ? 'br' : '.prettyprint br'), frag))
             $.replace(node, $.tn('\n'));
-          }
           for (node of $$('br', frag)) {
             if (node !== frag.lastChild)
               $.replace(node, $.tn('\n>'));
           }
           g.SITE.insertTags?.(frag);
-          for (node of $$('.linkify[data-original]', frag)) {
+          for (node of $$('.linkify[data-original]', frag))
             $.replace(node, $.tn(node.dataset.original));
-          }
           for (node of $$('.embedder', frag)) {
             if (node.previousSibling?.nodeValue === ' ')
               $.rm(node.previousSibling);
@@ -18364,9 +17372,8 @@ svg.icon {
       const rearrangedDumpList = [...QR.nodes.dumpList.children];
       const newDumps = rearrangedDumpList.splice(newPostIdx, splitCount);
       rearrangedDumpList.splice(idx + 1, 0, ...newDumps);
-      for (const e of rearrangedDumpList) {
+      for (const e of rearrangedDumpList)
         QR.nodes.dumpList.appendChild(e);
-      }
       QR.nodes.el.classList.add('dump');
     },
     getFile() { $.event('QRFile', QR.selected?.file); },
@@ -18374,13 +17381,13 @@ svg.icon {
       const file = QR.selected?.file;
       if (!file || !/^(image|video)\//.test(file.type))
         return;
-      const isVideo = /^video\//.test(file);
+      const isVideo = file.type.startsWith('video/');
       const el = $.el((isVideo ? 'video' : 'img'));
       $.on(el, 'error', () => QR.openError());
       $.on(el, (isVideo ? 'loadeddata' : 'load'), () => {
         e.target.getContext('2d').drawImage(el, 0, 0);
         URL.revokeObjectURL(el.src);
-        return $.event('QRImageDrawn', null, e.target);
+        $.event('QRImageDrawn', null, e.target);
       });
       return el.src = URL.createObjectURL(file);
     },
@@ -18398,7 +17405,7 @@ svg.icon {
       if (source != null)
         file.source = source;
       QR.open();
-      return QR.handleFiles([file]);
+      QR.handleFiles([file]);
     },
     drag(e) {
       // Let it drag anything from the page.
@@ -18408,7 +17415,7 @@ svg.icon {
     },
     dragOver(e) {
       e.preventDefault();
-      return e.dataTransfer.dropEffect = 'copy';
+      e.dataTransfer.dropEffect = 'copy';
     }, // cursor feedback
     dropFile(e) {
       // Let it only handle files from the desktop.
@@ -18416,7 +17423,7 @@ svg.icon {
         return;
       e.preventDefault();
       QR.open();
-      return QR.handleFiles(e.dataTransfer.files);
+      QR.handleFiles(e.dataTransfer.files);
     },
     paste(e) {
       if (!e.clipboardData.items)
@@ -18468,20 +17475,16 @@ svg.icon {
       if (!files.length)
         return;
       QR.cleanNotifications();
-      for (var file of files) {
+      for (var file of files)
         QR.handleFile(file, files.length);
-      }
       $.addClass(QR.nodes.el, 'dump');
-      if ((d.activeElement === QR.nodes.fileButton) && $.hasClass(QR.nodes.fileSubmit, 'has-file')) {
-        return QR.nodes.filename.focus();
-      }
+      if ((d.activeElement === QR.nodes.fileButton) && $.hasClass(QR.nodes.fileSubmit, 'has-file'))
+        QR.nodes.filename.focus();
     },
     handleFile(file, nfiles) {
-      let post;
+      let post = QR.selected;
       const isText = /^text\//.test(file.type);
-      if (nfiles === 1) {
-        post = QR.selected;
-      } else {
+      if (nfiles !== 1) {
         post = QR.posts[QR.posts.length - 1];
         if (isText ? post.com || post.pasting : post.file)
           post = new QR.post();
@@ -18492,19 +17495,18 @@ svg.icon {
       if (QR.nodes.fileButton.disabled)
         return;
       QR.nodes.fileInput.click();
-      return QR.nodes.fileButton.focus();
+      QR.nodes.fileButton.focus();
     },
     generatePostableThreadsList() {
       if (!QR.nodes)
         return;
       const list = QR.nodes.thread;
       const options = [list.firstElementChild];
-      for (var thread of g.BOARD.threads.keys) {
+      for (var thread of g.BOARD.threads.keys)
         options.push($.el('option', {
           value: thread,
           textContent: `Thread ${thread}`
         }));
-      }
       const val = list.value;
       $.rmAll(list);
       $.add(list, options);
@@ -18516,45 +17518,12 @@ svg.icon {
       return (g.VIEW === 'thread' ? $.addClass : $.rmClass)(QR.nodes.el, 'reply-to-thread');
     },
     dialog() {
-      let dialog, event, nodes;
-      QR.nodes = (nodes = {
+      let dialog, nodes;
+      QR.nodes = nodes = {
         el: (dialog = UI.dialog('qr', { innerHTML: QuickReplyPage }))
-      });
-      const setNode = (name, query) => nodes[name] = $(query, dialog);
-      setNode('move', '.move');
-      setNode('autohide', '#autohide');
-      setNode('close', '.close');
-      setNode('thread', 'select');
-      setNode('form', 'form');
-      setNode('sjisToggle', '#sjis-toggle');
-      setNode('texButton', '#tex-preview-button');
-      setNode('name', '[data-name=name]');
-      setNode('email', '[data-name=email]');
-      setNode('sub', '[data-name=sub]');
-      setNode('com', '[data-name=com]');
-      setNode('charCount', '#char-count');
-      setNode('texPreview', '#tex-preview');
-      setNode('dumpList', '#dump-list');
-      setNode('addPost', '#add-post');
-      setNode('oekaki', '.oekaki');
-      setNode('drawButton', '#qr-draw-button');
-      setNode('randomizeButton', '#qr-randomize');
-      setNode('compress', '#qr-jpg');
-      setNode('view', '#qr-view');
-      setNode('restoreNameButton', '#qr-restore-name');
-      setNode('fileSubmit', '#file-n-submit');
-      setNode('fileButton', '#qr-file-button');
-      setNode('noFile', '#qr-no-file');
-      setNode('filename', '#qr-filename');
-      setNode('spoiler', '#qr-file-spoiler');
-      setNode('oekakiButton', '#qr-oekaki-button');
-      setNode('fileRM', '#qr-filerm');
-      setNode('urlButton', '#url-button');
-      setNode('customCooldown', '#custom-cooldown-button');
-      setNode('dumpButton', '#dump-button');
-      setNode('status', '[type=submit]');
-      setNode('fileInput', '[type=file]');
-      setNode('splitPost', '#split-post');
+      };
+      for (const [name, query] of Object.entries(SELECTORS))
+        nodes[name] = $(query, dialog);
       const { config } = g.BOARD;
       const { classList } = QR.nodes.el;
       classList.toggle('forced-anon', QR.forcedAnon);
@@ -18586,8 +17555,8 @@ svg.icon {
       $.on(nodes.compress, 'click', async () => { QR.handleFiles([await QR.convert(QR.selected.file)]); });
       $.on(nodes.view, 'click', QR.preview);
       $.on(nodes.restoreNameButton, 'click', () => { QR.selected.restoreName(); });
-      $.on(nodes.filename, 'focus', function () { return $.addClass(this.parentNode, 'focus'); });
-      $.on(nodes.filename, 'blur', function () { return $.rmClass(this.parentNode, 'focus'); });
+      $.on(nodes.filename, 'focus', function () { $.addClass(this.parentNode, 'focus'); });
+      $.on(nodes.filename, 'blur', function () { $.rmClass(this.parentNode, 'focus'); });
       $.on(nodes.spoiler, 'change', () => QR.selected.nodes.spoiler.click());
       $.on(nodes.oekakiButton, 'click', QR.oekaki.button);
       $.on(nodes.fileRM, 'click', () => QR.selected.rmFile());
@@ -18601,15 +17570,12 @@ svg.icon {
       // We don't receive blur events from captcha iframe.
       $.on(d, 'click', QR.focus);
       // save selected post's data
-      const items = ['thread', 'name', 'email', 'sub', 'com', 'filename', 'flag'];
-      let i = 0;
       const save = function () { QR.selected.save(this); };
-      while ((name = items[i++])) {
-        let node = nodes[name];
+      for (const name of FIELDS) {
+        const node = nodes[name];
         if (!node)
           continue;
-        event = node.nodeName === 'SELECT' ? 'change' : 'input';
-        $.on(nodes[name], event, save);
+        $.on(node, node.nodeName === 'SELECT' ? 'change' : 'input', save);
       }
       if (Conf['Remember QR Size']) {
         $.get('QR Size', '', item => nodes.com.style.cssText = item['QR Size']);
@@ -18623,7 +17589,7 @@ svg.icon {
       QR.persona.load();
       new QR.post(true);
       QR.status();
-      QR.cooldown.setup();
+      setupCooldown();
       QR.captcha.init();
       $.add(d.body, dialog);
       QR.captcha.setup();
@@ -18631,18 +17597,8 @@ svg.icon {
       // Create a custom event when the QR dialog is first initialized.
       // Use it to extend the QR's functionalities, or for XTRM RICE.
       $.event('QRDialogCreation', null, dialog);
-      Icon.set(nodes.oekakiButton, 'pencil');
-      Icon.set(nodes.urlButton, 'link');
-      Icon.set(nodes.customCooldown, 'clock');
-      Icon.set(nodes.randomizeButton, 'shuffle');
-      Icon.set(nodes.compress, 'shrink');
-      Icon.set(nodes.view, 'eye');
-      Icon.set(nodes.restoreNameButton, 'undo');
-      Icon.set(nodes.splitPost, 'scissors');
-      Icon.set(nodes.fileRM, 'xmark');
-      Icon.set(nodes.close, 'xmark');
-      Icon.set(nodes.dumpButton, 'squarePlus');
-      Icon.set(nodes.addPost, 'plus');
+      for (const [name, icon] of Object.entries(ICONS))
+        Icon.set(nodes[name], icon);
     },
     flags() {
       const select = $.el('select', {
@@ -18670,11 +17626,11 @@ svg.icon {
         flag.dataset.name = 'flag';
         flag.dataset.default = '0';
         nodes.flag = flag;
-        return $.add(nodes.form, flag);
+        $.add(nodes.form, flag);
       }
     },
     submit(e) {
-      let captcha, err, filetag;
+      let captcha, err;
       e?.preventDefault();
       const force = e?.shiftKey;
       if (QR.req) {
@@ -18682,11 +17638,11 @@ svg.icon {
         return;
       }
       $.forceSync('cooldowns');
-      if (QR.cooldown.seconds) {
+      if (cooldownSeconds) {
         if (force) {
-          QR.cooldown.clear();
+          clearCooldowns();
         } else {
-          QR.cooldown.auto = !QR.cooldown.auto;
+          cooldownAuto = !cooldownAuto;
           QR.status();
           return;
         }
@@ -18699,11 +17655,10 @@ svg.icon {
       // prevent errors
       if (threadID === 'new') {
         threadID = null;
-        if (g.BOARD.config.require_subject && !post.sub) {
+        if (g.BOARD.config.require_subject && !post.sub)
           err = 'New threads require a subject.';
-        } else if (!g.BOARD.config.text_only && !post.file) {
+        else if (!g.BOARD.config.text_only && !post.file)
           err = 'No file selected.';
-        }
       } else if (g.BOARD.threads.get(threadID).isClosed) {
         err = 'You can\'t reply to this thread anymore.';
       } else if (!post.com && !post.file) {
@@ -18713,27 +17668,23 @@ svg.icon {
       }
       if ((g.BOARD.ID === 'r9k') && !post.com?.match(/[a-z-]/i))
         err || (err = 'Original comment required.');
-      // if (QR.captcha.isEnabled && !((QR.captcha === Captcha.v2) && /\b_ct=/.test(d.cookie) && threadID) && !(err && !force)) {
       if (QR.captcha.isEnabled && !(err && !force)) {
         captcha = QR.captcha.getOne(!!threadID);
-        // if (QR.captcha === Captcha.v2) {
-        //   if (!captcha) { captcha = Captcha.cache.request(!!threadID); }
-        // }
         if (!captcha) {
           err = 'No valid captcha.';
-          QR.captcha.setup(!QR.cooldown.auto || (d.activeElement === QR.nodes.status));
+          QR.captcha.setup(!cooldownAuto || (d.activeElement === QR.nodes.status));
         }
       }
       QR.cleanNotifications();
       if (err && !force) {
         // stop auto-posting
-        QR.cooldown.auto = false;
+        cooldownAuto = false;
         QR.status();
         QR.error(err);
         return;
       }
       // Enable auto-posting if we have stuff to post, disable it otherwise.
-      QR.cooldown.auto = QR.posts.length > 1;
+      cooldownAuto = QR.posts.length > 1;
       post.lock();
       const formData = {
         MAX_FILE_SIZE: QR.max_size,
@@ -18745,7 +17696,6 @@ svg.icon {
         sub: (!QR.forcedAnon && !threadID ? post.sub : undefined),
         com: post.com,
         upfile: post.file,
-        filetag,
         spoiler: post.spoiler,
         flag: post.flag,
       };
@@ -18772,20 +17722,10 @@ svg.icon {
       }
       let cb = (response) => {
         if (response != null) {
-          QR.currentCaptcha = response;
-          // if (QR.captcha === Captcha.v2) {
-          //   if (response.challenge != null) {
-          //     options.form.append('recaptcha_challenge_field', response.challenge);
-          //     options.form.append('recaptcha_response_field', response.response);
-          //   } else {
-          //     options.form.append('g-recaptcha-response', response.response);
-          //   }
-          // } else {
           for (var key in response) {
             var val = response[key];
             options.form.append(key, val);
           }
-          // }
         }
         QR.req = $.ajax(`https://sys.${location.hostname.split('.')[1]}.org/${g.BOARD}/post`, options);
         QR.req.progress = '...';
@@ -18794,24 +17734,15 @@ svg.icon {
         // Wait for captcha to be verified before submitting post.
         QR.req = {
           progress: '...',
-          abort() {
-            // if (QR.captcha === Captcha.v2) {
-            //   Captcha.cache.abort();
-            // }
-            cb = null;
-          }
+          abort() { cb = null; }
         };
         captcha((response) => {
-          // if ((QR.captcha === Captcha.v2) && Captcha.cache.haveCookie()) {
-          //   cb?.();
-          //   if (response) { return Captcha.cache.save(response); }
-          // } else if (response) {
           if (response) {
             cb?.(response);
           } else {
             delete QR.req;
             post.unlock();
-            QR.cooldown.auto = !!Captcha.cache.getCount();
+            cooldownAuto = false;
             QR.status();
           }
         });
@@ -18835,53 +17766,46 @@ svg.icon {
           el.target = '_blank'; // duplicate image link
       } else if (connErr = (!this.response || (this.response.title !== 'Post successful!'))) {
         err = QR.connectionError();
-        //   if ((QR.captcha === Captcha.v2) && QR.currentCaptcha) { Captcha.cache.save(QR.currentCaptcha); }
       } else if (this.status !== 200) {
         err = `Error ${this.statusText} (${this.status})`;
       }
       if (!connErr)
         QR.captcha.setUsed?.();
-      delete QR.currentCaptcha;
       if (err) {
         let m;
         QR.errorCount = (QR.errorCount || 0) + 1;
         if (/captcha|verification/i.test(err.textContent)) {
           // Remove the obnoxious 4chan Pass ad.
-          if (/mistyped/i.test(err.textContent)) {
+          if (/mistyped/i.test(err.textContent))
             err = 'You mistyped the CAPTCHA, or the CAPTCHA malfunctioned.';
-          } else if (/expired/i.test(err.textContent)) {
+          else if (/expired/i.test(err.textContent))
             err = 'This CAPTCHA is no longer valid because it has expired.';
-          }
           // Do not auto post with a wrong captcha.
-          QR.cooldown.auto = false;
+          cooldownAuto = false;
         } else if (connErr) {
           if (QR.errorCount >= 5) {
             // Too many posting errors can ban you. Stop autoposting after 5 errors.
-            QR.cooldown.auto = false;
+            cooldownAuto = false;
           } else {
             // Something must've gone terribly wrong if you get captcha errors without captchas.
             // Don't auto-post indefinitely in that case.
-            QR.cooldown.auto = QR.captcha.isEnabled || connErr;
+            cooldownAuto = QR.captcha.isEnabled || connErr;
             // Too many frequent mistyped captchas will auto-ban you!
             // On connection error, the post most likely didn't go through.
             // If the post did go through, it should be stopped by the duplicate reply cooldown.
-            QR.cooldown.addDelay(post, 2);
+            addCooldownDelay(post, 2);
           }
         } else if (err.textContent && (m = err.textContent.match(/\d+\s+(?:minute|second)/gi)) && !/duplicate|hour/i.test(err.textContent)) {
-          QR.cooldown.auto = !/have\s+been\s+muted/i.test(err.textContent);
+          cooldownAuto = !/have\s+been\s+muted/i.test(err.textContent);
           let seconds = 0;
-          for (var mi of m) {
+          for (var mi of m)
             seconds += (/minute/i.test(mi) ? 60 : 1) * (+mi.match(/\d+/)[0]);
-          }
-          if (/muted/i.test(err.textContent)) {
-            QR.cooldown.addMute(seconds);
-          } else {
-            QR.cooldown.addDelay(post, seconds);
-          }
+          /muted/i.test(err.textContent)
+            ? addMuteCooldown(seconds) : addCooldownDelay(post, seconds);
         } else { // stop auto-posting
-          QR.cooldown.auto = false;
+          cooldownAuto = false;
         }
-        QR.captcha.setup(QR.cooldown.auto && [QR.nodes.status, d.body].includes(d.activeElement));
+        QR.captcha.setup(cooldownAuto && [QR.nodes.status, d.body].includes(d.activeElement));
         QR.status();
         QR.error(err);
         return;
@@ -18898,29 +17822,23 @@ svg.icon {
         threadID,
         postID
       });
-      // XXX deprecated
-      $.event('QRPostSuccessful_', { boardID: g.BOARD.ID, threadID, postID });
       // Enable auto-posting if we have stuff left to post, disable it otherwise.
       const postsCount = QR.posts.length - 1;
-      QR.cooldown.auto = postsCount && isReply;
+      cooldownAuto = postsCount && isReply;
       const lastPostToThread = !QR.posts.slice(1).some(p => p.thread === post.thread);
       if (postsCount) {
         post.rm();
         QR.captcha.setup(d.activeElement === QR.nodes.status);
       } else if (Conf['Persistent QR']) {
         post.rm();
-        if (Conf['Auto Hide QR']) {
-          QR.hide();
-        } else {
-          QR.blur();
-        }
+        Conf['Auto Hide QR'] ? QR.hide() : QR.blur();
       } else {
         QR.close();
       }
       QR.cleanNotifications();
       if (Conf['Posting Success Notifications'])
         QR.notifications.push(new Notice('success', h1.textContent, 5));
-      QR.cooldown.add(threadID, postID);
+      addCooldown(threadID, postID);
       const URL = threadID === postID
         // new thread
         ? `${window.location.origin}/${g.BOARD}/thread/${threadID}`
@@ -18931,12 +17849,8 @@ svg.icon {
       if (URL) {
         const open = Conf['Open Post in New Tab'] || postsCount
           ? () => $.open(URL) : () => location.href = URL;
-        if (threadID === postID) {
-          // XXX 4chan sometimes responds before the thread exists.
-          QR.waitForThread(URL, open);
-        } else {
-          open();
-        }
+        // XXX 4chan sometimes responds before the thread exists.
+        threadID === postID ? QR.waitForThread(URL, open) : open();
       }
       QR.status();
     },
@@ -18946,11 +17860,8 @@ svg.icon {
         $.ajax(url, {
           onloadend() {
             attempts++;
-            if ((attempts >= 6) || (this.status === 200)) {
-              return cb();
-            } else {
-              return setTimeout(check, attempts * SECOND);
-            }
+            return attempts >= 6 || this.status === 200
+              ? cb() : setTimeout(check, attempts * SECOND);
           },
           responseType: 'text',
           type: 'HEAD'
@@ -18963,10 +17874,8 @@ svg.icon {
       if (oldReq && !QR.req.isUploadFinished) {
         delete QR.req;
         oldReq.abort();
-        // if ((QR.captcha === Captcha.v2) && QR.currentCaptcha) { Captcha.cache.save(QR.currentCaptcha); }
-        delete QR.currentCaptcha;
         QR.posts[0].unlock();
-        QR.cooldown.auto = false;
+        cooldownAuto = false;
         QR.notifications.push(new Notice('info', 'QR upload aborted.', 5));
       }
       QR.status();
@@ -19023,220 +17932,38 @@ svg.icon {
       URL.revokeObjectURL(QR.previewUrl);
     },
     cooldown: {
-      seconds: 0,
-      delays: {
-        deletion: 60
-      }, // cooldown for deleting posts/files
-      // set in setup
-      maxDelay: 0,
-      isSetup: false,
-      auto: false,
       data: {},
       // Called from Main
       init() {
         if (!Conf['Quick Reply'])
           return;
         this.data = Conf.cooldowns;
-        this.changes = dict();
-        $.sync('cooldowns', this.sync);
-      },
-      // Called from QR
-      setup() {
-        // Read cooldown times
-        $.extend(QR.cooldown.delays, g.BOARD.cooldowns());
-        // The longest reply cooldown, for use in pruning old reply data
-        QR.cooldown.maxDelay = 0;
-        for (var type in QR.cooldown.delays) {
-          var delay = QR.cooldown.delays[type];
-          if (!['thread', 'thread_global'].includes(type))
-            QR.cooldown.maxDelay = Math.max(QR.cooldown.maxDelay, delay);
-        }
-        QR.cooldown.isSetup = true;
-        QR.cooldown.start();
-      },
-      start() {
-        const { data } = QR.cooldown;
-        if (!Conf.Cooldown || !QR.cooldown.isSetup || QR.cooldown.isCounting || ((Object.keys(data[g.BOARD.ID] || {}).length + Object.keys(data.global || {}).length) <= 0))
-          return;
-        QR.cooldown.isCounting = true;
-        QR.cooldown.count();
-      },
-      sync(data) {
-        QR.cooldown.data = data || dict();
-        QR.cooldown.start();
-      },
-      add(threadID, postID) {
-        if (!Conf.Cooldown)
-          return;
-        const start = Date.now();
-        const boardID = g.BOARD.ID;
-        QR.cooldown.set(boardID, start, { threadID, postID });
-        if (threadID === postID)
-          QR.cooldown.set('global', start, { boardID, threadID, postID });
-        QR.cooldown.save();
-        QR.cooldown.start();
-      },
-      addDelay(post, delay) {
-        if (!Conf.Cooldown)
-          return;
-        const cooldown = QR.cooldown.categorize(post);
-        cooldown.delay = delay;
-        QR.cooldown.set(g.BOARD.ID, Date.now(), cooldown);
-        QR.cooldown.save();
-        QR.cooldown.start();
-      },
-      addMute(delay) {
-        if (!Conf.Cooldown)
-          return;
-        QR.cooldown.set(g.BOARD.ID, Date.now(), { type: 'mute', delay });
-        QR.cooldown.save();
-        QR.cooldown.start();
+        cooldownChanges = dict();
+        $.sync('cooldowns', syncCooldowns);
       },
       delete(post) {
         if (!QR.cooldown.data)
           return;
         const cooldowns = (QR.cooldown.data[post.board.ID] || (QR.cooldown.data[post.board.ID] = dict()));
-        for (var id in cooldowns) {
-          let cooldown = cooldowns[id];
+        for (const id in cooldowns) {
+          const cooldown = cooldowns[id];
           if ((cooldown.delay == null) && (cooldown.threadID === post.thread.ID) && (cooldown.postID === post.ID))
-            QR.cooldown.set(post.board.ID, id, null);
+            setCooldownEntry(post.board.ID, id, null);
         }
-        QR.cooldown.save();
+        saveCooldowns();
       },
       secondsDeletion(post) {
         if (!QR.cooldown.data || !Conf.Cooldown)
           return 0;
         const cooldowns = QR.cooldown.data[post.board.ID] || dict();
-        for (var start in cooldowns) {
-          var cooldown = cooldowns[start];
+        for (const start in cooldowns) {
+          const cooldown = cooldowns[start];
           if ((cooldown.delay == null) && (cooldown.threadID === post.thread.ID) && (cooldown.postID === post.ID)) {
-            var seconds = QR.cooldown.delays.deletion - Math.floor((Date.now() - start) / SECOND);
+            const seconds = cooldownDelays.deletion - Math.floor((Date.now() - start) / SECOND);
             return Math.max(seconds, 0);
           }
         }
         return 0;
-      },
-      categorize(post) {
-        if (post.thread === 'new')
-          return { type: 'thread' };
-        return {
-          type: !!post.file ? 'image' : 'reply',
-          threadID: +post.thread
-        };
-      },
-      mergeChange(data, scope, id, value) {
-        if (value) {
-          (data[scope] || (data[scope] = dict()))[id] = value;
-        } else if (scope in data) {
-          delete data[scope][id];
-          if (Object.keys(data[scope]).length === 0)
-            delete data[scope];
-        }
-      },
-      set(scope, id, value) {
-        QR.cooldown.mergeChange(QR.cooldown.data, scope, id, value);
-        (QR.cooldown.changes[scope] || (QR.cooldown.changes[scope] = dict()))[id] = value;
-      },
-      save() {
-        const { changes } = QR.cooldown;
-        if (!Object.keys(changes).length)
-          return;
-        $.get('cooldowns', dict(), ({ cooldowns }) => {
-          for (var scope in QR.cooldown.changes) {
-            for (var id in QR.cooldown.changes[scope]) {
-              var value = QR.cooldown.changes[scope][id];
-              QR.cooldown.mergeChange(cooldowns, scope, id, value);
-            }
-            QR.cooldown.data = cooldowns;
-          }
-          $.set('cooldowns', cooldowns, () => QR.cooldown.changes = dict());
-        });
-      },
-      clear() {
-        QR.cooldown.data = dict();
-        QR.cooldown.changes = dict();
-        QR.cooldown.auto = false;
-        QR.cooldown.update();
-        $.queueTask($.delete, 'cooldowns');
-      },
-      update() {
-        let cooldown;
-        if (!QR.cooldown.isCounting)
-          return;
-        let save = false;
-        let nCooldowns = 0;
-        const now = Date.now();
-        const { type, threadID } = QR.cooldown.categorize(QR.posts[0]);
-        let seconds = 0;
-        if (Conf.Cooldown) {
-          for (var scope of [g.BOARD.ID, 'global']) {
-            var cooldowns = (QR.cooldown.data[scope] || (QR.cooldown.data[scope] = dict()));
-            for (var start in cooldowns) {
-              cooldown = cooldowns[start];
-              start = +start;
-              var elapsed = Math.floor((now - start) / SECOND);
-              if (elapsed < 0) { // clock changed since then?
-                QR.cooldown.set(scope, start, null);
-                save = true;
-                continue;
-              }
-              // Explicit delays from error messages
-              if (cooldown.delay != null) {
-                if (cooldown.delay <= elapsed) {
-                  QR.cooldown.set(scope, start, null);
-                  save = true;
-                } else if (((cooldown.type === type) && (cooldown.threadID === threadID)) || (cooldown.type === 'mute')) {
-                  // Delays only apply to the given post type and thread.
-                  seconds = Math.max(seconds, cooldown.delay - elapsed);
-                }
-                continue;
-              }
-              // Clean up expired cooldowns
-              var maxDelay = cooldown.threadID !== cooldown.postID
-                ? QR.cooldown.maxDelay : QR.cooldown.delays[scope === 'global'
-                ? 'thread_global' : 'thread'];
-              if (QR.cooldown.customCooldown) {
-                maxDelay = Math.max(maxDelay, parseInt(Conf.customCooldown, 10));
-              }
-              if (maxDelay <= elapsed) {
-                QR.cooldown.set(scope, start, null);
-                save = true;
-                continue;
-              }
-              if (((type === 'thread') === (cooldown.threadID === cooldown.postID)) && (cooldown.boardID !== g.BOARD.ID)) {
-                // Only cooldowns relevant to this post can set the seconds variable:
-                //   reply cooldown with a reply, thread cooldown with a thread.
-                // Inter-board thread cooldowns only apply on boards other than the one they were posted on.
-                var suffix = scope === 'global' ? '_global' : '';
-                seconds = Math.max(seconds, QR.cooldown.delays[type + suffix] - elapsed);
-                // If additional cooldown is enabled, add the configured seconds to the count.
-                if (QR.cooldown.customCooldown)
-                  seconds = Math.max(seconds, parseInt(Conf.customCooldown, 10) - elapsed);
-              }
-            }
-            nCooldowns += Object.keys(cooldowns).length;
-          }
-        }
-        if (save)
-          QR.cooldown.save;
-        if (nCooldowns) {
-          clearTimeout(QR.cooldown.timeout);
-          QR.cooldown.timeout = setTimeout(QR.cooldown.count, SECOND);
-        } else {
-          delete QR.cooldown.isCounting;
-        }
-        // Update the status when we change posting type.
-        // Don't get stuck at some random number.
-        // Don't interfere with progress status updates.
-        const update = seconds !== QR.cooldown.seconds;
-        QR.cooldown.seconds = seconds;
-        if (update)
-          QR.status();
-      },
-      count() {
-        QR.cooldown.update();
-        if ((QR.cooldown.seconds === 0) && QR.cooldown.auto && !QR.req)
-          QR.submit();
       }
     },
     oekaki: {
@@ -19311,17 +18038,9 @@ svg.icon {
         }
       },
       draw: () => $.global('qrTegakiDraw'),
-      button() {
-        if (QR.selected.file) {
-          QR.oekaki.edit();
-        } else {
-          QR.oekaki.toggle();
-        }
-      },
+      button() { QR.selected.file ? QR.oekaki.edit() : QR.oekaki.toggle(); },
       edit() { QR.oekaki.load(() => $.global('qrTegakiLoad')); },
-      toggle() {
-        QR.oekaki.load(() => QR.nodes.oekaki.hidden = !QR.nodes.oekaki.hidden);
-      }
+      toggle() { QR.oekaki.load(() => QR.nodes.oekaki.hidden = !QR.nodes.oekaki.hidden); }
     },
     persona: {
       always: {},
@@ -19333,9 +18052,8 @@ svg.icon {
       init() {
         if (!Conf['Quick Reply'] && (!Conf.Menu || !Conf['Delete Link']))
           return;
-        for (var item of Conf['QR.personas'].split('\n')) {
+        for (var item of Conf['QR.personas'].split('\n'))
           QR.persona.parseItem(item.trim());
-        }
       },
       parseItem(item) {
         if (item[0] === '#')
@@ -19374,14 +18092,13 @@ svg.icon {
         }
       },
       getPassword() {
-        let m;
-        if (QR.persona.pwd != null) {
+        let m = d.cookie.match(/4chan_pass=([^;]+)/);
+        if (QR.persona.pwd != null)
           return QR.persona.pwd;
-        } else if (m = d.cookie.match(/4chan_pass=([^;]+)/)) {
+        else if (m)
           return decodeURIComponent(m[1]);
-        } else {
+        else
           return '';
-        }
       },
       get(cb) {
         $.get('QR.persona', {}, ({ 'QR.persona': persona }) => cb(persona));
@@ -19425,15 +18142,13 @@ svg.icon {
         this.spoiler = e.target.checked;
         if (this === QR.selected)
           QR.nodes.spoiler.checked = this.spoiler;
-        return this.preventAutoPost();
+        this.preventAutoPost();
       });
-      for (var label of $$('label', el)) {
+      for (var label of $$('label', el))
         $.on(label, 'click', e => e.stopPropagation());
-      }
       $.add(QR.nodes.dumpList, el);
-      for (var event of ['dragStart', 'dragEnter', 'dragLeave', 'dragOver', 'dragEnd', 'drop']) {
+      for (var event of ['dragStart', 'dragEnter', 'dragLeave', 'dragOver', 'dragEnd', 'drop'])
         $.on(el, event.toLowerCase(), this[event]);
-      }
       this.thread = g.VIEW === 'thread' ? g.THREADID : 'new';
       const prev = QR.posts[QR.posts.length - 1];
       QR.posts.push(this);
@@ -19448,11 +18163,10 @@ svg.icon {
         this.sub = 'sub' in QR.persona.always
           ? QR.persona.always.sub : '';
         if (QR.nodes.flag) {
-          if (prev) {
+          if (prev)
             this.flag = prev.flag;
-          } else if (persona.flag && persona.flag in g.BOARD.config.board_flags) {
+          else if (persona.flag && persona.flag in g.BOARD.config.board_flags)
             this.flag = persona.flag;
-          }
         }
         if (QR.selected === this)
           this.load();
@@ -19484,7 +18198,7 @@ svg.icon {
       this.isLocked = lock;
       if (this !== QR.selected)
         return;
-      for (const name of ['thread', 'name', 'email', 'sub', 'com', 'fileButton', 'filename', 'spoiler', 'flag']) {
+      for (const name of LOCKABLE) {
         let node = QR.nodes[name];
         if (node)
           node.disabled = lock;
@@ -19510,7 +18224,7 @@ svg.icon {
     }
     load() {
       // Load this post's values.
-      for (const name of ['thread', 'name', 'email', 'sub', 'com', 'filename', 'flag']) {
+      for (const name of FIELDS) {
         let node = QR.nodes[name];
         if (!node)
           continue;
@@ -19526,7 +18240,7 @@ svg.icon {
         return;
       }
       const { name } = input.dataset;
-      if (!['thread', 'name', 'email', 'sub', 'com', 'filename', 'flag'].includes(name))
+      if (!FIELDS.includes(name))
         return;
       const prev = this[name] || input.dataset.default || null;
       this[name] = input.value || input.dataset.default || null;
@@ -19547,9 +18261,9 @@ svg.icon {
           break;
         case 'name':
         case 'flag':
-          if (this[name] !== prev) { // only save manual changes, not values filled in by persona settings
+          // only save manual changes, not values filled in by persona settings
+          if (this[name] !== prev)
             QR.persona.set(this);
-          }
           break;
       }
       if (!forced)
@@ -19560,7 +18274,7 @@ svg.icon {
         return;
       // Do this in case people use extensions
       // that do not trigger the `input` event.
-      for (const name of ['thread', 'name', 'email', 'sub', 'com', 'filename', 'spoiler', 'flag']) {
+      for (const name of FIELDS) {
         let node = QR.nodes[name];
         if (!node)
           continue;
@@ -19570,10 +18284,10 @@ svg.icon {
     preventAutoPost() {
       // Disable auto-posting if you're editing the first post
       // during the last 5 seconds of the cooldown.
-      if (QR.cooldown.auto && (this === QR.posts[0])) {
-        QR.cooldown.update(); // adding/removing file can change cooldown
-        if (QR.cooldown.seconds <= 5)
-          QR.cooldown.auto = false;
+      if (cooldownAuto && (this === QR.posts[0])) {
+        updateCooldown(); // adding/removing file can change cooldown
+        if (cooldownSeconds <= 5)
+          cooldownAuto = false;
       }
     }
     setComment(com) {
@@ -19686,21 +18400,16 @@ svg.icon {
         this.originalName = file.name;
         this.file = await this.validateFile(file);
         this.originalName = file.name;
-        if (Conf['Randomize Filename'] && !this.file.name.toLowerCase().includes('[sound=')) {
+        if (Conf['Randomize Filename'] && !this.file.name.toLowerCase().includes('[sound='))
           this.randomizeName(false);
-        } else {
+        else
           this.filename = this.file.name;
-        }
         this.filesize = $.bytesToString(this.file.size);
         $.addClass(this.nodes.el, 'has-file', 'has-' + this.file.type.split('/')[0]);
         QR.captcha.moreNeeded();
         URL.revokeObjectURL(this.URL);
         this.saveFilename();
-        if (this === QR.selected) {
-          this.showFileData();
-        } else {
-          this.updateFilename();
-        }
+        this === QR.selected ? this.showFileData() : this.updateFilename();
         this.rmMetadata();
         this.nodes.el.dataset.type = this.file.type;
         this.nodes.el.style.backgroundImage = '';
@@ -19775,11 +18484,10 @@ svg.icon {
           this.fileError(`Video too large (video: ${videoHeight}x${videoWidth}px, max: ${max_height}x${max_width}px)`);
         if ((videoHeight < QR.min_height) || (videoWidth < QR.min_width))
           this.fileError(`Video too small (video: ${videoHeight}x${videoWidth}px, min: ${QR.min_height}x${QR.min_width}px)`);
-        if (!isFinite(duration)) {
+        if (!isFinite(duration))
           this.fileError('Video lacks duration metadata (try remuxing)');
-        } else if (duration > QR.max_duration_video) {
+        else if (duration > QR.max_duration_video)
           this.fileError(`Video too long (video: ${duration}s, max: ${QR.max_duration_video}s)`);
-        }
         if (BoardConfig.noAudio(g.BOARD.ID) && $.hasAudio(el))
           this.fileError('Audio not allowed');
       }
@@ -19848,10 +18556,9 @@ svg.icon {
       this.preventAutoPost();
     }
     rmMetadata() {
-      for (var attr of ['type', 'height', 'width', 'duration']) {
+      for (var attr of ['type', 'height', 'width', 'duration'])
         // XXX https://bugzilla.mozilla.org/show_bug.cgi?id=1021289
         this.nodes.el.removeAttribute(`data-${attr}`);
-      }
     }
     saveFilename() {
       this.file.newName = (this.filename || '').replace(/[/\\]/g, '-');
@@ -19876,11 +18583,9 @@ svg.icon {
         $.rmClass(QR.nodes.oekaki, 'has-file');
         $.rmClass(QR.nodes.fileSubmit, 'has-file', 'has-image', 'has-video');
       }
-      if (this.file?.source != null) {
-        QR.nodes.fileSubmit.dataset.source = this.file.source;
-      } else {
-        QR.nodes.fileSubmit.removeAttribute('data-source');
-      }
+      this.file?.source != null
+        ? (QR.nodes.fileSubmit.dataset.source = this.file.source)
+        : QR.nodes.fileSubmit.removeAttribute('data-source');
       QR.nodes.spoiler.checked = this.spoiler;
     }
     pasteText(file) {
@@ -19931,7 +18636,7 @@ svg.icon {
   }
   QR.post = post;
 
-  const KEY_NAMES = {
+  const KEYS = {
       8: '', // return
       13: 'Enter',
       27: 'Esc',
@@ -19944,35 +18649,34 @@ svg.icon {
       186: 'Semicolon',
       188: 'Comma',
       190: 'Period',
-      191: 'Slash',
+      191: 'Slash'
   };
   var Keybinds = {
       init() {
           if (!Conf.Keybinds)
               return;
-          for (var hotkey in Config.hotkeys) {
+          for (var hotkey in Config.hotkeys)
               $.sync(hotkey, Keybinds.sync);
-          }
           var init = () => {
               $.off(d, '4chanXInitFinished', init);
               $.on(d, 'keydown', Keybinds.keydown);
-              for (var node of $$('[accesskey]')) {
+              for (var node of $$('[accesskey]'))
                   node.removeAttribute('accesskey');
-              }
           };
           $.on(d, '4chanXInitFinished', init);
       },
-      sync(key, hotkey) { return Conf[hotkey] = key; },
+      sync(key, hotkey) { Conf[hotkey] = key; },
       keydown(e) {
-          let key, thread, threadRoot, catalog, notifications;
-          if (!(key = Keybinds.keyCode(e)))
+          let thread, threadRoot, catalog, post;
+          const key = Keybinds.keyCode(e);
+          if (!key)
               return;
           const tag = {
               [Conf['Spoiler tags']]: 'spoiler',
               [Conf['Code tags']]: 'code',
               [Conf['Eqn tags']]: 'eqn',
               [Conf['Math tags']]: 'math',
-              [Conf['SJIS tags']]: 'sjis',
+              [Conf['SJIS tags']]: 'sjis'
           }[key];
           const mode = {
               [Conf['Paged mode']]: 'paged',
@@ -19994,177 +18698,88 @@ svg.icon {
               thread = Get.threadFromRoot(threadRoot);
           }
           let hasAction = false;
+          // Runs fn if key is bound to name. Returns true on a match, so || acts as else-if.
+          const on = (name, fn) => {
+              if (key !== Conf[name])
+                  return false;
+              fn();
+              return hasAction = true;
+          };
           // QR & Options
           if (QR.postingIsEnabled) {
-              if (key === Conf['Open empty QR']) {
-                  Keybinds.qr();
-                  hasAction = true;
-              }
-              else if (key === Conf['Post from URL']) {
-                  QR.handleUrl('');
-                  hasAction = true;
-              }
-              else if (key === Conf['Add new post']) {
-                  QR.addPost();
-                  hasAction = true;
-              }
-              else if (key === Conf['Open QR'] && threadRoot) {
-                  Keybinds.qr(threadRoot);
-                  hasAction = true;
-              }
+              on('Open empty QR', () => Keybinds.qr()) ||
+                  on('Post from URL', () => QR.handleUrl('')) ||
+                  on('Add new post', () => QR.addPost()) ||
+                  (threadRoot && on('Open QR', () => Keybinds.qr(threadRoot)));
           }
-          if (key === Conf['Toggle board list'] && Conf['Custom Board Navigation']) {
-              Header.toggleBoardList();
-              hasAction = true;
-          }
-          if (key === Conf['Toggle header']) {
-              Header.toggleBarVisibility();
-              hasAction = true;
-          }
-          if (key === Conf['Open settings']) {
-              Settings.open();
-              hasAction = true;
-          }
-          if (key === Conf.Close) {
-              if (Settings.dialog) {
-                  Settings.close();
-              }
-              else if ((notifications = $$('.notification')).length) {
-                  for (var notification of notifications) {
-                      $('.close', notification).click();
-                  }
-              }
-              else if (QR.nodes?.preview) {
-                  QR.closePreview();
-              }
-              else if (QR.nodes && !(QR.nodes.el.hidden || (window.getComputedStyle(QR.nodes.form).display === 'none'))) {
-                  if (Conf['Persistent QR']) {
-                      QR.hide();
-                  }
-                  else {
-                      QR.close();
-                  }
-              }
-              else if (Embedding.lastEmbed) {
-                  Embedding.closeFloat();
-              }
-              hasAction = true;
-          }
+          if (Conf['Custom Board Navigation'])
+              on('Toggle board list', () => Header.toggleBoardList());
+          on('Toggle header', () => Header.toggleBarVisibility());
+          on('Open settings', () => Settings.open());
+          on('Close', () => Keybinds.close());
           if (target.nodeName === 'TEXTAREA' && tag) {
               Keybinds.tags(tag, target);
               hasAction = true;
           }
           if (QR.nodes && !QR.nodes.el.hidden) {
-              if (key === Conf['Toggle sage']) {
-                  Keybinds.sage();
-                  hasAction = true;
-              }
-              if (key === Conf['Toggle Cooldown'] && $.hasClass(QR.nodes.fileSubmit, 'custom-cooldown')) {
-                  QR.toggleCustomCooldown();
-                  hasAction = true;
-              }
-              if (key === Conf['Submit QR'] && !QR.status()) {
-                  QR.submit();
-                  hasAction = true;
-              }
+              on('Toggle sage', () => Keybinds.sage());
+              if (key === Conf['Toggle Cooldown'] && $.hasClass(QR.nodes.fileSubmit, 'custom-cooldown'))
+                  on('Toggle Cooldown', () => QR.toggleCustomCooldown());
+              if (key === Conf['Submit QR'] && !QR.status())
+                  on('Submit QR', () => QR.submit());
           }
           // Index/Thread related
-          if (key === Conf.Update) {
-              switch (g.VIEW) {
-                  case 'thread':
+          if (['index', 'thread'].includes(g.VIEW)) {
+              on('Update', () => {
+                  if (g.VIEW === 'thread') {
                       if (ThreadUpdater.enabled)
                           ThreadUpdater.update();
-                      hasAction = true;
-                      break;
-                  case 'index':
-                      if (indexEnabled)
-                          Index.update();
-                      hasAction = true;
-              }
+                  }
+                  else if (indexEnabled)
+                      Index.update();
+              });
           }
           if (ThreadWatcher.enabled) {
-              if (key === Conf.Watch && thread) {
-                  ThreadWatcher.toggle(thread);
-                  hasAction = true;
-              }
-              if (key === Conf['Update thread watcher']) {
-                  ThreadWatcher.buttonFetchAll();
-                  hasAction = true;
-              }
-              if (key === Conf['Toggle thread watcher']) {
-                  ThreadWatcher.toggleWatcher();
-                  hasAction = true;
-              }
+              if (thread)
+                  on('Watch', () => ThreadWatcher.toggle(thread));
+              on('Update thread watcher', () => ThreadWatcher.buttonFetchAll());
+              on('Toggle thread watcher', () => ThreadWatcher.toggleWatcher());
           }
-          if (key === Conf['Toggle threading'] && QuoteThreading.ready) {
-              QuoteThreading.toggleThreading();
-              hasAction = true;
-          }
+          if (QuoteThreading.ready)
+              on('Toggle threading', () => QuoteThreading.toggleThreading());
           // Images
           if (ImageExpand.enabled) {
               if (key === Conf['Expand image'] && threadRoot) {
-                  var post = Get.postFromNode(Keybinds.post(threadRoot));
-                  if (post.file) {
-                      ImageExpand.toggle(post);
-                      hasAction = true;
-                  }
+                  post = Get.postFromNode(Keybinds.post(threadRoot));
+                  if (post.file)
+                      on('Expand image', () => ImageExpand.toggle(post));
               }
-              if (key === Conf['Expand images']) {
-                  ImageExpand.cb.toggleAll();
-                  hasAction = true;
-              }
+              on('Expand images', () => ImageExpand.cb.toggleAll());
           }
-          if (key === Conf['Open Gallery'] && Gallery.enabled) {
-              Gallery.cb.toggle();
-              hasAction = true;
-          }
-          if (key === Conf.fappeTyme && FappeTyme.nodes?.fappe) {
-              FappeTyme.toggle('fappe');
-              hasAction = true;
-          }
-          if (key === Conf.werkTyme && FappeTyme.nodes?.werk) {
-              FappeTyme.toggle('werk');
-              hasAction = true;
-          }
+          if (Gallery.enabled)
+              on('Open Gallery', () => Gallery.cb.toggle());
+          if (FappeTyme.nodes?.fappe)
+              on('fappeTyme', () => FappeTyme.toggle('fappe'));
+          if (FappeTyme.nodes?.werk)
+              on('werkTyme', () => FappeTyme.toggle('werk'));
           // Board Navigation
-          if (key === Conf['Front page']) {
-              if (indexEnabled) {
-                  Index.userPageNav(1);
-              }
-              else {
-                  location.href = `/${g.BOARD}/`;
-              }
-              hasAction = true;
-          }
-          if (key === Conf['Open front page']) {
-              $.open(`${location.origin}/${g.BOARD}/`);
-              hasAction = true;
-          }
+          on('Front page', () => indexEnabled ? Index.userPageNav(1) : location.href = `/${g.BOARD}/`);
+          on('Open front page', () => $.open(`${location.origin}/${g.BOARD}/`));
           if (g.VIEW === 'index') {
-              if (key === Conf['Next page']) {
+              const page = key === Conf['Next page'] ? 'next' : key === Conf['Previous page'] ? 'prev' : null;
+              if (page) {
                   if (indexEnabled) {
                       if (!['paged', 'infinite'].includes(Conf['Index Mode']))
                           return;
-                      $('.next button', Index.pagelist).click();
+                      $(`.${page} button`, Index.pagelist).click();
                   }
                   else {
-                      $(g.SITE.selectors.nav.next)?.click();
-                  }
-                  hasAction = true;
-              }
-              if (key === Conf['Previous page']) {
-                  if (indexEnabled) {
-                      if (!['paged', 'infinite'].includes(Conf['Index Mode']))
-                          return;
-                      $('.prev button', Index.pagelist).click();
-                  }
-                  else {
-                      $(g.SITE.selectors.nav.prev)?.click();
+                      $(g.SITE.selectors.nav[page])?.click();
                   }
                   hasAction = true;
               }
               if (key === Conf['Search form']) {
-                  var searchInput = indexEnabled
+                  const searchInput = indexEnabled
                       ? Index.searchInput : g.SITE.selectors.searchBox
                       ? $(g.SITE.selectors.searchBox) : undefined;
                   if (searchInput) {
@@ -20173,83 +18788,80 @@ svg.icon {
                       hasAction = true;
                   }
               }
-              if (key === Conf['Mark thread read'] && thread && UnreadIndex.enabled) {
-                  UnreadIndex.markRead.call(threadRoot);
-                  hasAction = true;
-              }
+              if (thread && UnreadIndex.enabled)
+                  on('Mark thread read', () => UnreadIndex.markRead.call(threadRoot));
           }
-          if (mode && indexEnabledOn(g.BOARD)) {
+          if (mode && indexEnabledOn(g.BOARD))
               location.href = g.VIEW === 'index' ? `#${mode}` : `/${g.BOARD}/#${mode}`;
-          }
-          if (key === Conf['Open catalog'] && (catalog = CatalogLinks.catalog())) {
+          if (key === Conf['Open catalog'] && (catalog = CatalogLinks.catalog()))
               location.href = catalog;
-          }
-          if (key === Conf['Cycle sort type'] && indexEnabled) {
-              Index.cycleSortType();
-              hasAction = true;
-          }
+          if (indexEnabled)
+              on('Cycle sort type', () => Index.cycleSortType());
           // Thread Navigation
           if (threadRoot) {
               if (g.VIEW === 'index') {
-                  if (key === Conf['Next thread']) {
-                      Nav.scroll(1);
-                      hasAction = true;
-                  }
-                  else if (key === Conf['Previous thread']) {
-                      Nav.scroll(-1);
-                      hasAction = true;
-                  }
-                  else if (key === Conf['Expand thread']) {
-                      ExpandThread.toggle(thread);
-                      // Keep thread from moving off screen when contracted.
-                      Header.scrollTo(threadRoot);
-                      hasAction = true;
-                  }
-                  else if (key === Conf['Open thread']) {
-                      Keybinds.open(thread);
-                      hasAction = true;
-                  }
-                  else if (key === Conf['Open thread tab']) {
-                      Keybinds.open(thread, true);
-                      hasAction = true;
-                  }
+                  on('Next thread', () => Nav.scroll(1)) ||
+                      on('Previous thread', () => Nav.scroll(-1)) ||
+                      on('Expand thread', () => {
+                          ExpandThread.toggle(thread);
+                          // Keep thread from moving off screen when contracted.
+                          Header.scrollTo(threadRoot);
+                      }) ||
+                      on('Open thread', () => Keybinds.open(thread)) ||
+                      on('Open thread tab', () => Keybinds.open(thread, true));
               }
               // Reply Navigation
               if (dir !== undefined) {
                   Keybinds.hl(dir, threadRoot);
                   hasAction = true;
               }
-              if (key === Conf['Quick Filter MD5']) {
+              on('Quick Filter MD5', () => {
                   post = Keybinds.post(threadRoot);
                   Keybinds.hl(1, threadRoot);
                   Filter.quickFilterMD5.call(post, e);
-                  hasAction = true;
-              }
+              });
               if (QuoteYou.db) {
-                  if (key === Conf['Previous Post Quoting You']) {
-                      QuoteYou.cb.seek('preceding');
-                      hasAction = true;
-                  }
-                  if (key === Conf['Next Post Quoting You']) {
-                      QuoteYou.cb.seek('following');
-                      hasAction = true;
-                  }
+                  on('Previous Post Quoting You', () => QuoteYou.cb.seek('preceding'));
+                  on('Next Post Quoting You', () => QuoteYou.cb.seek('following'));
               }
           }
-          if (key === Conf.Hide && thread && ThreadHiding.db) {
-              Header.scrollTo(threadRoot);
-              ThreadHiding.toggle(thread);
-              hasAction = true;
+          if (thread && ThreadHiding.db) {
+              on('Hide', () => {
+                  Header.scrollTo(threadRoot);
+                  ThreadHiding.toggle(thread);
+              });
           }
           if (hasAction) {
               e.preventDefault();
               e.stopPropagation();
           }
       },
+      close() {
+          const notifications = $$('.notification');
+          if (Settings.dialog) {
+              Settings.close();
+          }
+          else if (notifications.length) {
+              for (const notification of notifications)
+                  $('.close', notification).click();
+          }
+          else if (QR.nodes?.preview) {
+              QR.closePreview();
+          }
+          else if (QR.nodes && !(QR.nodes.el.hidden || window.getComputedStyle(QR.nodes.form).display === 'none')) {
+              Conf['Persistent QR'] ? QR.hide() : QR.close();
+          }
+          else if (ReportLink.dialog) {
+              ReportLink.close();
+          }
+          else if (Embedding.lastEmbed) {
+              Embedding.closeFloat();
+          }
+      },
       keyCode(e) {
           function keyName(kc) {
-              if (kc in KEY_NAMES)
-                  return KEY_NAMES[kc];
+              if (kc in KEYS)
+                  return KEYS[kc];
               if ((48 <= kc && kc <= 57) || (65 <= kc && kc <= 90))
                   return String.fromCharCode(kc).toLowerCase(); // 0-9, A-Z
               if (96 <= kc && kc <= 105)
@@ -20283,14 +18895,14 @@ svg.icon {
       tags(tag, ta) {
           BoardConfig.ready(() => {
               const { config } = g.BOARD;
-              const TAG_SUPPORT = {
+              const TAGS = {
                   spoiler: 'spoilers',
                   code: 'code_tags',
                   math: 'math_tags',
                   eqn: 'math_tags',
-                  sjis: 'sjis_tags',
+                  sjis: 'sjis_tags'
               };
-              const supported = !!config[TAG_SUPPORT[tag]];
+              const supported = !!config[TAGS[tag]];
               if (!supported)
                   new Notice('warning', `[${tag}] tags are not supported on /${g.BOARD}/.`, 20);
           });
@@ -20302,7 +18914,7 @@ svg.icon {
                   `[${tag}]` + value.slice(selStart, selEnd) + `[/${tag}]` +
                   value.slice(selEnd);
           // Move the caret to the end of the selection.
-          const range = (`[${tag}]`).length + selEnd;
+          const range = `[${tag}]`.length + selEnd;
           ta.setSelectionRange(range, range);
           // Fire the 'input' event
           $.event('input', null, ta);
@@ -20312,21 +18924,15 @@ svg.icon {
           if (g.VIEW !== 'index')
               return;
           const url = Get.url('thread', thread);
-          if (tab) {
-              return $.open(url);
-          }
-          else {
-              return location.href = url;
-          }
+          tab ? $.open(url) : location.href = url;
       },
       hl(delta, thread) {
           const replySelector = `${g.SITE.selectors.postContainer}${g.SITE.selectors.highlightable.reply}`;
           const { highlight } = g.SITE.classes;
           const postEl = $(`${replySelector}.${highlight}`, thread);
           if (!delta) {
-              if (postEl) {
+              if (postEl)
                   $.rmClass(postEl, highlight);
-              }
               return;
           }
           if (postEl) {
@@ -20358,6 +18964,29 @@ svg.icon {
       }
   };
 
+  const versionKey = (v) => v.replace(/^XT /i, '').replace(/\d+/g, x => x.padStart(5, '0'));
+  const migrate = (key, fn) => (data, set) => { if (data[key] != null)
+    set(key, fn(data[key])); };
+  const MIGRATIONS = [
+    ['1.14.17.2', migrate('jsWhitelist', v => v + '\n\nhttps://hcaptcha.com\nhttps://*.hcaptcha.com')],
+    ['1.14.20.4', migrate('archiveLists', v => v
+        .replace('https://mayhemydg.github.io/archives.json/archives.json', 'https://4chenz.github.io/archives.json/archives.json')
+        .replace('https://nstepien.github.io/archives.json/archives.json', 'https://4chenz.github.io/archives.json/archives.json'))],
+    ['2.3.1.0', migrate('boardnav', v => v.replace('[external-text:"FAQ","4chan XT"]', `[external-text:"FAQ","${meta.faq}"]`))],
+    ['2.3.6.0', (data, set) => set('RelativeTime', data['Relative Post Dates'] ? (data['Relative Date Title'] ? 'Hover' : 'Show') : 'No')],
+    ['1.14.22.3', migrate('sauces', v => v
+        .replace(/https:\/\/www\.deviantart\.com\/gallery\/#\/d%\$1%\$2;regexp:\/\^\\w\+_by_\\w\+\[_-\]d\(\[\\da-z\]\{6\}\)\\b\|\^d\(\[\\da-z\]\{6\}\)-\[\\da-z\]\{8\}-\//g, 'javascript:void(open("https://www.deviantart.com/"+%$1.replace(/_/g,"-")+"/art/"+parseInt(%$2,36)));regexp:/^\\w+_by_(\\w+)[_-]d([\\da-z]{6})\\b/')
+        .replace(/\/\/imgops\.com\/%URL/g, '//imgops.com/start?url=%URL'))],
+    ['2.30.0.0', migrate('sauces', v => v
+        .replace(/^#?\s*https:\/\/www\.google\.com\/searchbyimage\?(?:sbisrc=[^&]+&)?image_url=%(IMG|T?URL)(?:&safe=\w+)?[^\n]*\n?/mg, (_match, capture) => v.includes('lens.google.com') ? '' : `https://lens.google.com/uploadbyurl?url=%${capture}\n`)
+        .replace(/^#?\s*https?:\/\/(?:[a-z0-9-]+\.)*fireden\.net\/_\/search\/image\/%s?MD5\/?[^\n]*\n?/mg, '')
+        .replace(/^#?\s*https?:\/\/(?:www\.)?gif-explode\.com\/%URL[^\n]*\n?/mg, ''))],
+    ['2.9.0.0', (data, set) => {
+        set('XEmbedder', data['Embed Tweets inline with fxTwitter'] ? 'fxt' : 'tf');
+        set('fxtMaxReplies', data['Resolve Tweet Replies'] ? (data['Resolve all Tweet Replies'] ? 100 : 1) : 0);
+        set('fxtLang', data['Translate non-English Tweets to English'] ? 'en' : '');
+      }],
+  ];
   var Settings = {
     dialog: undefined,
     init() {
@@ -20378,22 +19007,18 @@ svg.icon {
       add('Keybinds', this.keybinds);
       $.on(d, 'AddSettingsSection', Settings.addSection);
       $.on(d, 'OpenSettings', e => Settings.open(e.detail));
-      if ((g.SITE.software === 'yotsuba') && Conf['Disable Native Extension']) {
-        if ($.hasStorage) {
-          // Run in page context to handle case where 4chan X has localStorage access but not the page.
-          // (e.g. Pale Moon 26.2.2, GM 3.8, cookies disabled for 4chan only)
-          $.global('disableNativeExtension');
-        } else {
-          $.global('disableNativeExtensionNoStorage');
-        }
-      }
+      if ((g.SITE.software === 'yotsuba') && Conf['Disable Native Extension'])
+        // Run in page context to handle case where 4chan X has localStorage access but not the page.
+        // (e.g. Pale Moon 26.2.2, GM 3.8, cookies disabled for 4chan only)
+        $.hasStorage ? $.global('disableNativeExtension')
+          : $.global('disableNativeExtensionNoStorage');
     },
     open(openSection) {
       let dialog, sectionToOpen;
       if (Settings.dialog)
         return;
       $.event('CloseMenu');
-      Settings.dialog = (dialog = $.el('div', { id: 'overlay' }, settingsHtml));
+      Settings.dialog = dialog = $.el('div', { id: 'overlay' }, settingsHtml);
       $.on($('.export', dialog), 'click', Settings.export);
       $.on($('.import', dialog), 'click', Settings.import);
       $.on($('.reset', dialog), 'click', Settings.reset);
@@ -20521,9 +19146,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         var obj = Config.main[keyFS];
         var fs = $.el('fieldset', { innerHTML: `<legend>${keyFS}</legend>` });
         addCheckboxes(fs, obj);
-        if (keyFS === 'Posting and Captchas') {
+        if (keyFS === 'Posting and Captchas')
           $.add(fs, $.el('p', { innerHTML: 'For more info on captcha options and issues, see the <a href="' + meta.captchaFAQ + '" target="_blank">captcha FAQ</a>.' }));
-        }
         $.add(section, fs);
       }
       addCheckboxes($('div[data-name="JSON Index"] > .suboption-list', section), Config.Index);
@@ -20578,12 +19202,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         $.get('hiddenThreads', dict(), ({ hiddenThreads }) => {
           if ($.hasStorage && (g.SITE.software === 'yotsuba')) {
             let boardID;
-            for (boardID in hiddenThreads['4chan.org']?.boards) {
+            for (boardID in hiddenThreads['4chan.org']?.boards)
               localStorage.removeItem(`4chan-hide-t-${boardID}`);
-            }
-            for (boardID in hiddenThreads.boards) {
+            for (boardID in hiddenThreads.boards)
               localStorage.removeItem(`4chan-hide-t-${boardID}`);
-            }
           }
           $.delete(['hiddenThreads', 'hiddenPosts']);
         });
@@ -20673,11 +19295,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       reader.onload = (e) => {
         try {
           Settings.loadSettings(dict.json(e.target.result), (err) => {
-            if (err) {
+            if (err)
               output.textContent = 'Import failed due to an error.';
-            } else if (confirm('Import successful. Reload now?')) {
+            else if (confirm('Import successful. Reload now?'))
               window.location.reload();
-            }
           });
         } catch (err) {
           output.textContent = 'Import failed due to an error.';
@@ -20691,12 +19312,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       const changes = dict();
       const set = (key, value) => data[key] = (changes[key] = value);
       // XXX https://github.com/greasemonkey/greasemonkey/issues/2600
-      if (corrupted = (version[0] === '"')) {
+      if (corrupted = (version[0] === '"'))
         try {
           version = JSON.parse(version);
         } catch (error) { }
-      }
-      const compareString = version.replace(/^XT /i, '').replace(/\d+/g, x => x.padStart(5, '0'));
       if (corrupted) {
         for (key in data) {
           val = data[key];
@@ -20708,43 +19327,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           }
         }
       }
-      if (compareString < '00001.00014.00022.00003') {
-        if (data.sauces != null) {
-          set('sauces', data.sauces.replace(/https:\/\/www\.deviantart\.com\/gallery\/#\/d%\$1%\$2;regexp:\/\^\\w\+_by_\\w\+\[_-\]d\(\[\\da-z\]\{6\}\)\\b\|\^d\(\[\\da-z\]\{6\}\)-\[\\da-z\]\{8\}-\//g, 'javascript:void(open("https://www.deviantart.com/"+%$1.replace(/_/g,"-")+"/art/"+parseInt(%$2,36)));regexp:/^\\w+_by_(\\w+)[_-]d([\\da-z]{6})\\b/').replace(/\/\/imgops\.com\/%URL/g, '//imgops.com/start?url=%URL'));
-        }
-      }
-      if (compareString < '00002.00030.00000.00000') {
-        if (data.sauces != null) {
-          set('sauces', data.sauces
-            .replace(/^#?\s*https:\/\/www\.google\.com\/searchbyimage\?(?:sbisrc=[^&]+&)?image_url=%(IMG|T?URL)(?:&safe=\w+)?[^\n]*\n?/mg, (match, capture) => data.sauces.includes('lens.google.com') ? '' : `https://lens.google.com/uploadbyurl?url=%${capture}\n`)
-            .replace(/^#?\s*https?:\/\/(?:[a-z0-9-]+\.)*fireden\.net\/_\/search\/image\/%s?MD5\/?[^\n]*\n?/mg, '')
-            .replace(/^#?\s*https?:\/\/(?:www\.)?gif-explode\.com\/%URL[^\n]*\n?/mg, ''));
-        }
-      }
-      if (compareString < '00001.00014.00017.00002') {
-        if (data.jsWhitelist != null) {
-          set('jsWhitelist', data.jsWhitelist + '\n\nhttps://hcaptcha.com\nhttps://*.hcaptcha.com');
-        }
-      }
-      if (compareString < '00001.00014.00020.00004') {
-        if (data.archiveLists != null) {
-          set('archiveLists', data.archiveLists
-            .replace('https://mayhemydg.github.io/archives.json/archives.json', 'https://4chenz.github.io/archives.json/archives.json')
-            .replace('https://nstepien.github.io/archives.json/archives.json', 'https://4chenz.github.io/archives.json/archives.json'));
-        }
-      }
-      if (compareString < '00002.00003.00001.00000') {
-        if (data.boardnav) {
-          set('boardnav', data.boardnav.replace('[external-text:"FAQ","4chan XT"]', `[external-text:"FAQ","${meta.faq}"]`));
-        }
-      }
-      if (compareString < '00002.00003.00006.00000') {
-        set('RelativeTime', data['Relative Post Dates'] ? (data['Relative Date Title'] ? 'Hover' : 'Show') : 'No');
-      }
-      if (compareString === '00002.00009.00000.00000') {
-        set('XEmbedder', data['Embed Tweets inline with fxTwitter'] ? 'fxt' : 'tf');
-        set('fxtMaxReplies', data['Resolve Tweet Replies'] ? (data['Resolve all Tweet Replies'] ? 100 : 1) : 0);
-        set('fxtLang', data['Translate non-English Tweets to English'] ? 'en' : '');
+      const current = versionKey(version);
+      for (const [before, run] of MIGRATIONS) {
+        if (current < versionKey(before))
+          run(data, set);
       }
       return changes;
     },
@@ -20760,11 +19346,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     reset() {
       if (confirm('Your current settings will be entirely wiped, are you sure?')) {
         $.clear((err) => {
-          if (err) {
+          if (err)
             $('.imp-exp-result').textContent = 'Import failed due to an error.';
-          } else if (confirm('Reset successful. Reload now?')) {
+          else if (confirm('Reset successful. Reload now?'))
             window.location.reload();
-          }
         });
       }
     },
@@ -20812,13 +19397,11 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     advanced(section) {
       let input, name;
       $.extend(section, { innerHTML: AdvancedPage });
-      for (var warning of $$('.warning', section)) {
+      for (var warning of $$('.warning', section))
         warning.hidden = Conf[warning.dataset.feature];
-      }
       const inputs = dict();
-      for (input of $$('[name]', section)) {
+      for (input of $$('[name]', section))
         inputs[input.name] = input;
-      }
       $.on(inputs.archiveLists, 'change', () => {
         $.set('lastarchivecheck', 0);
         Conf.lastarchivecheck = 0;
@@ -20844,15 +19427,13 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           input = inputs[key];
           input[input.type === 'checkbox' ? 'checked' : 'value'] = val;
           input.hidden = false; // XXX prevent Firefox from adding initialization to undo queue
-          if (key in Settings) {
+          if (key in Settings)
             Settings[key].call(input);
-          }
         }
       });
       const listImageHost = $.id('list-fourchanImageHost');
-      for (var textContent of ImageHost.suggestions) {
+      for (var textContent of ImageHost.suggestions)
         $.add(listImageHost, $.el('option', { textContent }));
-      }
       const interval = inputs.Interval;
       const customCSS = inputs['Custom CSS'];
       const applyCSS = $('#apply-css', section);
@@ -20867,9 +19448,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       $.on(applyCSS, 'click', () => CustomCSS.update());
       $.on(timeLocale, 'change', Settings.setTimeLocale);
       const itemsArchive = dict();
-      for (name of ['archives', 'selectedArchives', 'lastarchivecheck']) {
+      for (name of ['archives', 'selectedArchives', 'lastarchivecheck'])
         itemsArchive[name] = Conf[name];
-      }
       $.get(itemsArchive, (itemsArchive) => {
         $.extend(Conf, itemsArchive);
         Redirect.selectArchives();
@@ -20880,7 +19460,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       const updateArchives = $('#update-archives', section);
       $.on(boardSelect, 'change', () => {
         $('tbody > :not([hidden])', table).hidden = true;
-        $(`tbody > .${this.value}`, table).hidden = false;
+        $(`tbody > .${boardSelect.value}`, table).hidden = false;
       });
       $.on(updateArchives, 'click', () => Redirect.update(() => Settings.addArchiveTable(section)));
       $.on(inputs.beepVolume, 'change', () => { ThreadUpdater.playBeep(false); });
@@ -20929,9 +19509,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           selected: boardID === g.BOARD.ID
         }));
         o = archBoards[boardID];
-        for (var item of ['thread', 'threadJSON', 'post', 'file']) {
+        for (var item of ['thread', 'threadJSON', 'post', 'file'])
           $.add(row, Settings.addArchiveCell(boardID, o, item));
-        }
         rows.push(row);
       }
       if (rows.length === 0) {
@@ -21027,11 +19606,9 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       }
     },
     togglecss() {
-      if (($('textarea[name=usercss]', $.x('ancestor::fieldset[1]', this)).disabled = ($.id('apply-css').disabled = !this.checked))) {
-        CustomCSS.rmStyle();
-      } else {
-        CustomCSS.addStyle();
-      }
+      ($('textarea[name=usercss]', $.x('ancestor::fieldset[1]', this)).disabled =
+        ($.id('apply-css').disabled = !this.checked))
+        ? CustomCSS.rmStyle() : CustomCSS.addStyle();
       $.cb.checked.call(this);
     },
     setTimeLocale(e) {
@@ -21092,9 +19669,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       const defaults = Object.fromEntries(Object.entries(Config.hotkeys).map(([key, value]) => [key, value[0]]));
       $.set(defaults, () => {
         Object.assign(Conf, defaults);
-        for (const [key, value] of Object.entries(defaults)) {
+        for (const [key, value] of Object.entries(defaults))
           Settings.keyBindInputs[key].value = value;
-        }
       });
     },
   };
@@ -21206,13 +19782,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       return function () {
         if (ImageCommon.decodeError(this, file))
           return;
-        return ImageCommon.error(this, post, file, 3 * SECOND, URL => {
-          if (URL) {
-            return this.src = URL + (this.src === URL ? '?' + Date.now() : '');
-          } else {
-            $.rm(this);
-          }
-        });
+        return ImageCommon.error(this, post, file, 3 * SECOND, URL => URL ? (this.src = URL + (this.src === URL
+          ? '?' + Date.now() : '')) : $.rm(this));
       };
     }
   };
@@ -21239,7 +19810,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           const el = $.el('a', {
               href: 'javascript:;',
               title: 'Prefetch Images',
-              className: 'disabled',
+              className: 'disabled'
           });
           Icon.set(el, 'bolt', 'Prefetch');
           $.on(el, 'click', this.toggle);
@@ -21266,9 +19837,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           });
           video.setAttribute('muted', 'muted');
           video.dataset.md5 = thumb.dataset.md5;
-          for (const attr of ['height', 'width', 'maxHeight', 'maxWidth']) {
+          for (const attr of ['height', 'width', 'maxHeight', 'maxWidth'])
               video.style[attr] = thumb.style[attr];
-          }
           video.src = file.url;
           $.replace(thumb, video);
           file.thumb = video;
@@ -21296,9 +19866,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               return;
           file.isPrefetched = true;
           if (file.videoThumb) {
-              for (clone of post.clones) {
+              for (clone of post.clones)
                   clone.file.thumb.preload = 'auto';
-              }
               thumb.preload = 'auto';
               // XXX Cloned video elements with poster in Firefox cause momentary display of image loading icon.
               if ($.engine === 'gecko')
@@ -21310,18 +19879,16 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               el.preload = 'auto';
           if (replace && isImage) {
               $.on(el, 'load', () => {
-                  for (clone of post.clones) {
+                  for (clone of post.clones)
                       clone.file.thumb.src = url;
-                  }
                   return thumb.src = url;
               });
           }
           return el.src = url;
       },
       prefetchAll(post) {
-          for (const file of post.files) {
+          for (const file of post.files)
               ImageLoader.prefetch(post, file);
-          }
       },
       toggle() {
           ImageLoader.prefetchEnabled = !ImageLoader.prefetchEnabled;
@@ -21337,12 +19904,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
                   for (const file of post.files) {
                       if (file.videoThumb) {
                           const { thumb } = file;
-                          if (Header.isNodeVisible(thumb) || (post.nodes.root === qpClone)) {
-                              thumb.play();
-                          }
-                          else {
-                              thumb.pause();
-                          }
+                          Header.isNodeVisible(thumb) || post.nodes.root === qpClone
+                              ? thumb.play() : thumb.pause();
                       }
                   }
               }
@@ -21368,13 +19931,9 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
                   // Remove old width and height.
                   thumb.removeAttribute('style');
                   // Enforce thumbnail size if thumbnail is replaced.
-                  thumb.style.maxHeight = (thumb.style.maxWidth = this.isReply ? '125px' : '250px');
-                  if (thumb.src) {
-                      thumb.src = file.thumbURL;
-                  }
-                  else {
-                      thumb.dataset.src = file.thumbURL;
-                  }
+                  thumb.style.maxHeight = thumb.style.maxWidth = this.isReply ? '125px' : '250px';
+                  thumb.src ? thumb.src = file.thumbURL
+                      : thumb.dataset.src = file.thumbURL;
               }
           }
       }
@@ -21537,12 +20096,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           const { post } = DeleteLink;
           const fileOnly = $.hasClass(this, 'delete-file');
           const auto = DeleteLink.auto[+fileOnly];
-          if (auto[post.fullID]) {
-              delete auto[post.fullID];
-          }
-          else {
-              auto[post.fullID] = true;
-          }
+          auto[post.fullID] ? delete auto[post.fullID] : auto[post.fullID] = true;
           this.textContent = DeleteLink.linkText(fileOnly);
           if (!DeleteLink.cooldown.seconds[post.fullID])
               DeleteLink.delete(post, fileOnly);
@@ -21652,7 +20206,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       }
   };
 
-  var ReportLink = {
+  var ReportLink$1 = {
       init() {
           if (!['index', 'thread'].includes(g.VIEW) || !Conf.Menu || !Conf['Report Link'])
               return;
@@ -21661,24 +20215,65 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               href: 'javascript:;',
               textContent: 'Report'
           });
-          $.on(a, 'click', ReportLink.report);
+          $.on(a, 'click', ReportLink$1.report);
           Menu.menu.addEntry({ el: a, order: 10, open(post) {
-                  ReportLink.url = `//sys.${location.hostname.split('.')[1]}.org/${post.board}/imgboard.php?mode=report&no=${post}`;
-                  if (d.cookie.indexOf('pass_enabled=1') >= 0) {
-                      ReportLink.dims = 'width=350,height=275';
-                  }
-                  else {
-                      ReportLink.dims = 'width=400,height=550';
-                  }
+                  ReportLink$1.post = post;
+                  ReportLink$1.url = `//sys.${location.hostname.split('.')[1]}.org/${post.board}/imgboard.php?mode=report&no=${post}`;
+                  ReportLink$1.dims = d.cookie.indexOf('pass_enabled=1') >= 0
+                      ? { width: '350px', height: '275px' } : { width: '400px', height: '550px' };
                   return true;
               }
           });
       },
       report() {
-          const { url, dims } = ReportLink;
-          const id = Date.now();
-          const set = `toolbar=0,scrollbars=1,location=0,status=1,menubar=0,resizable=1,${dims}`;
-          window.open(url, id, set);
+          ReportLink$1.close();
+          const { post, url, dims } = ReportLink$1;
+          if (!Conf['Inline Report']) {
+              const set = `toolbar=0,scrollbars=1,location=0,status=1,menubar=0,resizable=1,width=${parseInt(dims.width, 10)},height=${parseInt(dims.height, 10)}`;
+              window.open(url, Date.now(), set);
+              return;
+          }
+          const dialog = UI.dialog('inline-report', { innerHTML: '<div class="move">' +
+                  '<a href="javascript:;" class="jump" title="Jump to post">→</a>' +
+                  '<a href="javascript:;" class="close" title="Close">×</a></div>'
+          });
+          if (!dialog.style.top && !dialog.style.bottom) {
+              Object.assign(dialog.style, { top: '50px', right: '0px' });
+          }
+          const iframe = $.el('iframe', { src: url });
+          $.extend(iframe.style, { ...dims, border: 'none' });
+          $('.move', dialog).prepend(`Report Post No.${post.ID}`);
+          $.on($('.jump', dialog), 'click', () => Header.scrollTo(post.nodes.root));
+          $.on($('.close', dialog), 'click', ReportLink$1.close);
+          $.on($('.move', dialog), 'mousedown', ReportLink$1.dragStart);
+          $.on(window, 'message', ReportLink$1.message);
+          $.add(dialog, iframe);
+          $.add(d.body, dialog);
+          Object.assign(ReportLink$1, { dialog, iframe, reportedID: post.ID });
+      },
+      close() {
+          if (!ReportLink$1.dialog)
+              return;
+          ReportLink$1.dragEnd();
+          $.off(window, 'message', ReportLink$1.message);
+          $.rm(ReportLink$1.dialog);
+          delete ReportLink$1.dialog;
+          delete ReportLink$1.iframe;
+      },
+      message(e) {
+          const origin = new URL(ReportLink$1.iframe.src, location.href).origin;
+          if (e.origin === origin && e.data === `reported ${ReportLink$1.reportedID}`)
+              ReportLink$1.close();
+      },
+      // Hide the iframe while dragging so it doesn't swallow mouse events
+      dragStart() {
+          ReportLink$1.iframe.style.visibility = 'hidden';
+          $.on(d, 'mouseup', ReportLink$1.dragEnd);
+      },
+      dragEnd() {
+          $.off(d, 'mouseup', ReportLink$1.dragEnd);
+          if (ReportLink$1.iframe)
+              ReportLink$1.iframe.style.visibility = '';
       }
   };
 
@@ -21687,10 +20282,9 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           if (!Conf['Disable Autoplaying Sounds'])
               return;
           $.addClass(doc, 'anti-autoplay');
-          for (var audio of $$('audio[autoplay]', doc)) {
+          for (var audio of $$('audio[autoplay]', doc))
               this.stop(audio);
-          }
-          window.addEventListener('loadstart', (e => this.stop(e.target)), true);
+          window.addEventListener('loadstart', e => this.stop(e.target), true);
           Callbacks.Post.push({
               name: 'Disable Autoplaying Sounds',
               cb: this.node
@@ -21729,21 +20323,20 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       init() {
           if (Conf['Custom Board Titles'])
               this.db = new DataBoard('customTitles', null, true);
-          $.asap((() => d.body), () => $.asap((() => $('hr')), Banner.ready));
+          $.asap(() => d.body, () => $.asap(() => $('hr'), Banner.ready));
           PageReady.ready(() => $.queueTask(Banner.load));
       },
       ready() {
           const banner = $(".boardBanner");
           const { children } = banner;
-          if ((g.VIEW === 'thread') && Conf['Remove Thread Excerpt']) {
+          if ((g.VIEW === 'thread') && Conf['Remove Thread Excerpt'])
               Banner.setTitle(children[1].textContent);
-          }
           children[0].title = "Click to change";
           $.on(children[0], 'click', Banner.cb.toggle);
           if (Conf['Custom Board Titles']) {
               Banner.custom(children[1]);
               if (children[2])
-                  return Banner.custom(children[2]);
+                  Banner.custom(children[2]);
           }
       },
       load() {
@@ -21767,12 +20360,11 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       },
       cb: {
           toggle() {
-              if (!Banner.choices?.length) {
-                  Banner.choices = Conf.knownBanners.split(',').slice();
-              }
+              if (!Banner.choices?.length)
+                  Banner.choices = Conf.knownBanners.split(',');
               const i = Math.floor(Banner.choices.length * Math.random());
               const banner = Banner.choices.splice(i, 1);
-              return $('img', this.parentNode).src = `//s.4cdn.org/image/title/${banner}`;
+              $('img', this.parentNode).src = `//s.4cdn.org/image/title/${banner}`;
           },
           click(e) {
               var _a, _b;
@@ -21780,23 +20372,21 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
                   return;
               (_a = Banner.original)[_b = this.className] ?? (_a[_b] = this.cloneNode(true));
               this.contentEditable = true;
-              for (const br of $$('br', this)) {
+              for (const br of $$('br', this))
                   $.replace(br, $.tn('\n'));
-              }
               this.focus();
           },
           keydown(e) {
               e.stopPropagation();
               if (!e.shiftKey && (e.keyCode === 13))
-                  return this.blur();
+                  this.blur();
           },
           blur() {
-              for (const br of $$('br', this)) {
+              for (const br of $$('br', this))
                   $.replace(br, $.tn('\n'));
-              }
               if (this.textContent = this.textContent.replace(/\n*$/, '')) {
                   this.contentEditable = false;
-                  return Banner.db.set({
+                  Banner.db.set({
                       boardID: g.BOARD.ID,
                       threadID: this.className,
                       val: {
@@ -21820,14 +20410,13 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           const { className } = child;
           child.title = `Ctrl/\u2318+click to edit board ${className.slice(5).toLowerCase()}`;
           child.spellcheck = false;
-          for (const event of ['click', 'keydown', 'blur']) {
+          for (const event of ['click', 'keydown', 'blur'])
               $.on(child, event, Banner.cb[event]);
-          }
           let data = Banner.db.get({ boardID: g.BOARD.ID, threadID: className });
           if (data) {
               if (Conf['Persistent Custom Board Titles'] || (data.orig === child.textContent)) {
                   Banner.original[className] = child.cloneNode(true);
-                  return child.textContent = data.title;
+                  child.textContent = data.title;
               }
               else {
                   Banner.db.delete({ boardID: g.BOARD.ID, threadID: className });
@@ -21858,7 +20447,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       const info = $.el('span', { className: 'file-info' });
       FileInfoFormat.format(Conf.fileInfo, this, info);
       $.prepend(this.file.text, info);
-    },
+    }
   };
 
   var Fourchan = {
@@ -21871,14 +20460,13 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       initBoard() {
           if (g.BOARD.config.code_tags) {
               $.on(window, 'prettyprint:cb', (e) => {
-                  let post, pre;
-                  if (!(post = g.posts.get(e.detail.ID)))
-                      return;
-                  if (!(pre = $$('.prettyprint', post.nodes.comment)[+e.detail.i]))
+                  let post = g.posts.get(e.detail.ID);
+                  let pre = $$('.prettyprint', post.nodes.comment)[+e.detail.i];
+                  if (!post || !pre)
                       return;
                   if (!$.hasClass(pre, 'prettyprinted')) {
                       pre.innerHTML = e.detail.html;
-                      return $.addClass(pre, 'prettyprinted');
+                      $.addClass(pre, 'prettyprinted');
                   }
               });
               $.global('fourChanPrettyPrintListener');
@@ -21910,13 +20498,12 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       code() {
           if (this.isClone)
               return;
-          return $.ready(() => {
+          $.ready(() => {
               const iterable = $$('.prettyprint', this.nodes.comment);
               for (let i = 0; i < iterable.length; i++) {
                   var pre = iterable[i];
-                  if (!$.hasClass(pre, 'prettyprinted')) {
+                  if (!$.hasClass(pre, 'prettyprinted'))
                       $.event('prettyprint', { ID: this.fullID, i, html: pre.innerHTML }, window);
-                  }
               }
           });
       },
@@ -21926,9 +20513,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           // XXX <wbr> tags frequently break MathJax; remove them.
           let wbrs = $$('wbr', this.nodes.comment);
           if (wbrs.length) {
-              for (var wbr of wbrs) {
+              for (var wbr of wbrs)
                   $.rm(wbr);
-              }
               this.nodes.comment.normalize();
           }
           var cb = () => {
@@ -21938,7 +20524,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               $.event('mathjax', null, this.nodes.comment);
           };
           $.on(d, 'PostsInserted', cb);
-          return cb();
+          cb();
       }
   };
 
@@ -21954,8 +20540,9 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           });
       },
       node() {
-          let span, uid;
-          if (this.isClone || !((uid = this.info.uniqueID) && (span = this.nodes.uniqueID)))
+          let span = this.nodes.uniqueID;
+          let uid = this.info.uniqueID;
+          if (this.isClone || !(uid && span))
               return;
           const rgb = IDColor.ids[uid] || IDColor.compute(uid);
           // Style the damn node.
@@ -22001,7 +20588,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       },
       set(post) {
           const match = (post.info.uniqueID || post.info.capcode) === IDHighlight.uniqueID;
-          return $[match ? 'addClass' : 'rmClass'](post.nodes.post, 'highlight');
+          $[match ? 'addClass' : 'rmClass'](post.nodes.post, 'highlight');
       },
       click(post) {
           return () => {
@@ -22018,7 +20605,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               return;
           Callbacks.Thread.push({
               name: 'Count Posts by ID',
-              cb() { return IDPostCount.thread = this; }
+              cb() { IDPostCount.thread = this; }
           });
           Callbacks.Post.push({
               name: 'Count Posts by ID',
@@ -22026,18 +20613,17 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           });
       },
       node() {
-          if (this.nodes.uniqueID && (this.thread === IDPostCount.thread)) {
+          if (this.nodes.uniqueID && (this.thread === IDPostCount.thread))
               $.on(this.nodes.uniqueID, 'mouseover', IDPostCount.count);
-          }
       },
       count() {
           const { uniqueID } = Get.postFromNode(this).info;
           let n = 0;
           IDPostCount.thread.posts.forEach((post) => {
               if (post.info.uniqueID === uniqueID)
-                  return n++;
+                  n++;
           });
-          return this.title = `${n} post${n === 1 ? '' : 's'} by this ID`;
+          this.title = `${n} post${n === 1 ? '' : 's'} by this ID`;
       }
   };
 
@@ -22063,12 +20649,12 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               $.add(this.nodes.post, moveNote);
           }
       },
-      template: (capcode) => { "<a href=\"https://www.4chan.org/feedback\" target=\"_blank\">feedback</a>" + (ModContact.specific[capcode]()).innerHTML; },
+      template: (capcode) => ({ innerHTML: '<a href="https://www.4chan.org/feedback" target="_blank">feedback</a>' + ModContact.specific[capcode]().innerHTML }),
       specific: {
           Mod: () => ({ innerHTML: " <a href=\"https://www.4chan-x.net/4chan-irc.html\" target=\"_blank\">IRC</a>" }),
           Manager: () => ModContact.specific.Mod(),
           Developer: () => ({ innerHTML: " <a href=\"https://github.com/4chan\" target=\"_blank\">github</a>" }),
-          Admin: () => ({ innerHTML: " <a href=\"https://x.com/hiroyuki_ni\" target=\"_blank\">twitter</a>" }),
+          Admin: () => ({ innerHTML: " <a href=\"https://x.com/hiroyuki_ni\" target=\"_blank\">twitter</a>" })
       },
       moveNote: {}
   };
@@ -22079,19 +20665,17 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               return;
           let pathname = location.pathname.split(/\/+/);
           if (g.SITE.software === 'yotsuba') {
-              switch (g.VIEW) {
-                  case 'thread':
-                      pathname[2] = 'thread';
-                      pathname = pathname.slice(0, 4);
-                      break;
-                  case 'index':
-                      pathname = pathname.slice(0, 3);
-                      break;
+              if (g.VIEW === 'thread') {
+                  pathname[2] = 'thread';
+                  pathname = pathname.slice(0, 4);
+              }
+              else if (g.VIEW === 'index') {
+                  pathname = pathname.slice(0, 3);
               }
           }
           pathname = pathname.join('/');
           if (location.pathname !== pathname)
-              return history.replaceState(history.state, '', `${location.protocol}//${location.host}${pathname}${location.hash}`);
+              history.replaceState(history.state, '', `${location.protocol}//${location.host}${pathname}${location.hash}`);
       }
   };
 
@@ -22109,9 +20693,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       },
       node() {
           if (this.isClone) {
-              for (const buttons of $$('.postJumper', this.nodes.info)) {
+              for (const buttons of $$('.postJumper', this.nodes.info))
                   PostJumper.addListeners(buttons);
-              }
               return;
           }
           if (this.nodes.uniqueIDRoot)
@@ -22193,10 +20776,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           });
       },
       setup(psa) {
-          let btn, hr;
+          let hr = $(g.SITE.selectors.psaTop)?.previousElementSibling;
           PSAHiding.psa = psa;
           PSAHiding.text = psa.dataset.utc ?? psa.innerHTML;
-          if (g.SITE.selectors.psaTop && (hr = $(g.SITE.selectors.psaTop)?.previousElementSibling) && (hr.nodeName === 'HR'))
+          if (g.SITE.selectors.psaTop && hr && (hr.nodeName === 'HR'))
               PSAHiding.hr = hr;
           PSAHiding.content = $.el('div');
           const entry = {
@@ -22210,20 +20793,17 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           };
           Header.menu.addEntry(entry);
           $.on(entry.el, 'click', PSAHiding.toggle);
-          PSAHiding.btn = (btn = $.el('a', {
+          const btn = $.el('a', {
               title: 'Mark announcement as read and hide.',
               className: 'hide-announcement-button',
               href: 'javascript:;',
-              textContent: '➖︎',
-          }));
+              textContent: '➖︎'
+          });
+          PSAHiding.btn = btn;
           Icon.set(btn, 'squareMinus');
           $.on(btn, 'click', PSAHiding.toggle);
-          if (psa.firstChild?.tagName === 'HR') {
-              $.after(psa.firstChild, btn);
-          }
-          else {
-              $.prepend(psa, btn);
-          }
+          psa.firstChild?.tagName === 'HR'
+              ? $.after(psa.firstChild, btn) : $.prepend(psa, btn);
           PSAHiding.sync(Conf.hiddenPSAList);
           $.rmClass(doc, 'hide-announcement');
           $.sync('hiddenPSAList', PSAHiding.sync);
@@ -22231,30 +20811,22 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       toggle() {
           const hide = $.hasClass(this, 'hide-announcement-button');
           const set = (hiddenPSAList) => {
-              if (hide) {
-                  return hiddenPSAList[g.SITE.ID] = PSAHiding.text;
-              }
-              else {
-                  delete hiddenPSAList[g.SITE.ID];
-              }
+              hide ? hiddenPSAList[g.SITE.ID] = PSAHiding.text
+                  : delete hiddenPSAList[g.SITE.ID];
           };
           set(Conf.hiddenPSAList);
           PSAHiding.sync(Conf.hiddenPSAList);
-          return $.get('hiddenPSAList', Conf.hiddenPSAList, ({ hiddenPSAList }) => {
+          $.get('hiddenPSAList', Conf.hiddenPSAList, ({ hiddenPSAList }) => {
               set(hiddenPSAList);
               $.set('hiddenPSAList', hiddenPSAList);
           });
       },
       sync(hiddenPSAList) {
           const { psa, content } = PSAHiding;
-          psa.hidden = (hiddenPSAList[g.SITE.ID] === PSAHiding.text);
+          psa.hidden = hiddenPSAList[g.SITE.ID] === PSAHiding.text;
           // Remove content to prevent autoplaying sounds from hidden announcements
-          if (psa.hidden) {
-              $.add(content, [...psa.childNodes]);
-          }
-          else {
-              $.add(psa, [...content.childNodes]);
-          }
+          psa.hidden ? $.add(content, [...psa.childNodes])
+              : $.add(psa, [...content.childNodes]);
           if (PSAHiding.hr)
               PSAHiding.hr.hidden = psa.hidden;
       }
@@ -22306,7 +20878,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           ThreadLinks.process(this.nodes.reply);
       },
       catalogNode() { ThreadLinks.process(this.nodes.thumb.parentNode); },
-      process: (link) => link.target = '_blank',
+      process: (link) => link.target = '_blank'
   };
 
   const Tinyboard = {
@@ -22340,21 +20912,19 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           switch (ipCount - MarkNewIPs.ipCount) {
               case (postCount - MarkNewIPs.postCount) + deletedPosts.length:
                   var i = MarkNewIPs.ipCount;
-                  for (fullID of newPosts) {
+                  for (fullID of newPosts)
                       MarkNewIPs.markNew(g.posts.get(fullID), ++i);
-                  }
                   break;
               case -deletedPosts.length:
-                  for (fullID of newPosts) {
+                  for (fullID of newPosts)
                       MarkNewIPs.markOld(g.posts.get(fullID));
-                  }
                   break;
           }
           MarkNewIPs.ipCount = ipCount;
           MarkNewIPs.postCount = postCount;
       },
       markNew(post, ipCount) {
-          const suffix = ((Math.floor(ipCount / 10)) % 10) === 1
+          const suffix = (Math.floor(ipCount / 10) % 10) === 1
               ? 'th' : ['st', 'nd', 'rd'][(ipCount % 10) - 1] || 'th'; // fuck switches
           const counter = $.el('span', {
               className: 'ip-counter',
@@ -22370,183 +20940,154 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       }
   };
 
-  var ThreadStats = {
-      postCount: 0,
-      fileCount: 0,
-      postIndex: 0,
+  let statsThread, statsTimeout, lastPageUpdate;
+  let statsPostCount = 0, statsFileCount = 0, statsPostIndex = 0;
+  let postCountEl, fileCountEl, ipCountEl, pageCountEl;
+  function countThreadStats() {
+      const { posts } = statsThread;
+      const n = posts.keys.length;
+      for (let i = statsPostIndex; i < n; i++) {
+          const post = posts.get(posts.keys[i]);
+          if (!post.isFetchedQuote) {
+              statsPostCount++;
+              statsFileCount += post.files.length;
+          }
+      }
+      statsPostIndex = n;
+  }
+  function onStatsThreadUpdate(e) {
+      fetchStatsPage();
+      if (e.detail[404])
+          return;
+      ({ postCount: statsPostCount, fileCount: statsFileCount } = e.detail);
+      statsPostIndex = statsThread.posts.keys.length;
+      renderThreadStats();
+      refetchStatsPage();
+  }
+  function onStatsPostsInserted() {
+      if (statsThread.posts.keys.length <= statsPostIndex)
+          return;
+      countThreadStats();
+      renderThreadStats();
+      refetchStatsPage();
+  }
+  function renderThreadStats() {
+      postCountEl.textContent = statsPostCount;
+      fileCountEl.textContent = statsFileCount;
+      if (ipCountEl) {
+          if (statsThread.ipCount) {
+              ipCountEl.textContent = statsThread.ipCount;
+          }
+          else if (g.BOARD?.config.user_ids) {
+              const IDs = new Set();
+              g.posts.forEach(post => { IDs.add(post.info.uniqueID); });
+              ipCountEl.textContent = IDs.size;
+          }
+          else {
+              ipCountEl.textContent = '?';
+          }
+      }
+      postCountEl.classList.toggle('warning', statsThread.postLimit && !statsThread.isSticky);
+      fileCountEl.classList.toggle('warning', statsThread.fileLimit && !statsThread.isSticky);
+  }
+  function refetchStatsPage() {
+      if (pageCountEl && pageCountEl.textContent !== '1')
+          fetchStatsPage();
+  }
+  function fetchStatsPage() {
+      if (!pageCountEl)
+          return;
+      clearTimeout(statsTimeout);
+      if (statsThread.isDead) {
+          pageCountEl.textContent = 'Dead';
+          $.addClass(pageCountEl, 'warning');
+          return;
+      }
+      statsTimeout = setTimeout(fetchStatsPage, Conf['Purge Position'] && pageCountEl.classList.contains('warning') ? 5 * SECOND : 2 * MINUTE);
+      $.whenModified(g.SITE.urls.threadsListJSON(statsThread), 'ThreadStats', onStatsThreadsLoad);
+  }
+  function onStatsThreadsLoad() {
+      if (this.status === 200) {
+          let nThreads = 0;
+          let i = 0;
+          for (const page of this.response)
+              nThreads += page.threads.length;
+          for (let pageNum = 0; pageNum < this.response.length; pageNum++) {
+              for (const thread of this.response[pageNum].threads) {
+                  if (thread.no === statsThread.ID) {
+                      pageCountEl.textContent = pageNum + 1;
+                      const hasWarning = i >= (nThreads - this.response[0].threads.length);
+                      pageCountEl.classList.toggle('warning', hasWarning);
+                      if (hasWarning && Conf['Purge Position'])
+                          pageCountEl.textContent += ` (${nThreads - i - 1})`;
+                      lastPageUpdate = new Date(thread.last_modified * SECOND);
+                      retryStatsPage();
+                      return;
+                  }
+                  i++;
+              }
+          }
+      }
+      else if (this.status === 304) {
+          retryStatsPage();
+      }
+  }
+  function retryStatsPage() {
+      // If thread data is stale (modification date given < time of last post), try again.
+      // Skip this on vichan sites due to sage posts not updating modification time in threads.json.
+      if ((pageCountEl.textContent === '1')
+          || g.SITE.threadModTimeIgnoresSage
+          || (statsThread.posts.get(statsThread.lastPost).info.date <= lastPageUpdate))
+          return;
+      clearTimeout(statsTimeout);
+      statsTimeout = setTimeout(fetchStatsPage, 5 * SECOND);
+  }
+  const ThreadStats = {
       init() {
           if ((g.VIEW !== 'thread') || !Conf['Thread Stats'])
               return;
-          if (Conf['Page Count in Stats'])
-              this.showPage = true;
+          const showIPs = Conf['IP Count in Stats'] && g.SITE.hasIPCount;
+          const showPage = Conf['Page Count in Stats'];
           const statsHTML = { innerHTML: "<span id=\"post-count\">?</span> / <span id=\"file-count\">?</span>"
-                  + ((Conf["IP Count in Stats"] && g.SITE.hasIPCount)
-                      ? " / <span id=\"ip-count\">?</span>" : "")
-                  + ((Conf["Page Count in Stats"])
-                      ? " / <span id=\"page-count\">?</span>" : "") };
+                  + (showIPs ? " / <span id=\"ip-count\">?</span>" : "")
+                  + (showPage ? " / <span id=\"page-count\">?</span>" : "") };
           let statsTitle = 'Posts / Files';
-          if (Conf['IP Count in Stats'] && g.SITE.hasIPCount)
+          if (showIPs)
               statsTitle += ' / IPs';
-          if (Conf['Page Count in Stats']) {
-              if (this.showPurgePos) {
-                  statsTitle += ' / Purge Position';
-              }
-              else {
-                  statsTitle += ' / Page';
-                  if (Conf['Purge Position'])
-                      statsTitle += ' (Purge Position)';
-              }
-          }
+          if (showPage)
+              statsTitle += Conf['Purge Position'] ? ' / Page (Purge Position)' : ' / Page';
           let sc;
           if (Conf['Updater and Stats in Header']) {
-              this.dialog = (sc = $.el('span', {
+              sc = $.el('span', {
                   id: 'thread-stats',
                   title: statsTitle
-              }));
+              });
               $.extend(sc, statsHTML);
               Header.addShortcut('stats', sc, 200);
           }
           else {
-              this.dialog = (sc = UI.dialog('thread-stats', { innerHTML: "<div class=\"move\" title=\"" + E(statsTitle) + "\">" + (statsHTML).innerHTML + "</div>" }));
+              sc = UI.dialog('thread-stats', { innerHTML: "<div class=\"move\" title=\"" + E(statsTitle) + "\">" + statsHTML.innerHTML + "</div>" });
               $.addClass(doc, 'float');
               $.ready(() => $.add(d.body, sc));
           }
-          this.postCountEl = $('#post-count', sc);
-          this.fileCountEl = $('#file-count', sc);
-          this.ipCountEl = $('#ip-count', sc);
-          this.pageCountEl = $('#page-count', sc);
-          if (this.pageCountEl) {
-              $.on(this.pageCountEl, 'click', ThreadStats.fetchPage);
-          }
+          postCountEl = $('#post-count', sc);
+          fileCountEl = $('#file-count', sc);
+          ipCountEl = $('#ip-count', sc);
+          pageCountEl = $('#page-count', sc);
+          if (pageCountEl)
+              $.on(pageCountEl, 'click', fetchStatsPage);
           Callbacks.Thread.push({
               name: 'Thread Stats',
               cb: this.node
           });
       },
       node() {
-          ThreadStats.thread = this;
-          ThreadStats.count();
-          ThreadStats.update();
-          ThreadStats.fetchPage();
-          $.on(d, 'PostsInserted', () => $.queueTask(ThreadStats.onPostsInserted));
-          $.on(d, 'ThreadUpdate', ThreadStats.onUpdate);
-      },
-      count() {
-          const { posts } = ThreadStats.thread;
-          const n = posts.keys.length;
-          for (let i = ThreadStats.postIndex, end = n; i < end; i++) {
-              var post = posts.get(posts.keys[i]);
-              if (!post.isFetchedQuote) {
-                  ThreadStats.postCount++;
-                  ThreadStats.fileCount += post.files.length;
-              }
-          }
-          ThreadStats.postIndex = n;
-      },
-      onUpdate(e) {
-          if (e.detail[404])
-              return;
-          const { postCount, fileCount } = e.detail;
-          $.extend(ThreadStats, { postCount, fileCount });
-          ThreadStats.postIndex = ThreadStats.thread.posts.keys.length;
-          ThreadStats.update();
-          if (ThreadStats.showPage && (ThreadStats.pageCountEl.textContent !== '1'))
-              return ThreadStats.fetchPage();
-      },
-      onPostsInserted() {
-          if (ThreadStats.thread.posts.keys.length <= ThreadStats.postIndex)
-              return;
-          ThreadStats.count();
-          ThreadStats.update();
-          if (ThreadStats.showPage && (ThreadStats.pageCountEl.textContent !== '1'))
-              ThreadStats.fetchPage();
-      },
-      update() {
-          const { thread, postCountEl, fileCountEl, ipCountEl } = ThreadStats;
-          postCountEl.textContent = ThreadStats.postCount;
-          fileCountEl.textContent = ThreadStats.fileCount;
-          if (ipCountEl) {
-              if (thread.ipCount) {
-                  ipCountEl.textContent = thread.ipCount;
-              }
-              else if (g.BOARD?.config.user_ids) {
-                  const IDs = new Set();
-                  g.posts.forEach(post => {
-                      IDs.add(post.info.uniqueID);
-                  });
-                  ipCountEl.textContent = IDs.size;
-              }
-              else {
-                  ipCountEl.textContent = '?';
-              }
-          }
-          postCountEl.classList.toggle('warning', (thread.postLimit && !thread.isSticky));
-          fileCountEl.classList.toggle('warning', (thread.fileLimit && !thread.isSticky));
-      },
-      fetchPage() {
-          if (!ThreadStats.pageCountEl)
-              return;
-          clearTimeout(ThreadStats.timeout);
-          if (ThreadStats.thread.isDead) {
-              ThreadStats.pageCountEl.textContent = 'Dead';
-              $.addClass(ThreadStats.pageCountEl, 'warning');
-              return;
-          }
-          ThreadStats.timeout = setTimeout(ThreadStats.fetchPage, Conf['Purge Position'] && ThreadStats.pageCountEl.classList.contains('warning') ? (5 * SECOND) : (2 * MINUTE));
-          $.whenModified(g.SITE.urls.threadsListJSON(ThreadStats.thread), 'ThreadStats', ThreadStats.onThreadsLoad);
-      },
-      onThreadsLoad() {
-          if (this.status === 200) {
-              let page, thread;
-              if (ThreadStats.showPurgePos) {
-                  let purgePos = 1;
-                  for (page of this.response) {
-                      for (thread of page.threads) {
-                          if (thread.no < ThreadStats.thread.ID)
-                              purgePos++;
-                      }
-                  }
-                  ThreadStats.pageCountEl.textContent = purgePos;
-                  ThreadStats.pageCountEl.classList.toggle('warning', (purgePos === 1));
-              }
-              else {
-                  let nThreads = 0;
-                  let i = nThreads;
-                  for (page of this.response) {
-                      nThreads += page.threads.length;
-                  }
-                  for (let pageNum = 0; pageNum < this.response.length; pageNum++) {
-                      page = this.response[pageNum];
-                      for (thread of page.threads) {
-                          if (thread.no === ThreadStats.thread.ID) {
-                              ThreadStats.pageCountEl.textContent = pageNum + 1;
-                              const hasWarning = (i >= (nThreads - this.response[0].threads.length));
-                              ThreadStats.pageCountEl.classList.toggle('warning', hasWarning);
-                              if (hasWarning && Conf['Purge Position'])
-                                  ThreadStats.pageCountEl.textContent += ` (${nThreads - i - 1})`;
-                              ThreadStats.lastPageUpdate = new Date(thread.last_modified * SECOND);
-                              ThreadStats.retry();
-                              return;
-                          }
-                          i++;
-                      }
-                  }
-              }
-          }
-          else if (this.status === 304) {
-              ThreadStats.retry();
-          }
-      },
-      retry() {
-          // If thread data is stale (modification date given < time of last post), try again.
-          // Skip this on vichan sites due to sage posts not updating modification time in threads.json.
-          if (!ThreadStats.showPage
-              || (ThreadStats.pageCountEl.textContent === '1')
-              || g.SITE.threadModTimeIgnoresSage
-              || (ThreadStats.thread.posts.get(ThreadStats.thread.lastPost).info.date <= ThreadStats.lastPageUpdate))
-              return;
-          clearTimeout(ThreadStats.timeout);
-          ThreadStats.timeout = setTimeout(ThreadStats.fetchPage, 5 * SECOND);
+          statsThread = this;
+          countThreadStats();
+          renderThreadStats();
+          fetchStatsPage();
+          $.on(d, 'PostsInserted', () => $.queueTask(onStatsPostsInserted));
+          $.on(d, 'ThreadUpdate', onStatsThreadUpdate);
       }
   };
 
@@ -22561,15 +21102,13 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       node() {
           const { process } = QuoteInline;
           const { isClone } = this;
-          for (var link of this.nodes.quotelinks.concat([...this.nodes.backlinks], this.nodes.archivelinks)) {
+          for (var link of this.nodes.quotelinks.concat([...this.nodes.backlinks], this.nodes.archivelinks))
               process(link, isClone);
-          }
       },
       process(link, clone) {
           if (Conf['Quote Hash Navigation']) {
-              if (!clone) {
+              if (!clone)
                   $.after(link, QuoteInline.qiQuote(link, $.hasClass(link, 'filtered')));
-              }
           }
           $.on(link, 'click', QuoteInline.toggle);
       },
@@ -22605,12 +21144,9 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           this.classList.toggle('inlined');
       },
       findRoot(quotelink, isBacklink) {
-          if (isBacklink) {
-              return $.x('ancestor::*[parent::*[contains(@class,"post")]][1]', quotelink);
-          }
-          else {
-              return $.x('ancestor-or-self::*[parent::blockquote][1]', quotelink);
-          }
+          return isBacklink
+              ? $.x('ancestor::*[parent::*[contains(@class,"post")]][1]', quotelink)
+              : $.x('ancestor-or-self::*[parent::blockquote][1]', quotelink);
       },
       add(quotelink, boardID, threadID, postID, context, quoter) {
           const isBacklink = $.hasClass(quotelink, 'backlink');
@@ -22646,9 +21182,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           const { parentNode } = root;
           $.rm(root);
           $.event('PostsRemoved', null, parentNode);
-          if (!$('.inline', qroot)) {
+          if (!$('.inline', qroot))
               $.rmClass(qroot, 'hasInline');
-          }
           // Stop if it only contains text.
           if (!(el = root.firstElementChild))
               return;
@@ -22664,7 +21199,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               $.rmClass(post.nodes.root, 'forwarded');
           }
           // Repeat.
-          while ((inlined = $('.inlined', el))) {
+          while (inlined = $('.inlined', el)) {
               ({ boardID, threadID, postID } = Get.postDataFromLink(inlined));
               QuoteInline.rm(inlined, boardID, threadID, postID, context);
               $.rmClass(inlined, 'inlined');
@@ -22690,9 +21225,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               return;
           // Add a class to differentiate when backlinks are at
           // the top (default) or bottom of a post
-          if (this.bottomBacklinks = Conf['Bottom Backlinks']) {
+          if (this.bottomBacklinks = Conf['Bottom Backlinks'])
               $.addClass(doc, 'bottom-backlinks');
-          }
           Callbacks.Post.push({
               name: 'Quote Backlinking Part 1',
               cb: this.firstNode
@@ -22719,16 +21253,14 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               if (post && post.nodes.backlinkContainer) {
                   // Don't add OP clones when OP Backlinks is disabled,
                   // as the clones won't have the backlink containers.
-                  for (var clone of post.clones) {
+                  for (var clone of post.clones)
                       containers.push(clone.nodes.backlinkContainer);
-                  }
               }
               for (var container of containers) {
                   var link = a.cloneNode(true);
                   var nodes = container.firstChild ? [$.tn(' '), link] : [link];
-                  if (Conf['Quote Previewing']) {
+                  if (Conf['Quote Previewing'])
                       $.on(link, 'mouseover', QuotePreview.mouseover);
-                  }
                   if (Conf['Quote Inlining']) {
                       $.on(link, 'click', QuoteInline.toggle);
                       if (Conf['Quote Hash Navigation']) {
@@ -22750,12 +21282,9 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               return;
           const container = QuoteBacklink.getContainer(this.fullID);
           this.nodes.backlinkContainer = container;
-          if (QuoteBacklink.bottomBacklinks) {
-              $.add(this.nodes.post, container);
-          }
-          else {
-              $.add(this.nodes.info, container);
-          }
+          QuoteBacklink.bottomBacklinks
+              ? $.add(this.nodes.post, container)
+              : $.add(this.nodes.info, container);
       },
       getContainer(id) {
           return this.containers[id] || (this.containers[id] = $.el('span', { className: 'container' }));
@@ -22789,9 +21318,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
                   continue; // deadlink
               if (this.isClone)
                   $.rm($('.qmark-ct', quotelink));
-              if ((boardID === board.ID) && (threadID !== thread.ID)) {
+              if ((boardID === board.ID) && (threadID !== thread.ID))
                   $.add(quotelink, QuoteCT.mark.cloneNode(true));
-              }
           }
       }
   };
@@ -22824,7 +21352,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           // rm (OP) from cross-thread quotes.
           if (this.isClone && quotes.includes(this.thread.fullID)) {
               i = 0;
-              while ((quotelink = quotelinks[i++])) {
+              while (quotelink = quotelinks[i++]) {
                   $.rm($('.qmark-op', quotelink));
               }
           }
@@ -22833,11 +21361,10 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           if (!quotes.includes(fullID))
               return;
           i = 0;
-          while ((quotelink = quotelinks[i++])) {
+          while (quotelink = quotelinks[i++]) {
               var { boardID, postID } = Get.postDataFromLink(quotelink);
-              if (`${boardID}.${postID}` === fullID) {
+              if (`${boardID}.${postID}` === fullID)
                   $.add(quotelink, QuoteOP.mark.cloneNode(true));
-              }
           }
       }
   };
@@ -22856,9 +21383,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               return;
           for (const quotelink of this.nodes.quotelinks) {
               const { boardID, postID } = Get.postDataFromLink(quotelink);
-              if (g.posts.get(`${boardID}.${postID}`)?.isHidden) {
+              if (g.posts.get(`${boardID}.${postID}`)?.isHidden)
                   $.addClass(quotelink, 'filtered');
-              }
           }
       }
   };
@@ -22868,9 +21394,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           if (!['index', 'thread'].includes(g.VIEW) || !Conf['Resurrect Quotes'])
               return;
           $.addClass(doc, 'resurrect-quotes');
-          if (Conf['Comment Expansion']) {
+          if (Conf['Comment Expansion'])
               ExpandComment.callbacks.push(this.node);
-          }
           Callbacks.Post.push({
               name: 'Resurrect Quotes',
               cb: this.node
@@ -22882,19 +21407,15 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               return;
           }
           for (const link of $$('a.linkify, .deadlink', this.nodes.comment)) {
-              if (link.classList.contains('deadlink')) {
-                  Quotify.parseDeadlink.call(this, link);
-              }
-              else {
-                  Quotify.parseArchivelink.call(this, link);
-              }
+              link.classList.contains('deadlink')
+                  ? Quotify.parseDeadlink.call(this, link)
+                  : Quotify.parseArchivelink.call(this, link);
           }
       },
       parseArchivelink(link) {
           let m = link.pathname.match(/^\/([^/]+)\/thread\/S?(\d+)\/?$/);
           if (!m)
               return;
-          // if (['boards.4chan.org', 'boards.4channel.org'].includes(link.hostname)) { return; }
           if (link.hostname === 'boards.4chan.org')
               return;
           const boardID = m[1];
@@ -22903,18 +21424,16 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           if (Redirect.to('post', { boardID, postID })) {
               $.addClass(link, 'quotelink');
               $.extend(link.dataset, { boardID, threadID, postID });
-              return this.nodes.archivelinks.push(link);
+              this.nodes.archivelinks.push(link);
           }
       },
       parseDeadlink(deadlink) {
           let a, m, post, postID;
-          if ($.hasClass(deadlink.parentNode, 'prettyprint')) {
+          if ($.hasClass(deadlink.parentNode, 'prettyprint'))
               // Don't quotify deadlinks inside code tags, un-`span` them.
               // This won't be necessary once 4chan stops quotifying inside code tags:
               // https://github.com/4chan/4chan-JS/issues/77
               Quotify.fixDeadlink(deadlink);
-              return;
-          }
           const quote = deadlink.textContent;
           if (!(postID = quote.match(/\d+$/)?.[0]))
               return;
@@ -22994,27 +21513,33 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           let match = location.search.match(/\bno=(\d+)/);
           if (!match)
               return;
-          Captcha.replace.init();
           this.postID = +match[1];
           $.ready(this.ready);
       },
       ready() {
           $.addStyle(CSS$1.report);
+          // Running inside the inline report iframe
+          if (window.parent !== window) {
+              $.addStyle('body { background: none !important; }');
+          }
           if (Conf['Archive Report'])
               Report.archive();
-          new MutationObserver(function () {
-              Report.fit('iframe[src^="https://www.google.com/recaptcha/api2/frame"]');
-              return Report.fit('body');
-          }).observe(d.body, {
+          const message = $('h3');
+          // Stay open if there are archive report results to read
+          if (message && /Report submitted!/.test(message.textContent) && !location.hash.startsWith('#archiveresults=')) {
+              window.parent.postMessage(`reported ${Report.postID}`, '*');
+          }
+          const fitBody = () => Report.fit('body');
+          new MutationObserver(fitBody).observe(d.body, {
               childList: true,
               attributes: true,
               subtree: true
           });
-          Report.fit('body');
+          fitBody();
       },
       fit(selector) {
           let el = $(selector, doc);
-          if (!(el && (getComputedStyle(el).visibility !== 'hidden')))
+          if (!el || getComputedStyle(el).visibility === 'hidden')
               return;
           const dy = (el.getBoundingClientRect().bottom - doc.clientHeight) + 8;
           if (dy > 0)
@@ -23035,12 +21560,12 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           const reason = $('#archive-report-reason', fieldset);
           const submit = $('#archive-report-submit', fieldset);
           $.on(enabled, 'change', function () {
-              return reason.disabled = !this.checked;
+              reason.disabled = !this.checked;
           });
           if (form && types) {
               fieldset.hidden = !$('[value="31"]', types).checked;
               $.on(types, 'change', (e) => {
-                  fieldset.hidden = (e.target.value !== '31');
+                  fieldset.hidden = e.target.value !== '31';
                   Report.fit('body');
               });
               $.after(types, fieldset);
@@ -23048,7 +21573,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               $.one(form, 'submit', function (e) {
                   if (!fieldset.hidden && enabled.checked) {
                       e.preventDefault();
-                      return Report.archiveSubmit(urls, reason.value, results => {
+                      Report.archiveSubmit(urls, reason.value, results => {
                           this.action = '#archiveresults=' + encodeURIComponent(JSON.stringify(results));
                           return this.submit();
                       });
@@ -23057,15 +21582,13 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           }
           else if (message) {
               fieldset.hidden = /Report submitted!/.test(message.textContent);
-              $.on(enabled, 'change', function () {
-                  return submit.hidden = !this.checked;
-              });
+              $.on(enabled, 'change', function () { submit.hidden = !this.checked; });
               $.after(message, fieldset);
               $.on(submit, 'click', () => Report.archiveSubmit(urls, reason.value, Report.archiveResults));
           }
           if (match = location.hash.match(/^#archiveresults=(.*)$/)) {
               try {
-                  return Report.archiveResults(JSON.parse(decodeURIComponent(match[1])));
+                  Report.archiveResults(JSON.parse(decodeURIComponent(match[1])));
               }
               catch (error) { }
           }
@@ -23078,17 +21601,14 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           });
           const results = [];
           for (const [name, url] of urls) {
-              (function (name, url) {
-                  return $.ajax(url, {
-                      onloadend() {
-                          results.push([name, this.response || { error: '' }]);
-                          if (results.length === urls.length) {
-                              return cb(results);
-                          }
-                      },
-                      form
-                  });
-              })(name, url);
+              $.ajax(url, {
+                  onloadend() {
+                      results.push([name, this.response || { error: '' }]);
+                      if (results.length === urls.length)
+                          cb(results);
+                  },
+                  form
+              });
           }
       },
       archiveResults(results) {
@@ -23103,12 +21623,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
                   $.addClass(line, 'archive-report-error');
                   line.textContent = `${name}: ${response.error || 'Error reporting post.'}`;
               }
-              if (fieldset) {
-                  $.before(fieldset, line);
-              }
-              else {
-                  $.add(d.body, line);
-              }
+              fieldset ? $.before(fieldset, line) : $.add(d.body, line);
           }
       }
   };
@@ -23319,7 +21834,6 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       postContainer: 'div[contains(@class,"postContainer")]',
       replyContainer: 'div[contains(@class,"replyContainer")]'
     },
-    // ^https?://boards\\.4chan(?:nel)?\\.org/+\
     regexp: {
       quotelink: new RegExp(`\
 ^https?://boards\\.4chan\\.org/+\
@@ -23329,9 +21843,6 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
 (?:[/?][^#]*)?\
 (?:#p(\\d+))?$\
 `),
-      // /<a [^>]*\bhref="(?:(?:\/\/boards\.4chan(?:nel)?\.org)?\/([^\/]+)\/thread\/)?(\d+)?(?:#p(\d+))?"/g,
-      // /^https?:\/\/www\.4chan(?:nel)?\.org\/+pass(?:$|[?#])/,
-      // /^https?:\/\/sys\.4chan(?:nel)?\.org\/+captcha(?:$|[?#])/,
       quotelinkHTML: /<a [^>]*\bhref="(?:(?:\/\/boards\.4chan\.org)?\/([^\/]+)\/thread\/)?(\d+)?(?:#p(\d+))?"/g,
       pass: /^https?:\/\/www\.4chan\.org\/+pass(?:$|[?#])/,
       captcha: /^https?:\/\/sys\.4chan\.org\/+captcha(?:$|[?#])/,
@@ -23339,7 +21850,6 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     bgColoredEl: () => $.el('div', { className: 'reply' }),
     isThisPageLegit() {
       // not 404 error page or similar.
-      // return ['boards.4chan.org', 'boards.4channel.org'].includes(location.hostname) &&
       return location.hostname === 'boards.4chan.org' &&
         d.doctype &&
         !$('link[href*="favicon-status.ico"]', d.head) &&
@@ -23348,19 +21858,14 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     // XXX Sometimes threads don't 404 but are left over as stubs containing one garbage reply post.
     is404: () => ['4chan - Temporarily Offline', '4chan - 404 Not Found'].includes(d.title) || ((g.VIEW === 'thread') && $('.board') && !$('.opContainer')),
     isIncomplete: () => ['index', 'thread'].includes(g.VIEW) && !$('.board + *'),
-    // ['www.4chan.org', 'www.4channel.org'].includes(url.hostname);
     isBoardlessPage: (url) => url.hostname === 'www.4chan.org',
-    // !['boards.4chan.org', 'boards.4channel.org'].includes(url.hostname);
     isAuxiliaryPage: (url) => url.hostname !== 'boards.4chan.org',
     isFileURL: (url) => ImageHost.test(url.hostname),
     initAuxiliary() {
       switch (location.hostname) {
-        // case 'www.4chan.org': case 'www.4channel.org':
         case 'www.4chan.org':
           $.onExists(doc, 'body', () => $.addStyle(CSS$1.www));
-          Captcha.replace.init();
           return;
-        // case 'sys.4chan.org': case 'sys.4channel.org':
         case 'sys.4chan.org':
           var pathname = location.pathname.split(/\/+/);
           if (pathname[2] === 'imgboard.php') {
@@ -23368,7 +21873,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
             if (/\bmode=report\b/.test(location.search)) {
               Report.init();
             } else if (match = location.search.match(/\bres=(\d+)/)) {
-              $.ready(function () {
+              $.ready(() => {
                 if (Conf['404 Redirect'] && ($.id('errmsg')?.textContent === 'Error: Specified thread does not exist.')) {
                   return Redirect.navigate('thread', {
                     boardID: g.BOARD.ID,
@@ -23430,9 +21935,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     cleanComment(bq) {
       let abbr = $('.abbr', bq);
       if (abbr) { // 'Comment too long' or 'EXIF data available'
-        for (var node of $$('.abbr + br, .exif', bq)) {
+        for (var node of $$('.abbr + br, .exif', bq))
           $.rm(node);
-        }
         for (let i = 0; i < 2; i++) {
           let br = abbr.previousSibling;
           if (br && (br.nodeName === 'BR'))
@@ -23448,15 +21952,12 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       $.rm($('.fortune', bq));
     },
     insertTags(bq) {
-      let node;
-      for (node of $$('s, .removed-spoiler', bq)) {
-        $.replace(node, [$.tn('[spoiler]'), ...node.childNodes, $.tn('[/spoiler]')]);
-      }
-      for (node of $$('.prettyprint', bq)) {
-        $.replace(node, [$.tn('[code]'), ...node.childNodes, $.tn('[/code]')]);
-      }
+      const TAGS = [['s, .removed-spoiler', 'spoiler'], ['.prettyprint', 'code']];
+      for (const [sel, tag] of TAGS)
+        for (const node of $$(sel, bq))
+          $.replace(node, [$.tn(`[${tag}]`), ...node.childNodes, $.tn(`[/${tag}]`)]);
     },
-    hasCORS: (url) => url.split('/').slice(0, 3).join('/') === (location.protocol + '//a.4cdn.org'),
+    hasCORS: (url) => url.split('/').slice(0, 3).join('/') === cdnOrigin(),
     sfwBoards: (sfw) => BoardConfig.sfwBoards(sfw),
     uidColor(uid) {
       let msg = 0;
@@ -23475,23 +21976,19 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       const items = $.X('.//a|.//text()[not(ancestor::a)]', $(SWYotsuba.selectors.boardList));
       let i = 0;
       while ((node = items.snapshotItem(i++))) {
-        switch (node.nodeName) {
-          case '#text':
-            for (var chr of node.nodeValue) {
-              var span = $.el('span', { textContent: chr });
-              if (chr === ' ')
-                span.className = 'space';
-              if (chr === ']')
-                nodes.push(spacer());
-              nodes.push(span);
-              if (chr === '[')
-                nodes.push(spacer());
-            }
-            break;
-          case 'A':
-            var a = node.cloneNode(true);
-            nodes.push(a);
-            break;
+        if (node.nodeName === '#text') {
+          for (const chr of node.nodeValue) {
+            const span = $.el('span', { textContent: chr });
+            if (chr === ' ')
+              span.className = 'space';
+            if (chr === ']')
+              nodes.push(spacer());
+            nodes.push(span);
+            if (chr === '[')
+              nodes.push(spacer());
+          }
+        } else if (node.nodeName === 'A') {
+          nodes.push(node.cloneNode(true));
         }
       }
       return nodes;
@@ -23503,22 +22000,19 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       shortFilename,
       spoilerThumb(boardID) {
         let spoilerRange = this.spoilerRange[boardID];
-        if (spoilerRange) {
+        return spoilerRange
           // Randomize the spoiler image.
-          return `${this.staticPath}spoiler-${boardID}${Math.floor(1 + (spoilerRange * Math.random()))}.png`;
-        } else {
-          return `${this.staticPath}spoiler.png`;
-        }
+          ? `${this.staticPath}spoiler-${boardID}${Math.floor(1 + (spoilerRange * Math.random()))}.png`
+          : `${this.staticPath}spoiler.png`;
       },
       sameThread: (boardID, threadID) => (g.VIEW === 'thread') && (g.BOARD.ID === boardID) && (g.THREADID === +threadID),
       threadURL(boardID, threadID) {
-        if (boardID !== g.BOARD.ID) {
+        if (boardID !== g.BOARD.ID)
           return `//boards.4chan.org/${boardID}/thread/${threadID}`;
-        } else if ((g.VIEW !== 'thread') || (+threadID !== g.THREADID)) {
+        else if ((g.VIEW !== 'thread') || (+threadID !== g.THREADID))
           return `/${boardID}/thread/${threadID}`;
-        } else {
+        else
           return '';
-        }
       },
       postURL(boardID, threadID, postID) {
         return `${this.threadURL(boardID, threadID)}#p${postID}`;
@@ -23661,9 +22155,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         postContent.push(h("blockquote", { class: "postMessage", id: `m${ID}` }, commentHTML));
         // I wonder if there's a better way to skip this in the catalog without breaking hovers.
         // Currently, this is just hidden by css.
-        if (!o.isReply && o.threadReplies != null) {
+        if (!o.isReply && o.threadReplies != null)
           postContent.push(h("span", { class: "summary preview-summary" }, this.summaryText('', o.threadReplies, o.threadImages, true)));
-        }
         const wholePost = h(hFragment, null,
           (o.isReply ? h("div", { class: "sideArrows", id: `sa${ID}` }, ">>") : ''),
           h("div", { id: `p${ID}`, class: `post ${postClass}${o.capcodeHighlight ? ' highlightPost' : ''}` }, ...postContent));
@@ -23680,9 +22173,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               quote.href = this.threadURL(boardID, threadID) + href;
           } else {
             let match = quote.href.match(SWYotsuba.regexp.quotelink);
-            if (match && (this.sameThread(match[1], match[2]))) {
+            if (match && (this.sameThread(match[1], match[2])))
               quote.href = href.match(/(#[^#]*)?$/)[0] || '#';
-            }
           }
         }
         return container;
@@ -23705,14 +22197,11 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       },
       thread(thread, data, withReplies) {
         let root = thread.nodes.root;
-        if (root) {
-          $.rmAll(root);
-        } else {
-          thread.nodes.root = (root = $.el('div', {
+        root ? $.rmAll(root)
+          : (thread.nodes.root = (root = $.el('div', {
             className: 'thread',
             id: `t${data.no}`
-          }));
-        }
+          })));
         if (this.hat)
           $.add(root, this.hat.cloneNode(false));
         $.add(root, thread.OP.nodes.root);
@@ -23731,14 +22220,9 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
         const { staticPath, gifIcon } = this;
         const { tn_w, tn_h } = data;
         if (data.spoiler && !Conf['Reveal Spoiler Thumbnails']) {
-          src = `${staticPath}spoiler`;
-          let spoilerRange = this.spoilerRange[thread.board];
-          // Randomize the spoiler image.
-          if (spoilerRange)
-            src += (`-${thread.board}`) + Math.floor(1 + (spoilerRange * Math.random()));
-          src += '.png';
+          src = this.spoilerThumb(thread.board.ID);
           imgClass = 'spoiler-file';
-          cssText = "--tn-w: 100; --tn-h: 100;";
+          cssText = '--tn-w: 100; --tn-h: 100;';
         } else if (data.filedeleted) {
           src = `${staticPath}filedeleted-res${gifIcon}`;
           imgClass = 'deleted-file';
@@ -23844,7 +22328,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
       awaitBoard(cb) {
           let reactUI = $.id('react-ui');
           if (reactUI) {
-              const s = (this.selectors = Object.create(this.selectors));
+              const s = this.selectors = Object.create(this.selectors);
               s.boardFor = { index: '.page-container' };
               s.thread = 'div[id^="thread_"]';
               Main.mounted(cb);
@@ -23876,7 +22360,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
           catalogJSON({ siteID, boardID }) {
               const root = rootOrEmptyFor({ siteID });
               return root && `${root}${boardID}/catalog.json`;
-          },
+          }
       },
       selectors: {
           board: 'form[name="postcontrols"]',
@@ -24028,17 +22512,16 @@ $\
           return undefined;
       },
       parseFile(post, file) {
-          let info, infoNode;
           const { text, link, thumb } = file;
           if ($.x(`ancestor::${this.xpath.postContainer}[1]`, text) !== post.nodes.root)
               return false; // file belongs to a reply
-          if (!(infoNode = link.nextSibling?.textContent.includes('(') ? link.nextSibling : link.nextElementSibling))
-              return false;
-          if (!(info = infoNode.textContent.match(/\((.*,\s*)?([\d.]+ ?[KMG]?B).*\)/)))
+          let infoNode = link.nextSibling?.textContent.includes('(') ? link.nextSibling : link.nextElementSibling;
+          let info = infoNode.textContent.match(/\((.*,\s*)?([\d.]+ ?[KMG]?B).*\)/);
+          if (!infoNode || !info)
               return false;
           const nameNode = $('.postfilename', text);
           $.extend(file, {
-              name: nameNode ? (nameNode.title || nameNode.textContent) : link.pathname.match(/[^/]*$/)[0],
+              name: nameNode ? nameNode.title || nameNode.textContent : link.pathname.match(/[^/]*$/)[0],
               size: info[2],
               dimensions: info[0].match(/\d+x\d+/)?.[0]
           });
@@ -24053,7 +22536,7 @@ $\
       // Detect old Tinyboard image expansion that changes src attribute on thumbnail.
       isThumbExpanded: (file) => $.hasClass(file.thumb.parentNode, 'expanded') || (file.thumb.parentNode.dataset.expanded === 'true'),
       isLinkified: (link) => /\bnofollow\b/.test(link.rel),
-      catalogPin: (threadRoot) => threadRoot.dataset.sticky = 'true',
+      catalogPin: (threadRoot) => threadRoot.dataset.sticky = 'true'
   };
 
   const SW = { tinyboard: SWTinyboard, yotsuba: SWYotsuba };
@@ -24061,8 +22544,7 @@ $\
   var Site = {
       defaultProperties: {
           '4chan.org': { software: 'yotsuba' },
-          // '4channel.org': {canonical: '4chan.org'},
-          '4cdn.org': { canonical: '4chan.org' },
+          '4cdn.org': { canonical: '4chan.org' }
       },
       init(cb) {
           $.extend(Conf.siteProperties, Site.defaultProperties);
@@ -24077,7 +22559,7 @@ $\
                   if (changes) {
                       changes.software = software;
                       hostname = location.hostname.replace(/^www\./, '');
-                      var properties = (Conf.siteProperties[hostname] || (Conf.siteProperties[hostname] = dict()));
+                      var properties = Conf.siteProperties[hostname] || (Conf.siteProperties[hostname] = dict());
                       var changed = 0;
                       for (var key in changes) {
                           if (properties[key] !== changes[key]) {
@@ -24112,8 +22594,6 @@ $\
       }
   };
 
-  // import CaptchaReplace from "../Posting/Captcha.replace";
-  // import Metadata from "../Images/Metadata";
   var Main = {
       init() {
           // Return if the url is exactly https://www.4chan.org, this is only the home page which has a cloudflare checking
@@ -24124,7 +22604,7 @@ $\
           // XXX dwb userscripts extension reloads scripts run at document-start when replaceState/pushState is called.
           // XXX Firefox reinjects WebExtension content scripts when extension is updated / reloaded.
           try {
-              let w = platform === 'crx' ? (window.wrappedJSObject || window) : window;
+              let w = platform === 'crx' ? window.wrappedJSObject || window : window;
               if (`${meta.name} antidup` in w)
                   return;
               w[`${meta.name} antidup`] = true;
@@ -24181,49 +22661,30 @@ $\
                   Conf[parent] = dict.clone(obj[0]);
               }
               else if (typeof obj === 'object') {
-                  for (const key in obj) {
+                  for (const key in obj)
                       flatten(key, obj[key]);
-                  }
               }
               else { // string or number
                   Conf[parent] = obj;
               }
           };
           // XXX Remove document-breaking ad
-          if (location.hostname === 'boards.4chan.org') {
+          if (location.hostname === 'boards.4chan.org')
               $.asap(docSet, () => $.onExists(doc, 'iframe[srcdoc]', $.rm));
-          }
           flatten(null, Config);
-          for (var db of DataBoard.keys) {
+          for (var db of DataBoard.keys)
               Conf[db] = dict();
-          }
           Conf['customTitles'] = dict.clone({ '4chan.org': { boards: {} } });
           Conf.boardConfig = { boards: dict() };
           Conf.archives = Redirect.archives;
           Conf.selectedArchives = dict();
           Conf.cooldowns = dict();
           Conf['Index Sort'] = dict();
-          for (let i = 0; i < 2; i++) {
+          for (let i = 0; i < 2; i++)
               Conf[`Last Long Reply Thresholds ${i}`] = dict();
-          }
           Conf.siteProperties = dict();
-          // XXX old key names
-          Conf['Except Archives from Encryption'] = false;
-          Conf['JSON Navigation'] = true;
-          Conf['Oekaki Links'] = true;
-          Conf['Show Name and Subject'] = false;
-          Conf['QR Shortcut'] = true;
-          Conf['Bottom QR Link'] = true;
-          Conf['Toggleable Thread Watcher'] = true;
-          Conf.siteSoftware = '';
-          Conf['Use Faster Image Host'] = 'true';
-          Conf['Captcha Fixes'] = true;
-          Conf.captchaServiceDomain = '';
-          Conf.captchaServiceKey = dict();
           // Enforce JS whitelist
-          if (
-          // /\.4chan(?:nel)?\.org$/.test(location.hostname) &&
-          /\.4chan\.org$/.test(location.hostname) &&
+          if (/\.4chan\.org$/.test(location.hostname) &&
               !SW.yotsuba.regexp.pass.test(location.href) &&
               !SW.yotsuba.regexp.captcha.test(location.href) &&
               !$$('script:not([src])', d).filter(s => /this\[/.test(s.textContent)).length) {
@@ -24242,7 +22703,7 @@ $\
               $.asap(docSet, () => {
                   // Don't hide the local storage warning behind a settings panel.
                   if ($.cantSet) ;
-                  else if ((items.previousversion == null)) {
+                  else if (items.previousversion == null) {
                       Main.isFirstRun = true;
                       PageReady.ready(() => {
                           $.set('previousversion', g.VERSION);
@@ -24254,9 +22715,8 @@ $\
                       Main.upgrade(items);
                   }
                   // Combine default values with saved values
-                  for (const key in Conf) {
+                  for (const key in Conf)
                       Conf[key] = items[key] ?? Conf[key];
-                  }
                   Site.init(Main.initFeatures);
               });
           });
@@ -24264,8 +22724,8 @@ $\
       upgrade(items) {
           const { previousversion } = items;
           const changes = Settings.upgrade(items, previousversion);
-          items.previousversion = (changes.previousversion = g.VERSION);
-          return $.set(changes, () => {
+          items.previousversion = changes.previousversion = g.VERSION;
+          $.set(changes, () => {
               if (items['Show Updated Notifications'] ?? true) {
                   const el = $.el('span', { innerHTML: `${meta.name} has been updated to <a href="${meta.changelog}" target="_blank">version ${g.VERSION}</a>.` });
                   new Notice('info', el, 15);
@@ -24287,11 +22747,11 @@ $\
           else if (site.isAuxiliaryPage?.(url)) ;
           else if (['thread', 'res'].includes(pathname[2])) {
               r.VIEW = 'thread';
-              r.threadID = (r.THREADID = +pathname[3].replace(/\.\w+$/, ''));
+              r.threadID = r.THREADID = +pathname[3].replace(/\.\w+$/, '');
           }
           else if ((pathname[2] === 'archive') && (pathname[3] === 'res')) {
               r.VIEW = 'thread';
-              r.threadID = (r.THREADID = +pathname[4].replace(/\.\w+$/, ''));
+              r.threadID = r.THREADID = +pathname[4].replace(/\.\w+$/, '');
               r.threadArchived = true;
           }
           else if (/^(?:catalog|archive)(?:\.\w+)?$/.test(pathname[2])) {
@@ -24313,7 +22773,7 @@ $\
               return;
           }
           if (g.VIEW === 'file') {
-              $.asap((() => d.readyState !== 'loading'), () => {
+              $.asap(() => d.readyState !== 'loading', () => {
                   let video = $('video');
                   if ((g.SITE.software === 'yotsuba') && Conf['404 Redirect'] && g.SITE.is404?.()) {
                       const pathname = location.pathname.split(/\/+/);
@@ -24338,11 +22798,9 @@ $\
           g.posts = new SimpleDict();
           // set up CSS when <head> is completely loaded
           $.onExists(doc, 'body', Main.initStyle);
-          // c.time 'All initializations'
           for (var [name, feature] of Main.features) {
               if (g.SITE.disabledFeatures && g.SITE.disabledFeatures.includes(name))
                   continue;
-              // c.time "#{name} initialization"
               try {
                   feature.init();
               }
@@ -24353,9 +22811,6 @@ $\
                   });
               }
           }
-          // finally
-          //   c.timeEnd "#{name} initialization"
-          // c.timeEnd 'All initializations'
           $.ready(Main.initReady);
       },
       initStyle() {
@@ -24375,7 +22830,7 @@ $\
               if ((d.body.clientHeight > doc.clientHeight) && ((window.innerWidth === doc.clientWidth) !== Conf['Autohiding Scrollbar'])) {
                   Conf['Autohiding Scrollbar'] = !Conf['Autohiding Scrollbar'];
                   $.set('Autohiding Scrollbar', Conf['Autohiding Scrollbar']);
-                  return $.toggleClass(doc, 'autohiding-scrollbar');
+                  $.toggleClass(doc, 'autohiding-scrollbar');
               }
           });
           $.addStyle(CSS$1.sub(CSS$1.boards), 'fourchanx-css');
@@ -24402,12 +22857,10 @@ $\
                   for (var styleSheet of styleSheets) {
                       if (styleSheet.href === mainStyleSheet?.href) {
                           style = styleSheet.title.toLowerCase().replace('new', '').trim().replace(/\s+/g, '-');
-                          if (style === '_special') {
+                          if (style === '_special')
                               style = styleSheet.href.match(/[a-z]*(?=[^/]*$)/)[0];
-                          }
-                          if (!knownStyles.includes(style)) {
+                          if (!knownStyles.includes(style))
                               style = null;
-                          }
                           break;
                       }
                   }
@@ -24452,13 +22905,12 @@ $\
                   attributeFilter: ['href']
               });
               $.on(mainStyleSheet, 'load', setStyle);
-              return setStyle();
+              setStyle();
           });
           if (!mainStyleSheet) {
-              for (var styleSheet of $$('link[rel="stylesheet"]', d.head)) {
+              for (var styleSheet of $$('link[rel="stylesheet"]', d.head))
                   $.on(styleSheet, 'load', setStyle);
-              }
-              return setStyle();
+              setStyle();
           }
       },
       initReady() {
@@ -24486,12 +22938,8 @@ $\
               Main.initCatalog();
           }
           else if (!indexEnabled) {
-              if (g.SITE.awaitBoard) {
-                  g.SITE.awaitBoard(Main.initThread);
-              }
-              else {
-                  Main.initThread();
-              }
+              g.SITE.awaitBoard
+                  ? g.SITE.awaitBoard(Main.initThread) : Main.initThread();
           }
           else {
               Main.expectInitFinished = true;
@@ -24500,7 +22948,7 @@ $\
       },
       initThread() {
           const s = g.SITE.selectors;
-          let board = $((s.boardFor?.[g.VIEW] || s.board));
+          let board = $(s.boardFor?.[g.VIEW] || s.board);
           if (board) {
               const threads = [];
               const posts = [];
@@ -24539,14 +22987,11 @@ $\
       },
       parseThreads(threadRoots, threads, posts, errors) {
           for (var threadRoot of threadRoots) {
-              let boardObj;
+              let boardObj = g.BOARD;
               const boardID = threadRoot.dataset.board;
               if (boardID) {
                   const encoded = encodeURIComponent(boardID);
                   boardObj = g.boards[encoded] || new Board(encoded);
-              }
-              else {
-                  boardObj = g.BOARD;
               }
               var threadID = +threadRoot.id.match(/\d*$/)[0];
               if (!threadID || boardObj.threads.get(threadID)?.nodes.root)
@@ -24631,12 +23076,10 @@ $\
           if (errors.length)
               Main.handleErrors(errors);
           Main.callbackNodesDB('Post', posts, () => {
-              for (thread of threads) {
+              for (thread of threads)
                   $.event('PostsInserted', null, thread.nodes.root);
-              }
-              for (thread of threadsRM) {
+              for (thread of threadsRM)
                   $.event('PostsRemoved', null, thread.nodes.root);
-              }
           });
       },
       initCatalog() {
@@ -24693,9 +23136,8 @@ $\
       },
       callbackNodes(klass, nodes) {
           const cb = Callbacks[klass];
-          for (const node of nodes) {
+          for (const node of nodes)
               cb.execute(node);
-          }
       },
       callbackNodesDB(klass, nodes, cb) {
           let i = 0;
@@ -24736,12 +23178,10 @@ $\
               });
           }
           let error;
-          if (!(errors instanceof Array)) {
+          if (!(errors instanceof Array))
               error = errors;
-          }
-          else if (errors.length === 1) {
+          else if (errors.length === 1)
               error = errors[0];
-          }
           if (error) {
               new Notice('error', Main.parseError(error, Main.reportLink([error])), 15);
               return;
@@ -24750,17 +23190,16 @@ $\
               innerHTML: `${errors.length} errors occurred.${Main.reportLink(errors).innerHTML} [<a href="javascript:;">show</a>]`
           });
           $.on(div.lastElementChild, 'click', function () {
-              return [this.textContent, logs.hidden] = this.textContent === 'show' ? ['hide', false] : ['show', true];
+              [this.textContent, logs.hidden] = this.textContent === 'show' ? ['hide', false] : ['show', true];
           });
           var logs = $.el('div', { hidden: true });
-          for (error of errors) {
+          for (error of errors)
               $.add(logs, Main.parseError(error));
-          }
           new Notice('error', [div, logs], 30);
       },
       parseError(data, reportLink) {
           c.error(data.message, data.error.stack);
-          const message = $.el('div', { innerHTML: E(data.message) + ((reportLink) ? (reportLink).innerHTML : "") });
+          const message = $.el('div', { innerHTML: E(data.message) + (reportLink ? reportLink.innerHTML : "") });
           const error = $.el('div', { textContent: `${data.error.name || 'Error'}: ${data.error.message || 'see console for details'}` });
           const lines = data.error.stack?.match(/\d+(?=:\d+\)?$)/mg)?.join().replace(/^/, ' at ') || '';
           const context = $.el('div', { textContent: `(${meta.name} ${meta.fork} v${g.VERSION} ${platform} on ${$.engine}${lines})` });
@@ -24773,9 +23212,8 @@ $\
               title += ` (+${errors.length - 1} other errors)`;
           let details = '';
           const addDetails = (text) => {
-              if (encodeURIComponent(title + details + text + '\n').length <= meta.newIssueMaxLength - meta.newIssue.replace(/%(title|details)/, '').length) {
+              if (encodeURIComponent(title + details + text + '\n').length <= meta.newIssueMaxLength - meta.newIssue.replace(/%(title|details)/, '').length)
                   return details += text + '\n';
-              }
           };
           addDetails(`\
 [Please describe the steps needed to reproduce this error.]
@@ -24834,7 +23272,7 @@ User agent: ${navigator.userAgent}\
           ['Post Jumper', PostJumper],
           ['Menu', Menu],
           ['Index Generator (Menu)', Index.menu],
-          ['Report Link', ReportLink],
+          ['Report Link', ReportLink$1],
           ['Copy Text Link', CopyTextLink],
           ['Thread Hiding (Menu)', ThreadHiding.menu],
           ['Reply Hiding (Menu)', PostHiding.menu],
@@ -24881,9 +23319,7 @@ User agent: ${navigator.userAgent}\
           ['Reply Pruning', ReplyPruning],
           ['Mod Contact Links', ModContact],
           ['Restore deleted posts from archive', RestoreDeletedFromArchive],
-          ['Mark posts on scroll bar', ScrollMarkers],
-          // ['WEBM Metadata',             Metadata],
-          // ['Captcha Configuration',     CaptchaReplace],
+          ['Mark posts on scroll bar', ScrollMarkers]
       ]
   };
   $.ready(() => Main.init());

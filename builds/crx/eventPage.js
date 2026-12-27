@@ -74,6 +74,7 @@ const PageContextFunctions = {
     }
   },
   initTinyBoard: ({ boardID, threadID }) => {
+    var _a;
     threadID = +threadID;
     const form = document.querySelector('form[name="post"]');
     window.$(document).ajaxComplete(function (event, request, settings) {
@@ -93,38 +94,8 @@ const PageContextFunctions = {
       document.dispatchEvent(event);
     });
     var originalNoko = window.tb_settings?.ajax?.always_noko_replies;
-    let base;
-    (((base = window.tb_settings || (window.tb_settings = {}))).ajax || (base.ajax = {})).always_noko_replies = true;
-  },
-  setupCaptcha: ({ recaptchaKey }) => {
-    const render = function () {
-      const { classList } = document.documentElement;
-      const container = document.querySelector('#qr .captcha-container');
-      container.dataset.widgetID = window.grecaptcha.render(container, {
-        sitekey: recaptchaKey,
-        theme: classList.contains('tomorrow') || classList.contains('spooky') || classList.contains('dark-captcha') ? 'dark' : 'light',
-        callback(response) {
-          window.dispatchEvent(new CustomEvent('captcha:success', { detail: response }));
-        }
-      });
-    };
-    if (window.grecaptcha) {
-      render();
-    } else {
-      const cbNative = window.onRecaptchaLoaded;
-      window.onRecaptchaLoaded = function () {
-        render();
-        cbNative();
-      };
-      if (!document.head.querySelector('script[src^="https://www.google.com/recaptcha/api.js"]')) {
-        const script = document.createElement('script');
-        script.src = 'https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoaded&render=explicit';
-        document.head.appendChild(script);
-      }
-    }
-  },
-  resetCaptcha: () => {
-    window.grecaptcha.reset(document.querySelector('#qr .captcha-container').dataset.widgetID);
+    const base = ((_a = window).tb_settings ?? (_a.tb_settings = {}));
+    (base.ajax ?? (base.ajax = {})).always_noko_replies = true;
   },
   setupTCaptcha: ({ boardID, threadID, autoLoad }) => {
     const { TCaptcha } = window;
@@ -161,9 +132,8 @@ const PageContextFunctions = {
       onCancel() { Tegaki.bgColor = '#ffffff'; },
       width: +document.querySelector('#qr [name=oekaki-width]').value,
       height: +document.querySelector('#qr [name=oekaki-height]').value,
-      bgColor: document.querySelector('#qr [name=oekaki-bg]').checked ?
-        document.querySelector('#qr [name=oekaki-bgcolor]').value :
-        'transparent'
+      bgColor: document.querySelector('#qr [name=oekaki-bg]').checked
+        ? document.querySelector('#qr [name=oekaki-bgcolor]').value : 'transparent'
     });
   },
   qrTegakiLoad: () => {
@@ -175,9 +145,8 @@ const PageContextFunctions = {
       detail: { type: 'warning', content, lifetime: 20 }
     }));
     var cb = function (e) {
-      if (e) {
+      if (e)
         this.removeEventListener('QRMetadata', cb, false);
-      }
       const selected = document.getElementById('selected');
       if (!selected?.dataset.type)
         return error('No file to edit.');
@@ -189,9 +158,8 @@ const PageContextFunctions = {
         selected.addEventListener('QRMetadata', cb, false);
         return;
       }
-      if (Tegaki.bg) {
+      if (Tegaki.bg)
         Tegaki.destroy();
-      }
       FCX.oekakiName = name;
       Tegaki.open({
         onDone: FCX.oekakiCB,
@@ -280,7 +248,7 @@ var handlers = {
             func: PageContextFunctions[request.fn],
             args: request.data ? [request.data] : [],
             target: { tabId: sender.tab.id },
-            world: 'MAIN',
+            world: 'MAIN'
         });
         return results[0].result;
     }
