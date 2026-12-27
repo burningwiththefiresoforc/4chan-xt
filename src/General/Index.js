@@ -391,8 +391,9 @@ var Index = {
         Index.pageLoad(false);
       } else {
         // page load or hash change
-        Conf['Refreshed Navigation'] && Index.processHash()
-          ? Index.update() : Index.pageLoad();
+        const nCommands = Index.processHash();
+        if (Conf['Refreshed Navigation'] && nCommands) Index.update();
+        else Index.pageLoad();
       }
     },
 
