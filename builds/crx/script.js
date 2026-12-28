@@ -15032,6 +15032,7 @@ svg.icon {
                   $.on(file.thumbLink, 'click', onGalleryImageClick);
           }
       },
+      cb: { toggle: toggleGallery },
       menu: {
           init() {
               if (!Gallery.enabled)
