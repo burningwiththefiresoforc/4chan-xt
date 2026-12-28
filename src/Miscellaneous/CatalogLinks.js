@@ -97,7 +97,6 @@ const CatalogLinks = {
     }
   },
 
-
   externalParse() {
     CatalogLinks.externalList = dict();
     for (const line of Conf.externalCatalogURLs.split('\n')) {
