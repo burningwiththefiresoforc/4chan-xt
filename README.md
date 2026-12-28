@@ -36,6 +36,8 @@ Credit to
 
 [Squawks](https://github.com/Squawks) -- [Highlighting Overrides Hiding Option](https://github.com/ccd0/4chan-x/pull/3284) (Originally for 4chan-X)
 
+[ihavenoface](https://github.com/ihavenoface) -- [Inline Reporting](https://github.com/ihavenoface/4chan-x/commit/8d9129775adf36add6e397abb2569612a2894bec) (Originally for 4chan-X)
+
 [Nick S. B.](https://github.com/nick-s-b) && [Kalle Leskinen](https://github.com/KalleLeskinen) -- I stole their [desuarchive fix](https://github.com/nick-s-b/4chan-xt/pull/6)
 
 [figamin](https://github.com/figamin) && [RyanHx](https://github.com/RyanHx) -- I stole their [WEBM controls fix](https://github.com/figamin/Allchan-XT-Plus/pull/1)

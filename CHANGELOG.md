@@ -2,6 +2,12 @@
 
 4chan XT uses a different user script namespace than 4chan X, so to migrate you need to export settings from 4chan X, and import them in XT.
 
+### 2.33.0 (2026-12-27) ☠️🦉📐🪐🤫👁️🫃🧱🌀🏁
+
+- Big refactor and cleanup update, I'm expecting some things to be broken.
+- New option Inline Reporting, off by default. Some stricter CSPs, enhanced tracking protection, or JS blockers may interfere with it so make sure sys.4chan.org isn't being blocked before filing bug reports.
+
+
 ### 2.32.3 (2026-11-27)
 
 - Fixed a bug causing the quickfilter to not work in the file info.
