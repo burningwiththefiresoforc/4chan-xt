@@ -509,6 +509,8 @@ const Gallery = {
     }
   },
 
+  cb: { toggle: toggleGallery },
+
   menu: {
     init() {
       if (!Gallery.enabled) return;
