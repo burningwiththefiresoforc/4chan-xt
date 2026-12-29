@@ -21463,8 +21463,16 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
               Report.archive();
           const message = $('h3');
           // Stay open if there are archive report results to read
+          // Stay open if there are archive report results to read
           if (message && /Report submitted!/.test(message.textContent) && !location.hash.startsWith('#archiveresults=')) {
-              window.parent.postMessage(`reported ${Report.postID}`, '*');
+              setTimeout(() => {
+                  if (window.parent !== window) {
+                      window.parent.postMessage(`reported ${Report.postID}`, '*'); // inline window
+                  }
+                  else {
+                      window.close(); // popup
+                  }
+              }, 3000);
           }
           const fitBody = () => Report.fit('body');
           new MutationObserver(fitBody).observe(d.body, {
