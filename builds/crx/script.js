@@ -235,6 +235,7 @@
   }
   let indexEnabled = false;
   function setIndexEnabled(val) { indexEnabled = val; }
+  const requestError = ({ status, statusText }) => status ? `Error ${statusText} (${status})` : 'Connection Error';
   dict.json = (str) => dict.clone(JSON.parse(str));
   const SECOND = 1000;
   const MINUTE = SECOND * 60;
@@ -1597,7 +1598,7 @@
       const fail = (url, action, msg) => new Notice('warning', `Error ${action} archive data from\n${url}\n${msg}`, 20);
       const load = i => (function () {
         if (this.status !== 200)
-          return fail(urls[i], 'fetching', (this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'));
+          return fail(urls[i], 'fetching', requestError(this));
         let { response } = this;
         if (!(response instanceof Array))
           response = [response];
@@ -5843,7 +5844,7 @@ current-archive-text:"Archive"]
       parse(req, a, post) {
           const { status } = req;
           if (![200, 304].includes(status)) {
-              a.textContent = status ? `Error ${req.statusText} (${status})` : 'Connection Error';
+              a.textContent = requestError(req);
               return;
           }
           const { posts } = req.response;
@@ -7240,7 +7241,7 @@ current-archive-text:"Archive"]
       },
       parse(req, thread, a) {
           if (![200, 304].includes(req.status)) {
-              a.textContent = req.status ? `Error ${req.statusText} (${req.status})` : 'Connection Error';
+              a.textContent = requestError(req);
               return;
           }
           g.SITE.Build.spoilerRange[thread.board] = req.response.posts[0].custom_spoiler;
