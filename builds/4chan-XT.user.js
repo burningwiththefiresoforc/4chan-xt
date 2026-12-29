@@ -6021,24 +6021,11 @@ current-archive-text:"Archive"]
           ExpandComment.expand(Get.postFromNode(this));
       },
       expand(post) {
-          if (post.nodes.longComment && !post.nodes.longComment.parentNode) {
-              $.replace(post.nodes.shortComment, post.nodes.longComment);
-              post.nodes.comment = post.nodes.longComment;
-              return;
-          }
           let a = $('.abbr > a', post.nodes.comment);
           if (!a)
               return;
           a.textContent = `Post No.${post} Loading...`;
           $.cache(g.SITE.urls.threadJSON({ boardID: post.boardID, threadID: post.threadID }), function () { ExpandComment.parse(this, a, post); });
-      },
-      contract(post) {
-          if (!post.nodes.shortComment)
-              return;
-          const a = $('.abbr > a', post.nodes.shortComment);
-          a.textContent = 'here';
-          $.replace(post.nodes.longComment, post.nodes.shortComment);
-          post.nodes.comment = post.nodes.shortComment;
       },
       parse(req, a, post) {
           const { status } = req;
@@ -6068,7 +6055,6 @@ current-archive-text:"Archive"]
                   continue;
               quote.href = href[0] === '#' ? `${threadBase}${href}` : `${boardBase}/${href}`;
           }
-          post.nodes.shortComment = comment;
           $.replace(comment, clone);
           post.nodes.comment = post.nodes.longComment = clone;
           post.parseComment();
