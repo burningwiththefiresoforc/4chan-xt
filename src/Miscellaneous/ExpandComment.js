@@ -1,6 +1,7 @@
 import Callbacks from "../classes/Callbacks";
 import Get from "../General/Get";
 import { g, Conf } from "../globals/globals";
+import { requestError } from "../platform/helpers.ts";
 import $ from "../platform/$";
 import $$ from "../platform/$$";
 
@@ -41,7 +42,7 @@ const ExpandComment = {
   parse(req, a, post) {
     const {status} = req;
     if (![200, 304].includes(status)) {
-      a.textContent = status ? `Error ${req.statusText} (${status})` : 'Connection Error';
+      a.textContent = requestError(req);
       return;
     }
 

@@ -71,6 +71,9 @@ export let indexEnabled = false;
 
 export function setIndexEnabled(val) { indexEnabled = val; }
 
+export const requestError = ({status, statusText}) =>
+  status ? `Error ${statusText} (${status})` : 'Connection Error';
+
 dict.json = (str: string) => dict.clone(JSON.parse(str));
 
 export const SECOND = 1000;

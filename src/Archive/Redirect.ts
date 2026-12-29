@@ -2,7 +2,7 @@ import Notice from '../classes/Notice.js';
 import { Conf } from '../globals/globals.js';
 import $ from '../platform/$.js';
 import CrossOrigin from '../platform/CrossOrigin.js';
-import { DAY, dict } from '../platform/helpers.js';
+import { DAY, dict, requestError } from '../platform/helpers.js';
 import archives from './archives.json';
 
 type Archive = (typeof archives)[number];
@@ -157,7 +157,7 @@ const Redirect = {
     const fail = (url, action, msg) => new Notice('warning', `Error ${action} archive data from\n${url}\n${msg}`, 20);
 
     const load = i => (function() {
-      if (this.status !== 200) return fail(urls[i], 'fetching', (this.status ? `Error ${this.statusText} (${this.status})` : 'Connection Error'));
+      if (this.status !== 200) return fail(urls[i], 'fetching', requestError(this));
       let {response} = this;
       if (!(response instanceof Array)) response = [response];
       responses[i] = response;

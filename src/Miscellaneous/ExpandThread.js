@@ -5,7 +5,7 @@ import { g, Conf, d } from "../globals/globals";
 import Main from "../main/Main";
 import $ from "../platform/$";
 import $$ from "../platform/$$";
-import { dict, indexEnabled  } from "../platform/helpers";
+import { dict, indexEnabled, requestError  } from "../platform/helpers";
 
 var ExpandThread = {
   statuses: dict(),
@@ -117,7 +117,7 @@ var ExpandThread = {
 
   parse(req, thread, a) {
     if (![200, 304].includes(req.status)) {
-      a.textContent = req.status ? `Error ${req.statusText} (${req.status})` : 'Connection Error';
+      a.textContent = requestError(req);
       return;
     }
 
