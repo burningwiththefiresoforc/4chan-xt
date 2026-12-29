@@ -357,14 +357,8 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
     const Conf2 = dict();
     $.extend(Conf2, Conf);
     if (!exportHistory) {
-      delete Conf2.hiddenThreads;
-      delete Conf2.hiddenPosts;
-      delete Conf2.hiddenPosterIds;
-      delete Conf2.lastReadPosts;
-      delete Conf2.yourPosts;
-      delete Conf2.watchedThreads;
-      delete Conf2.cooldowns;
-      delete Conf2['Index Sort'];
+      for (const key of ['hiddenThreads', 'hiddenPosts', 'hiddenPosterIds', 'lastReadPosts',
+        'yourPosts', 'watchedThreads', 'cooldowns', 'Index Sort']) delete Conf2[key];
     }
     $.get(Conf2, (Conf2) => {
       // Don't export cached JSON data.
@@ -452,7 +446,7 @@ Enable it on boards.${location.hostname.split('.')[1]}.org in your browser's pri
   reset() {
     if (confirm('Your current settings will be entirely wiped, are you sure?')) {
       $.clear((err) => {
-        if (err) $('.imp-exp-result').textContent = 'Import failed due to an error.';
+        if (err) $('.imp-exp-result').textContent = 'Reset failed.';
         else if (confirm('Reset successful. Reload now?')) window.location.reload();
       });
     }
